@@ -229,7 +229,10 @@ same three artifacts after fixing the failure.
   and `staff.example.com`; bind valid HTTPS certificates in App Service.
 - Set `Public__SubmissionSiteUrl` on Public and Admin, and `Public__WallSiteUrl`
   on Admin. Or use Bicep's `productionWallUrl`, `productionSubmissionUrl`,
-  `stagingWallUrl`, and `stagingSubmissionUrl` parameters.
+  `stagingWallUrl`, and `stagingSubmissionUrl` parameters. Bicep also sets the
+  submission URL on the matching Submission app, so pages served from its
+  generated hostname advertise the custom domain in canonical and social
+  metadata. Both hostnames keep working; there is no redirect.
 - Protect staging using your organization's access gateway/App Service
   authentication or IP restrictions before adding real data. The baseline does
   **not** make staging private. `robots.txt` and the `X-Robots-Tag` sent by
@@ -255,7 +258,8 @@ infrastructure change. Never export secrets into a tracked parameter file.
   Admin use this app's URL for their question links. Set
   `STAGING_SUBMISSION_URL=https://questions.example.com` before rerunning
   `infra\main.staging.bicepparam` once the custom domain is bound, or leave it
-  empty to use the generated App Service hostname.
+  empty to use the generated App Service hostname. Set
+  `EVENT_REGISTRATION_URL` to show the question site's Register / Watch live link.
 - `includeStagingSubmission=false` omits the generic staging Submission app.
   Use it only when `includeCopilotDayQuestions=true` so staging still has one
   attendee intake host.

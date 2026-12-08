@@ -114,7 +114,10 @@ Include the app's possible outbound IP addresses in SQL firewall configuration.
 
 For this workflow, configure the `staging` environment variables for `AZURE_CLIENT_ID`,
 `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`,
-`AZURE_WEBAPP_SUBMISSION_COPILOTDAY` (the App Service resource name). Keep
+`AZURE_WEBAPP_SUBMISSION_COPILOTDAY` (the App Service resource name). Optional:
+`COPILOTDAY_QUESTIONS_URL` (the bound custom domain, used for canonical and
+social metadata) and `EVENTWALL_REGISTRATION_URL` (the Register / Watch live
+link). Keep
 `ENABLE_AZURE_DEPLOYMENT=true` as a repository variable because the build job
 uses it before the deployment environment is entered. Scope the Azure federated
 credential to the

@@ -55,6 +55,19 @@ public static class DeploymentRole
             throw new InvalidOperationException("Set Public:SubmissionSiteUrl to your question site's absolute HTTPS URL (loopback HTTP is allowed in Development).");
     }
 
+    // On the question site, Public:SubmissionSiteUrl is its preferred public address for shared metadata.
+    public static string? CanonicalSubmissionOrigin(IConfiguration configuration, bool isDevelopment)
+    {
+        var value = configuration["Public:SubmissionSiteUrl"];
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var url = ValidatedSiteUrl(value, isDevelopment) ??
+            throw new InvalidOperationException("Public:SubmissionSiteUrl must be the question site's absolute HTTPS URL when set on the Submission site.");
+        var uri = new Uri(url);
+        if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+            throw new InvalidOperationException("Public:SubmissionSiteUrl on the Submission site must not include a query or fragment.");
+        return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
+    }
+
     public static string? AdminSiteUrl(IConfiguration configuration, string key, bool isDevelopment, ILogger logger)
     {
         var value = configuration[key];

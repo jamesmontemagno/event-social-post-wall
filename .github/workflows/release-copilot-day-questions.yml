@@ -75,6 +75,8 @@ jobs:
               Event__Theme=copilotday \
               Event__StartsAtUtc=2026-12-15T16:00:00Z \
               Event__EndsAtUtc=2026-12-15T20:00:00Z \
+              Event__RegistrationUrl="${{ vars.EVENTWALL_REGISTRATION_URL }}" \
+              Public__SubmissionSiteUrl="${{ vars.COPILOTDAY_QUESTIONS_URL }}" \
               Event__CollectionLeadDays="${{ vars.EVENTWALL_COLLECTION_LEAD_DAYS }}" \
               Event__CollectionTrailDays=7 \
             --output none

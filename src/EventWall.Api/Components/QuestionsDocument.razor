@@ -1,6 +1,7 @@
 @inject IConfiguration Configuration
 @inject EventWall.Api.Services.EventConfiguration EventSettings
 @inject IWebHostEnvironment Environment
+@inject EventWall.Api.Services.SubmissionSite Site
 @using EventWall.Api.Services
 
 <!DOCTYPE html>
@@ -17,7 +18,7 @@
     <title>@Metadata.Title</title>
     @if (HttpContext is not null)
     {
-        @((MarkupString)SiteShell.HeadTags(Metadata, SiteShell.Origin(HttpContext.Request, Environment.IsDevelopment()), path => Assets[path]))
+        @((MarkupString)SiteShell.HeadTags(Metadata, SiteShell.Origin(HttpContext.Request, Environment.IsDevelopment(), Site.CanonicalOrigin), path => Assets[path]))
     }
     <ResourcePreloader />
     @if (EventSettings.Theme == "copilotday")

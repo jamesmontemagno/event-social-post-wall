@@ -145,6 +145,35 @@ public sealed class SubmissionApiTests
     }
 
     [Theory]
+    [InlineData(-2, 2, "Watch live")]
+    [InlineData(2, 4, "Register for Community Event")]
+    [InlineData(-4, -2, null)]
+    public async Task Question_page_advertises_its_custom_domain_and_phase_aware_event_link(int startHours, int endHours, string? label)
+    {
+        await using var fixture = new Fixture(initialize: false);
+        var now = DateTime.UtcNow;
+        using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
+            submissionSiteUrl: "https://questions.example/",
+            settings: new Dictionary<string, string>
+            {
+                ["Event:Theme"] = "copilotday",
+                ["Event:StartsAtUtc"] = now.AddHours(startHours).ToString("O"),
+                ["Event:EndsAtUtc"] = now.AddHours(endHours).ToString("O"),
+                ["Event:RegistrationUrl"] = "https://register.example/event",
+            });
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Equal("https://questions.example/", SiteShellTests.Meta(html, "property", "og:url"));
+        Assert.Contains("<link rel=\"canonical\" href=\"https://questions.example/\">", html);
+        Assert.StartsWith("https://questions.example/copilotday/social-card", SiteShellTests.Meta(html, "property", "og:image"));
+        Assert.Equal(label is not null, html.Contains("href=\"https://register.example/event\"", StringComparison.Ordinal));
+        if (label is not null) Assert.Contains(label, html);
+        Assert.Equal(label == "Watch live", html.Contains("question-live-dot", StringComparison.Ordinal));
+    }
+
+    [Theory]
     [InlineData("Public")]
     [InlineData("Admin")]
     public async Task Other_roles_do_not_expose_the_Blazor_app_or_transport(string role)

@@ -125,11 +125,34 @@ public class EventConfigurationTests
     [InlineData("Event:Theme", "copilot-night")]
     [InlineData("Event:StartsAtUtc", "not-a-date")]
     [InlineData("Event:CollectionLeadDays", "-1")]
+    [InlineData("Event:RegistrationUrl", "http://gh.io/event")]
+    [InlineData("Event:RegistrationUrl", "/register")]
     public void Unsupported_theme_and_invalid_window_settings_fail_explicitly(string key, string value)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(
             new Dictionary<string, string?> { [key] = value }).Build();
         Assert.Throws<InvalidOperationException>(() => new EventConfiguration(configuration));
+    }
+
+    [Fact]
+    public void Event_phase_switches_at_start_and_end_boundaries()
+    {
+        var configuration = new EventConfiguration(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Event:StartsAtUtc"] = "2026-12-15T16:00:00Z",
+            ["Event:EndsAtUtc"] = "2026-12-15T20:00:00Z",
+            ["Event:RegistrationUrl"] = "https://gh.io/githubcopilotday"
+        }).Build());
+        var start = new DateTime(2026, 12, 15, 16, 0, 0, DateTimeKind.Utc);
+        var end = start.AddHours(4);
+
+        Assert.Equal("https://gh.io/githubcopilotday", configuration.RegistrationUrl);
+        Assert.Equal(EventPhase.Upcoming, configuration.Phase(start.AddTicks(-1)));
+        Assert.Equal(start, configuration.NextPhaseChangeUtc(start.AddTicks(-1)));
+        Assert.Equal(EventPhase.Live, configuration.Phase(start));
+        Assert.Equal(end, configuration.NextPhaseChangeUtc(start));
+        Assert.Equal(EventPhase.Ended, configuration.Phase(end));
+        Assert.Null(configuration.NextPhaseChangeUtc(end));
     }
 
     [Fact]

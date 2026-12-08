@@ -42,6 +42,9 @@ param eventStartsAtUtc string = ''
 @description('Optional event end time in ISO 8601 UTC. Collection ends eventCollectionTrailDays later.')
 param eventEndsAtUtc string = ''
 
+@description('Optional HTTPS registration or livestream URL. The question site shows Register before the start and Watch live until the end.')
+param eventRegistrationUrl string = ''
+
 @minValue(0)
 @maxValue(365)
 param eventCollectionLeadDays int = 7
@@ -191,6 +194,10 @@ var sharedAppSettings = [
     value: eventEndsAtUtc
   }
   {
+    name: 'Event__RegistrationUrl'
+    value: eventRegistrationUrl
+  }
+  {
     name: 'Event__CollectionLeadDays'
     value: string(eventCollectionLeadDays)
   }
@@ -220,14 +227,14 @@ var corsAppSettings = [for (origin, index) in corsOrigins: {
 var sites = concat(stagingOnly ? [] : [
   { name: webAppName, role: 'Public', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
   { name: adminAppName, role: 'Admin', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
-  { name: submissionAppName, role: 'Submission', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
+  { name: submissionAppName, role: 'Submission', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme, publicUrl: productionSubmissionUrl }
 ], (includeStaging || stagingOnly) ? concat([
   { name: stagingAppName, role: 'Public', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
   { name: stagingAdminAppName, role: 'Admin', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
 ], includeStagingSubmission ? [
-  { name: stagingSubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
+  { name: stagingSubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme, publicUrl: includeCopilotDayQuestions ? '' : stagingSubmissionUrl }
 ] : []) : [], includeCopilotDayQuestions ? [
-  { name: copilotDaySubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: 'copilotday' }
+  { name: copilotDaySubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: 'copilotday', publicUrl: stagingSubmissionUrl }
 ] : [])
 
 resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
@@ -303,6 +310,12 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
         {
           name: 'DATA_PROTECTION_KEY_PATH'
           value: '/home/data/eventwall-submission-keys'
+        }
+      ], empty(site.?publicUrl ?? '') ? [] : [
+        {
+          // The question site's own custom domain, used for canonical and social metadata.
+          name: 'Public__SubmissionSiteUrl'
+          value: site.publicUrl
         }
       ], empty(turnstileSiteKey) ? [] : [
         {

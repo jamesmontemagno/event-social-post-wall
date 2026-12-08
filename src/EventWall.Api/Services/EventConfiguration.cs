@@ -5,6 +5,8 @@ using System.Globalization;
 
 namespace EventWall.Api.Services;
 
+public enum EventPhase { Upcoming, Live, Ended }
+
 public sealed class EventConfiguration
 {
     public const string DefaultSlug = "communityevent";
@@ -23,6 +25,7 @@ public sealed class EventConfiguration
     public DateTime? EndsAtUtc { get; }
     public int CollectionLeadDays { get; }
     public int CollectionTrailDays { get; }
+    public string? RegistrationUrl { get; }
     public DateTime? CollectionStartsAtUtc => StartsAtUtc?.AddDays(-CollectionLeadDays);
     public DateTime? CollectionEndsAtUtc => EndsAtUtc?.AddDays(CollectionTrailDays);
     public string Hashtag => QuestionHashtag[1..];
@@ -48,6 +51,14 @@ public sealed class EventConfiguration
             throw new InvalidOperationException("Event:StartsAtUtc must be earlier than Event:EndsAtUtc.");
         CollectionLeadDays = ReadWindowDays(configuration, "Event:CollectionLeadDays");
         CollectionTrailDays = ReadWindowDays(configuration, "Event:CollectionTrailDays");
+        var registrationUrl = configuration?["Event:RegistrationUrl"];
+        if (!string.IsNullOrWhiteSpace(registrationUrl))
+        {
+            if (!Uri.TryCreate(registrationUrl.Trim(), UriKind.Absolute, out var url) ||
+                url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo))
+                throw new InvalidOperationException("Event:RegistrationUrl must be an absolute HTTPS URL.");
+            RegistrationUrl = url.AbsoluteUri;
+        }
 
         var namePattern = string.Join(@"\s+", Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape));
         _eventTerm = new Regex(
@@ -64,6 +75,22 @@ public sealed class EventConfiguration
         return (CollectionStartsAtUtc is null || now >= CollectionStartsAtUtc) &&
             (CollectionEndsAtUtc is null || now < CollectionEndsAtUtc);
     }
+
+    public EventPhase Phase(DateTime utcNow)
+    {
+        var now = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
+        if (EndsAtUtc is { } end && now >= end) return EventPhase.Ended;
+        if (StartsAtUtc is { } start && now >= start) return EventPhase.Live;
+        return EventPhase.Upcoming;
+    }
+
+    // The next start or end boundary, so long-open pages can switch their event link on time.
+    public DateTime? NextPhaseChangeUtc(DateTime utcNow) => Phase(utcNow) switch
+    {
+        EventPhase.Upcoming => StartsAtUtc,
+        EventPhase.Live => EndsAtUtc,
+        _ => null,
+    };
 
     public IQueryable<EventPost> FilterPosts(IQueryable<EventPost> posts)
     {

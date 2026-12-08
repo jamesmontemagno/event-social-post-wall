@@ -11,7 +11,9 @@ public partial class Questions : IAsyncDisposable
     [Inject] private IConfiguration Configuration { get; set; } = null!;
     [Inject] private EventConfiguration EventSettings { get; set; } = null!;
     [Inject] private ILogger<Questions> Logger { get; set; } = null!;
+    [Inject] private TimeProvider Clock { get; set; } = null!;
     private readonly CancellationTokenSource lifetime = new();
+    private ITimer? phaseTimer;
     private IJSObjectReference? browser;
     private SubmissionConfigDto? config;
     private SubmissionRequest? attempt;
@@ -33,6 +35,31 @@ public partial class Questions : IAsyncDisposable
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
     private string EventName => config?.Name ?? EventSettings.Name;
     private bool IsCopilotDay => EventSettings.Theme == "copilotday";
+    private EventPhase phase;
+    private bool ShowEventLink => EventSettings.RegistrationUrl is not null && phase != EventPhase.Ended;
+
+    protected override void OnInitialized()
+    {
+        phase = EventSettings.Phase(Clock.GetUtcNow().UtcDateTime);
+        SchedulePhaseChange();
+    }
+
+    private void SchedulePhaseChange()
+    {
+        if (EventSettings.RegistrationUrl is null || lifetime.IsCancellationRequested) return;
+        var now = Clock.GetUtcNow().UtcDateTime;
+        if (EventSettings.NextPhaseChangeUtc(now) is not { } next) return;
+        // Timers cap out near 49 days; re-arm daily until the boundary is close.
+        var due = TimeSpan.FromTicks(Math.Clamp((next - now).Ticks, TimeSpan.Zero.Ticks, TimeSpan.FromDays(1).Ticks));
+        phaseTimer?.Dispose();
+        phaseTimer = Clock.CreateTimer(_ => _ = InvokeAsync(() =>
+        {
+            if (lifetime.IsCancellationRequested) return;
+            phase = EventSettings.Phase(Clock.GetUtcNow().UtcDateTime);
+            SchedulePhaseChange();
+            StateHasChanged();
+        }), null, due, Timeout.InfiniteTimeSpan);
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -205,6 +232,7 @@ public partial class Questions : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await lifetime.CancelAsync();
+        phaseTimer?.Dispose();
         lifetime.Dispose();
         if (browser is null) return;
         try { await browser.DisposeAsync(); }

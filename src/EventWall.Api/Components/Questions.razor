@@ -67,6 +67,23 @@
             {
                 <p class="question-demo">Demo mode - simulated event</p>
             }
+            @if (ShowEventLink)
+            {
+                <a class="question-event-link@(phase == EventPhase.Live ? " is-live" : "")" href="@EventSettings.RegistrationUrl"
+                   target="_blank" rel="noopener" data-event-phase="@phase.ToString().ToLowerInvariant()">
+                    @if (phase == EventPhase.Live)
+                    {
+                        <span class="question-live-dot" aria-hidden="true"></span>
+                        <span>Watch live</span>
+                    }
+                    else
+                    {
+                        <span>Register for @EventSettings.Name</span>
+                    }
+                    <Octicon Name="arrow-right" Class="question-event-link-icon" />
+                    <span class="question-visually-hidden"> (opens in a new tab)</span>
+                </a>
+            }
         </section>
         <section class="question-card" aria-label="Submit a question">
             @if (loading)

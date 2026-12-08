@@ -107,6 +107,9 @@ if (isSubmissionDeployment)
 {
     builder.Services.AddSingleton<SubmissionProtection>();
     builder.Services.AddSingleton<TurnstileVerifier>();
+    builder.Services.AddSingleton(new SubmissionSite(
+        DeploymentRole.CanonicalSubmissionOrigin(builder.Configuration, builder.Environment.IsDevelopment())));
+    builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddHttpClient(TurnstileVerifier.HttpClientName, client =>
     {
         client.Timeout = TimeSpan.FromSeconds(10);

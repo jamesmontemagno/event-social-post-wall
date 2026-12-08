@@ -4,6 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace EventWall.Api.Services;
 
+public sealed record SubmissionSite(string? CanonicalOrigin);
+
 public sealed record SiteMetadata(
     string Theme,
     string Title,
@@ -44,6 +46,10 @@ public static partial class SiteShell
     public static string Origin(HttpRequest request, bool isDevelopment) =>
         $"{(isDevelopment ? request.Scheme : Uri.UriSchemeHttps)}://{request.Host}{request.PathBase}";
 
+    // Metadata only; requests stay on whichever host served them.
+    public static string Origin(HttpRequest request, bool isDevelopment, string? canonicalOrigin) =>
+        canonicalOrigin ?? Origin(request, isDevelopment);
+
     public static string Render(string template, SiteMetadata metadata, string origin)
     {
         var html = HtmlTag().Replace(template, $"<html data-event-theme=\"{Encode(metadata.Theme)}\"", 1);
@@ -68,6 +74,7 @@ public static partial class SiteShell
             return head.Append(Meta("name", "robots", "noindex, nofollow")).ToString();
         }
         head.Append(Meta("property", "og:type", "website"))
+            .Append($"<link rel=\"canonical\" href=\"{Encode(origin + "/")}\">")
             .Append(Meta("property", "og:title", metadata.Title))
             .Append(Meta("property", "og:description", metadata.Description))
             .Append(Meta("property", "og:url", origin + "/"));
