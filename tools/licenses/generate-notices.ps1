@@ -53,21 +53,12 @@ Add-Section 'Space Grotesk: LICENSE' (Get-Content (Join-Path $fontDirectory 'LIC
 
 $copilotDayAssets = Join-Path $web 'public\copilotday'
 Add-Section 'Mona Sans: SIL Open Font License' (Get-Content (Join-Path $copilotDayAssets 'OFL-Mona-Sans.txt') -Raw)
-Add-Section 'GitHub Copilot Day event artwork and marks' @'
-copilotday/event-pattern.svg is event artwork supplied by the repository owner.
-copilotday/mona-production-panel.webp is an optimized right-panel crop of the
-supplied GCD-titleCard-withDate.jpg production graphic, without its text or date.
-copilotday/ducky-production.webp is an optimized copy of the embedded Ducky PNG
-in the supplied 16x9 _ 1920x1080 (2).svg. The character artwork is not redrawn.
-copilotday/pixel-waves.svg is optimized pixel geometry from the supplied
-waves.svg. copilotday/mona-pixel-waves.webp is Mona isolated from that artwork.
-copilotday/ambient-motion.js applies the local background-motion preference and
-the system reduced-motion and page-visibility settings.
+Add-Section 'GitHub marks' @'
 The header and Copilot Day question icon use the GitHub mark (Octicons mark-github).
-The event artwork and GitHub marks are owned by GitHub and are not licensed under
+GitHub marks are owned by GitHub and are not licensed under
 this repository's MIT license. Their inclusion and use in this application are
 covered by the repository owner's separate permission.
-Keep the character artwork and logos intact; do not redraw them.
+Keep logos intact; do not redraw them.
 '@
 
 $reactLicense = Get-Content (Join-Path $web 'node_modules\react\LICENSE') -Raw
@@ -122,11 +113,14 @@ Declared license: $license
     }
 }
 
-foreach ($name in @('react', 'react-dom', 'scheduler', 'typescript', 'qrcode.react')) {
+foreach ($name in @('react', 'react-dom', 'scheduler', 'typescript', 'qrcode.react', '@primer/react-brand', '@primer/behaviors', '@oddbird/popover-polyfill')) {
     $directory = Join-Path $web "node_modules\$name"
     $package = Get-Content (Join-Path $directory 'package.json') -Raw | ConvertFrom-Json
     Add-Section "npm: $name/$($package.version)" "Declared license: $($package.license)"
     $files = @(Get-ChildItem $directory -File | Where-Object { $_.Name -match '(?i)^(license(\.txt|\.md)?|notice(\.txt|\.md)?|third.*notice.*)$' })
+    if ($name -eq '@primer/react-brand' -and $files.Count -eq 0) {
+        $files = @(Get-Item (Join-Path $copilotDayAssets 'LICENSE-Primer.txt'))
+    }
     if ($files.Count -eq 0) { throw "Missing license for $name" }
     foreach ($file in $files) { Add-Section "${name}: $($file.Name)" (Get-Content $file.FullName -Raw) }
 }

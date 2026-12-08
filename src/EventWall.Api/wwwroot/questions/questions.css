@@ -93,33 +93,3 @@
   .question-introduction h1 { font-size: clamp(36px, 8vw, 50px); }
   .question-process { flex-direction: row; flex-wrap: wrap; margin-top: 24px; font-size: 10px; }
 }
-
-@font-face {
-  font-family: 'Mona Sans Variable';
-  src: url('/copilotday/mona-sans-latin-wght-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-:root[data-event-theme="copilotday"] {
-  --page: #101411; --topbar: rgba(16, 20, 17, .96); --ink: #f2f5f3; --muted: #b6bfb8; --faint: #909692;
-  --surface: #232925; --surface-raised: #2b332d; --surface-soft: #343d36; --line: rgba(182, 191, 184, .22);
-  --accent: #5fed83; --accent-ink: #101411; --accent-rgb: 15, 191, 62; --input: #171d19; --modal: #232925;
-  --card: #232925; --portal-card: #232925; --display: 'Mona Sans Variable', 'Mona Sans', 'Segoe UI', sans-serif;
-  --sans: 'Mona Sans Variable', 'Mona Sans', 'Segoe UI', sans-serif;
-  color-scheme: dark;
-}
-:root[data-event-theme="copilotday"][data-theme="light"] {
-  --page: #f2f5f3; --topbar: rgba(242, 245, 243, .96); --ink: #101411; --muted: #454d47; --faint: #5b625d;
-  --surface: #fff; --surface-raised: #e4ebe6; --surface-soft: #d7e2da; --line: rgba(35, 41, 37, .2);
-  --accent: #08872b; --accent-ink: #fff; --accent-rgb: 8, 135, 43; --input: #fff; --modal: #fff;
-  --card: #fff; --portal-card: #fff; color-scheme: light;
-}
-:root[data-event-theme="copilotday"] body { background: var(--page); }
-:root[data-event-theme="copilotday"] .question-mark { border-radius: 9px; background: var(--accent); color: var(--accent-ink); }
-:root[data-event-theme="copilotday"] .question-brand small { letter-spacing: .04em; }
-:root[data-event-theme="copilotday"] .question-introduction h1 em { color: var(--accent); }
-:root[data-event-theme="copilotday"] .question-card { border-radius: 14px; box-shadow: none; }
-:root[data-event-theme="copilotday"] .question-send { border-radius: 8px; }
-:root[data-event-theme="copilotday"] .question-netbot { display: none; }

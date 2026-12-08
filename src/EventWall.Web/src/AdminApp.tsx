@@ -7,7 +7,8 @@ import './Admin.css'
 import './copilotday.css'
 import ThemeToggle from './ThemeToggle'
 import SiteFooter from './SiteFooter'
-import { BrandMark, CopilotBrandAccent, CopilotHeroArtwork } from './CopilotBrand'
+import { BrandMark } from './CopilotBrand'
+import { PrimerSurface } from './PrimerBrand'
 import { setEventTheme } from './skin'
 import { getThemeCopy } from './themeCopy'
 
@@ -38,7 +39,7 @@ export default function AdminApp() {
   const copy = getThemeCopy(event?.theme)
 
   return (
-    <div className="app-shell admin-site">
+    <PrimerSurface enabled={event?.theme === 'copilotday'}><div className="app-shell admin-site">
       <header className="topbar">
         <a className="brand" href="/">
           <BrandMark theme={event?.theme} />
@@ -52,14 +53,12 @@ export default function AdminApp() {
           <ThemeToggle />
         </nav>
       </header>
-      {event?.theme === 'copilotday' && <CopilotHeroArtwork />}
       {error && <div className="notice notice-error" role="alert">{error}</div>}
       {missingSiteSettings.length > 0 && <div className="notice notice-warning" role="status">
         Set {missingSiteSettings.join(' and ')} to valid site URLs on the admin deployment to enable the links.
       </div>}
       <Staff onLogout={() => undefined} />
-      {event?.theme === 'copilotday' && <CopilotBrandAccent />}
       <SiteFooter />
-    </div>
+    </div></PrimerSurface>
   )
 }

@@ -1,10 +1,6 @@
 @page "/"
 
 <div class="question-shell">
-    @if (IsCopilotDay)
-    {
-        <div class="copilot-question-backdrop" aria-hidden="true"></div>
-    }
     @if (!IsCopilotDay)
     {
         <span class="netbot-rocket question-netbot" aria-hidden="true"></span>
@@ -42,42 +38,12 @@
             {
                 <span class="theme-error" role="status">@themeError</span>
             }
-            @if (IsCopilotDay)
-            {
-                <span class="theme-control ambient-motion-control">
-                    <button class="theme-toggle ambient-motion-toggle" type="button" @onclick="ToggleAmbientMotion"
-                            aria-label="Background motion" aria-pressed="@AmbientMotionPressed"
-                            title="@(systemReducedMotion ? "Disabled by your reduced-motion setting" : ambientMotionPaused ? "Resume background motion" : "Pause background motion")">
-                        @if (ambientMotionPaused)
-                        {
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 10 6-10 6V6Z" /></svg>
-                        }
-                        else
-                        {
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6v12M16 6v12" /></svg>
-                        }
-                        <span>@(systemReducedMotion ? "Reduced" : ambientMotionPaused ? "Motion off" : "Motion on")</span>
-                    </button>
-                    @if (systemReducedMotion)
-                    {
-                        <span class="theme-error" role="status">Background animation is disabled by your reduced-motion setting.</span>
-                    }
-                    else if (!string.IsNullOrEmpty(ambientMotionError))
-                    {
-                        <span class="theme-error" role="status">@ambientMotionError</span>
-                    }
-                </span>
-            }
         </span>
     </header>
     <main class="question-page">
         <section class="question-introduction" aria-labelledby="question-title">
             @if (IsCopilotDay)
             {
-                <div class="copilot-hero-art" aria-hidden="true">
-                    <img src="/copilotday/mona-production-panel.webp" alt="" width="480" height="810" decoding="async" />
-                </div>
-                <p class="question-eyebrow">BRING YOUR CURIOSITY</p>
                 <h1 id="question-title">What will you build<br /><em>with Copilot?</em></h1>
                 <p>Ask the @EventName team about GitHub Copilot, Copilot Fusion, and the workflows you want to try.</p>
             }
@@ -141,11 +107,5 @@
             }
         </section>
     </main>
-    @if (IsCopilotDay)
-    {
-        <div class="copilot-brand-accent" aria-hidden="true">
-            <img src="/copilotday/ducky-production.webp" alt="" width="480" height="461" loading="lazy" decoding="async" />
-        </div>
-    }
     <QuestionFooter />
 </div>

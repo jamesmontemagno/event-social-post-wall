@@ -2,7 +2,7 @@
 @inject EventWall.Api.Services.EventConfiguration EventSettings
 
 <!DOCTYPE html>
-<html lang="en" data-event-theme="@EventSettings.Theme" data-ambient-motion="paused"
+<html lang="en" data-event-theme="@EventSettings.Theme"
       data-skin="@(EventSettings.Theme == "dotnetconf" ? "aurora" : null)"
       data-copilot-skin="@(EventSettings.Theme == "copilotday" ? "copilotday" : null)">
 <head>
@@ -14,13 +14,16 @@
     <base href="/" />
     <title>@EventSettings.Name Questions</title>
     <ResourcePreloader />
+    @if (EventSettings.Theme == "copilotday")
+    {
+        <link rel="stylesheet" href="@Assets["copilotday/primer.css"]" />
+    }
     <link rel="stylesheet" href="@Assets["questions/theme.css"]" />
     <link rel="stylesheet" href="@Assets["questions/skin.css"]" />
     <link rel="stylesheet" href="@Assets["questions/copilotday.css"]" />
     <link rel="stylesheet" href="@Assets["questions/questions.css"]" />
     <link rel="stylesheet" href="@Assets["questions/footer.css"]" />
     <script src="@Assets["questions/theme-init.js"]"></script>
-    <script src="/copilotday/ambient-motion.js"></script>
     <ImportMap />
     <HeadOutlet />
 </head>

@@ -35,6 +35,17 @@ it('restores a saved light preference on startup and remount', () => {
   expect(screen.getByRole('button', { name: 'Light theme', pressed: true })).toBeTruthy()
 })
 
+it('keeps navigation and immersive theme controls synchronized', () => {
+  initializeTheme()
+  render(<><ThemeToggle /><ThemeToggle /></>)
+  const [navigation, immersive] = screen.getAllByRole('button', { name: 'Light theme' })
+  fireEvent.click(immersive)
+  expect(navigation.getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(navigation)
+  expect(immersive.getAttribute('aria-pressed')).toBe('false')
+  expect(document.documentElement.dataset.theme).toBe('dark')
+})
+
 it('ignores invalid stored values', () => {
   localStorage.setItem('eventwall:theme', 'invalid')
   initializeTheme()

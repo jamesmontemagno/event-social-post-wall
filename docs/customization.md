@@ -14,8 +14,8 @@ accessible. The Space Grotesk font is self-hosted.
 
 The runtime `Event__Theme` setting selects the event brand independently of the
 visitor's light/dark preference. It defaults to `dotnetconf`, preserving the
-existing theme and styles. `copilotday` adds GitHub Copilot Day branding, event
-artwork, Mona Sans, and a single GitHub Copilot style. Existing user style preferences
+existing theme and styles. `copilotday` uses Primer Brand, Mona Sans, and a single
+GitHub Copilot style without decorative artwork or background animation. Existing user style preferences
 remain separate per event theme.
 
 For GitHub Copilot Day, configure every role with the same event settings:
@@ -44,21 +44,26 @@ theme and its assets. Rebuild all affected packages; do not edit deployed output
 Question identities do not identify a person or contact a third-party avatar
 service. `dotnetconf` uses locally bundled CC0 robot portraits that are stable
 per question ID; `copilotday` uses the GitHub mark alongside the portal badge.
-Copilot Day sites use a contained Mona production-art panel near the top and
-Ducky in the geometric footer. Pixel-wave and checkerboard backdrops move
-slowly along the left and right edges of the wall and questions site, fading to
-a calm, near-solid center behind posts and forms; the Admin treatment stays static.
-Visitors can pause ambient movement, and the browser honors system reduced
-motion and page visibility. The header Mona and footer Ducky stay still.
-The immersive wall keeps open side gutters for that motion. About every 45 seconds, a
-small Mona rises through one side gutter, alternating between left and right;
-she is hidden on narrow screens.
-Mona also pauses with ambient motion or an expanded post and is hidden under
-system reduced motion. The information footer is available at the bottom in
-both normal and immersive views. Copilot Day has one style, with light/dark
-controls but no style dropdown; old Fusion style preferences use the default.
-Preserve the supplied
-artwork's attribution and provenance in third-party notices.
+Copilot Day uses the official `@primer/react-brand` navigation, wall action
+buttons, footer, and theme provider. The Blazor questions form and operational
+Admin controls keep their existing behavior and use the same semantic color,
+type, spacing, and border tokens. They are custom application patterns, not
+certified Primer components. The wall retains its masonry layout for variable
+length posts rather than converting it into a marketing card grid.
+
+There are no decorative characters, pixel backdrops, or motion controls.
+The information footer remains available in normal and immersive views.
+Copilot Day has light/dark controls but no style dropdown.
+
+Use the [public Primer Brand documentation](https://primer.style/brand/) for
+component APIs and guidance. After upgrading the pinned dependency, run
+`node tools\brand\sync-primer.mjs` and
+`.\tools\licenses\generate-notices.ps1`, then commit the regenerated public
+stylesheet and notices. This lets Submission publish without an npm restore.
+The shared stylesheet is loaded only for Copilot Day. Do not copy internal
+site-generator implementation or review artifacts into this repository.
+This integration was checked against public docs and installed component
+sources; it has not received a Primer Brand MCP review or launch approval.
 
 ## Standalone demo
 

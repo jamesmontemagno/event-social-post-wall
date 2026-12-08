@@ -5,7 +5,6 @@ import type { EventInfo, Post, Promo } from './shared'
 import PostIdentity, { ProfileName, SourceIcon } from './PostIdentity'
 import PostImages from './PostImages'
 import ThemeToggle from './ThemeToggle'
-import AmbientMotionToggle from './AmbientMotionToggle'
 import SkinPicker from './SkinPicker'
 import { NetBotFlyby, NetBotHero, NetBotPeek } from './NetBot'
 import { useNetBotFlight } from './netbotFlight'
@@ -16,7 +15,8 @@ import '@fontsource-variable/space-grotesk'
 import './skin.css'
 import './copilotday.css'
 import SiteFooter from './SiteFooter'
-import { BrandMark, CopilotBrandAccent, CopilotHeroArtwork, CopilotWallBackdrop } from './CopilotBrand'
+import { BrandMark } from './CopilotBrand'
+import { CopilotFooter, CopilotNavigation, EventButton, PrimerSurface } from './PrimerBrand'
 import MasonryGrid from './MasonryGrid'
 import { formatWallPostText } from './wallPostText'
 import WallPromos from './WallPromos'
@@ -51,6 +51,7 @@ function WallPostAge({ post, sortBy, className }: { post: Post; sortBy: WallSort
 
 function Header({ event }: { event: EventInfo | null }) {
   const copy = getThemeCopy(event?.theme)
+  if (event?.theme === 'copilotday') return <CopilotNavigation event={event} />
   return (
     <header className="topbar">
       <a className="brand" href={import.meta.env.BASE_URL}>
@@ -61,7 +62,6 @@ function Header({ event }: { event: EventInfo | null }) {
       <nav aria-label="Main navigation">
         {event?.submissionSiteUrl && <a className="nav-link" href={event.submissionSiteUrl}>Submit a question</a>}
         <SkinPicker />
-        {event?.theme === 'copilotday' && <AmbientMotionToggle />}
         <ThemeToggle />
       </nav>
     </header>
@@ -367,23 +367,21 @@ function Wall({ event }: { event: EventInfo | null }) {
   }
 
   return (
-    <main ref={wall} className={`wall-page${immersive ? ' immersive-wall' : ''}`}>
-      {event?.theme === 'copilotday' && <CopilotWallBackdrop immersive={immersive} />}
+    <main id="wall-content" ref={wall} className={`wall-page${immersive ? ' immersive-wall' : ''}`}>
       <div className="copilot-wall-content">
       {!immersive && <section className="wall-hero">
         <NetBotHero />
         <div className="wall-hero-copy">
-          <span className="eyebrow"><span className="live-dot" /> {getThemeCopy(event?.theme).heroEyebrow}</span>
+          {event?.theme !== 'copilotday' && <span className="eyebrow"><span className="live-dot" /> {getThemeCopy(event?.theme).heroEyebrow}</span>}
           <h1>{getThemeCopy(event?.theme).heroLead} <em>{getThemeCopy(event?.theme).heroEmphasis}</em></h1>
           <p>{getThemeCopy(event?.theme).heroDescription.replace('{eventName}', event?.name ?? 'your event')}</p>
         </div>
-        {event?.theme === 'copilotday' && <CopilotHeroArtwork />}
         <div className="wall-actions">
           <span className={offline ? 'wall-offline' : 'wall-online'}><span className={`status-dot${offline ? ' closed-dot' : ''}`} /> {offline ? 'Wall disconnected' : 'On stage'}</span>
-          <button className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
+          <EventButton copilot={event?.theme === 'copilotday'} className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
             {offline ? 'Reconnect' : '↻ Refresh'}
-          </button>
-          <button className="button button-muted" onClick={() => void toggleImmersive()} aria-pressed={immersive}>Immerse mode</button>
+          </EventButton>
+          <EventButton copilot={event?.theme === 'copilotday'} className="button button-muted" onClick={() => void toggleImmersive()} aria-pressed={immersive}>Immerse mode</EventButton>
         </div>
       </section>}
 
@@ -395,14 +393,13 @@ function Wall({ event }: { event: EventInfo | null }) {
           </span>
           <div className="immersive-controls-panel">
             <span className="new-count" role="status">{newCount} new {newCount === 1 ? 'post' : 'posts'} ready</span>
-            <button className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
+            <EventButton copilot={event?.theme === 'copilotday'} className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
               {hasNewPosts && <span className="new-posts-dot" aria-hidden="true" />}
               {offline ? 'Reconnect' : '↻ Refresh'}
-            </button>
+            </EventButton>
             <SkinPicker />
-            {event?.theme === 'copilotday' && <AmbientMotionToggle />}
             <ThemeToggle />
-            <button className="button button-muted" onClick={() => void toggleImmersive()}>Exit immersive mode</button>
+            <EventButton copilot={event?.theme === 'copilotday'} className="button button-muted" onClick={() => void toggleImmersive()}>Exit immersive mode</EventButton>
           </div>
         </div>
       )}
@@ -411,7 +408,7 @@ function Wall({ event }: { event: EventInfo | null }) {
       {!immersive && hasNewPosts && (
         <div className="new-posts-row">
           <span className="new-count">{newCount} new {newCount === 1 ? 'post' : 'posts'} ready</span>
-          <button className="button button-new" onClick={refreshWall}>Show new posts <span>↓</span></button>
+          <EventButton copilot={event?.theme === 'copilotday'} className="button button-new" onClick={refreshWall}>Show new posts <span>↓</span></EventButton>
         </div>
       )}
 
@@ -508,13 +505,13 @@ function App() {
     }).catch(cause => setError(cause instanceof Error ? cause.message : 'The event could not be loaded.'))
   }, [legacySubmit])
   return (
-    <div className="app-shell stage-shell">
+    <PrimerSurface enabled={event?.theme === 'copilotday'}><div className="app-shell stage-shell">
       <Header event={event} />
       {error && <div className="notice notice-error" role="alert">{error}</div>}
       {legacySubmit ? <main className="empty-state" role="status">Opening the question website...</main> : <Wall key={event?.slug ?? 'communityevent'} event={event} />}
-      {event?.theme === 'copilotday' && <CopilotBrandAccent />}
+      {event?.theme === 'copilotday' && <CopilotFooter />}
       <SiteFooter />
-    </div>
+    </div></PrimerSurface>
   )
 }
 

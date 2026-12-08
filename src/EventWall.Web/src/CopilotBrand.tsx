@@ -6,26 +6,3 @@ export function BrandMark({ theme }: { theme?: string }) {
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={GITHUB_MARK_PATH} /></svg>
   </span>
 }
-
-export function CopilotBrandAccent() {
-  return <div className="copilot-brand-accent" aria-hidden="true">
-    <img src="/copilotday/ducky-production.webp" alt="" width="480" height="461" loading="lazy" decoding="async" />
-  </div>
-}
-
-export function CopilotHeroArtwork() {
-  return <div className="copilot-hero-art" aria-hidden="true">
-    <img src="/copilotday/mona-production-panel.webp" alt="" width="480" height="810" decoding="async" />
-  </div>
-}
-
-export function CopilotWallBackdrop({ immersive }: { immersive: boolean }) {
-  return <div className={`copilot-wall-backdrop${immersive ? ' is-immersive' : ''}`} aria-hidden="true">
-    {immersive && <img className="copilot-immersive-mona" src="/copilotday/mona-pixel-waves.webp"
-      alt="" width="583" height="656" decoding="async" />}
-  </div>
-}
-
-export function CopilotQuestionBackdrop() {
-  return <div className="copilot-question-backdrop" aria-hidden="true" />
-}

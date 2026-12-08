@@ -38,14 +38,13 @@ it('serves the staff sign-in without embedding the wall or question form', async
   expect(screen.queryByRole('heading', { name: /the room is/i })).toBeNull()
 })
 
-it('contains static Copilot Day production artwork without mascot pop-outs in the staff site', async () => {
+it('keeps the branded staff site free of decorative artwork and motion', async () => {
+  vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: false, addEventListener() {}, removeEventListener() {} }))
   mockAdminFetch({ theme: 'copilotday' })
   const { container } = render(<AdminApp />)
   await screen.findByText('EVENT OPERATIONS')
-  expect(container.querySelector('.copilot-brand-accent')?.getAttribute('aria-hidden')).toBe('true')
-  expect(container.querySelector('.copilot-hero-art')?.getAttribute('aria-hidden')).toBe('true')
-  expect(container.querySelector('.copilot-hero-art img')?.getAttribute('src')).toBe('/copilotday/mona-production-panel.webp')
-  expect(container.querySelector('.copilot-brand-accent img')?.getAttribute('src')).toBe('/copilotday/ducky-production.webp')
+  expect(container.querySelector('.copilot-brand-accent, .copilot-hero-art')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Background motion' })).toBeNull()
   expect(container.querySelector('.copilot-cameos, .copilot-runway')).toBeNull()
 })
 

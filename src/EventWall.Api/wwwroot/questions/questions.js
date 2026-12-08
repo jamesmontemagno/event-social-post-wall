@@ -5,42 +5,6 @@ let lastAttempt = null
 let challengeRequired = false
 let challengeWidget = null
 let turnstileLoading = null
-let ambientMotionSubscriptionId = 0
-const ambientMotionSubscriptions = new Map()
-
-function ambientMotionApi() {
-  const api = globalThis.copilotDayAmbientMotion
-  if (!api) throw new Error('The background-motion control is unavailable.')
-  return api
-}
-
-export function getAmbientMotion() {
-  return ambientMotionApi().getSnapshot()
-}
-
-export function toggleAmbientMotion() {
-  return ambientMotionApi().toggle()
-}
-
-export function subscribeAmbientMotion(dotnetReference) {
-  const api = ambientMotionApi()
-  const id = `ambient-motion-${++ambientMotionSubscriptionId}`
-  const unsubscribe = api.subscribe(() => {
-    void dotnetReference.invokeMethodAsync('UpdateAmbientMotion', api.getSnapshot()).catch(error => {
-      unsubscribeAmbientMotion(id)
-      console.warn('Could not update the question page background-motion state.', error)
-    })
-  })
-  ambientMotionSubscriptions.set(id, unsubscribe)
-  return id
-}
-
-export function unsubscribeAmbientMotion(id) {
-  const unsubscribe = ambientMotionSubscriptions.get(id)
-  if (!unsubscribe) return
-  unsubscribe()
-  ambientMotionSubscriptions.delete(id)
-}
 
 function storageFailure(error) {
   if (!(error instanceof DOMException || error instanceof SyntaxError)) throw error
@@ -94,6 +58,9 @@ export function isLightTheme() {
 export function toggleTheme() {
   const light = !isLightTheme()
   document.documentElement.dataset.theme = light ? 'light' : 'dark'
+  if (document.documentElement.dataset.eventTheme === 'copilotday') {
+    document.documentElement.dataset.colorMode = document.documentElement.dataset.theme
+  }
   try {
     localStorage.setItem('eventwall:theme', light ? 'light' : 'dark')
     return { light, error: null }
