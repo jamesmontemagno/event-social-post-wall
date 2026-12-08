@@ -453,6 +453,17 @@ if (isSubmissionDeployment)
     app.MapGet("/api/public/submission-config", (HttpContext context, SubmissionProtection guard, TurnstileVerifier challenge) =>
         Results.Ok(new SubmissionConfigDto(submissionSlug, submissionName, demoMode, guard.Issue(context, submissionSlug), challenge.SiteKey)));
 
+    app.MapGet("/api/public/submission-status", async (
+        IDbContextFactory<EventWallDbContext> factory, CancellationToken cancellationToken) =>
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var status = await database.Events.AsNoTracking()
+            .Where(settings => settings.Slug == submissionSlug)
+            .Select(settings => new SubmissionStatusDto(settings.SubmissionsOpen))
+            .SingleAsync(cancellationToken);
+        return Results.Ok(status);
+    });
+
     app.MapPost("/api/public/submissions", async Task<IResult> (
         SubmissionRequest request,
         HttpContext httpContext,

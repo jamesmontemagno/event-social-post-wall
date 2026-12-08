@@ -26,7 +26,8 @@ public partial class Questions : IAsyncDisposable
     private bool received;
     private bool renewToken;
     private bool coolingDown;
-    private bool paused;
+    private bool? submissionsOpen;
+    private bool paused => submissionsOpen is false;
     private bool lightTheme;
     private bool challengeRendered;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
@@ -40,7 +41,7 @@ public partial class Questions : IAsyncDisposable
             await Reload();
             return;
         }
-        if (browser is null || loading || received || !ChallengeEnabled || challengeRendered) return;
+        if (browser is null || loading || submissionsOpen is not true || received || !ChallengeEnabled || challengeRendered) return;
         challengeRendered = true;
         try
         {
@@ -59,6 +60,7 @@ public partial class Questions : IAsyncDisposable
     private async Task Reload()
     {
         loading = true;
+        submissionsOpen = null;
         challengeRendered = false;
         message = "";
         try
@@ -75,6 +77,17 @@ public partial class Questions : IAsyncDisposable
                 attemptKey = Guid.TryParse(draft.Key, out var key) ? key : Guid.Empty;
             }
             config = await LoadConfig();
+            if (config is not null)
+            {
+                var status = await browser.InvokeAsync<BrowserReply<SubmissionStatusDto>>("loadStatus");
+                if (status.Ok && status.Data is not null)
+                    submissionsOpen = status.Data.SubmissionsOpen;
+                else
+                {
+                    message = "Question availability could not be checked. Please try loading again.";
+                    Logger.LogWarning("Question availability failed with status {Status}.", status.Status);
+                }
+            }
         }
         catch (Exception exception) when (exception is JSException or TaskCanceledException)
         {
@@ -100,10 +113,9 @@ public partial class Questions : IAsyncDisposable
 
     private async Task Submit()
     {
-        if (sending || config is null || coolingDown || string.IsNullOrWhiteSpace(text)) return;
+        if (sending || config is null || submissionsOpen is not true || coolingDown || string.IsNullOrWhiteSpace(text)) return;
         sending = true;
         message = "";
-        paused = false;
         var payload = new SubmissionRequest(text.Trim(), displayName.Trim(), website);
         if (attempt != payload || attemptKey == Guid.Empty)
         {
@@ -136,7 +148,7 @@ public partial class Questions : IAsyncDisposable
                 return;
             }
             renewToken = reply.Code == "submission-token-invalid";
-            paused = reply.Code == "submissions-paused";
+            if (reply.Code == "submissions-paused") submissionsOpen = false;
             var retry = reply.Status == 429 ? reply.RetryAfterSeconds ?? 60 : 0;
             message = (reply.Message ?? "Your question could not be sent.") +
                 (retry > 0 ? $" Please wait {retry} seconds before retrying." : " Your draft has been kept. Please try again when ready.");
@@ -184,11 +196,10 @@ public partial class Questions : IAsyncDisposable
         }
     }
 
-    private void AskAnother()
+    private async Task AskAnother()
     {
         received = false;
-        paused = false;
-        message = "";
+        await Reload();
     }
 
     public async ValueTask DisposeAsync()

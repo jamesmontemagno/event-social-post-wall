@@ -43,6 +43,41 @@ public sealed class SubmissionApiTests
     }
 
     [Fact]
+    public async Task Availability_reads_current_intake_status_without_submitting_or_polling()
+    {
+        await using var fixture = new Fixture();
+        foreach (var open in new[] { false, true, false })
+        {
+            await using (var database = fixture.CreateDb())
+            {
+                (await database.Events.SingleAsync()).SubmissionsOpen = open;
+                await database.SaveChangesAsync();
+            }
+            var before = fixture.Counter.Commands;
+            using var response = await fixture.Submission.GetAsync("/api/public/submission-status");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.True(response.Headers.CacheControl!.NoStore);
+            var status = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(open, status.GetProperty("submissionsOpen").GetBoolean());
+            Assert.Single(status.EnumerateObject());
+            Assert.Equal(before + 1, fixture.Counter.Commands);
+        }
+        await using var check = fixture.CreateDb();
+        Assert.Empty(await check.Posts.ToListAsync());
+    }
+
+    [Theory]
+    [InlineData("Public")]
+    [InlineData("Admin")]
+    public async Task Availability_is_only_exposed_by_submission(string role)
+    {
+        await using var fixture = new Fixture();
+        using var factory = new Factory(role, fixture.ConnectionString, fixture.Directory);
+        using var client = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/public/submission-status")).StatusCode);
+    }
+
+    [Fact]
     public async Task Blazor_prerender_and_connection_bootstrap_do_not_read_SQL()
     {
         await using var fixture = new Fixture(initialize: false);

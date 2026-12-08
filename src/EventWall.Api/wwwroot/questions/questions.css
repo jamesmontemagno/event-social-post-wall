@@ -34,6 +34,8 @@
 .question-paused-icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
 .question-paused strong { display: block; font-weight: 650; }
 .question-paused p { margin: 2px 0 0; color: var(--muted); }
+.question-status-check { min-height: 44px; margin-top: 12px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.question-status-check:hover { background: var(--surface-soft); }
 .question-browser-warning { margin: 0; padding: 0 24px; color: var(--muted); font-size: 13px; text-align: center; }
 .question-browser-warning:not(:empty) { padding-block: 16px; }
 #blazor-error-ui { display: none; position: fixed; bottom: 0; padding: 20px; width: 100%; background: var(--surface); color: var(--ink); border-top: 2px solid var(--accent); z-index: 1000; }

@@ -9,11 +9,12 @@ const admin = process.env.EVENTWALL_ADMIN_URL ?? 'http://127.0.0.1:5081'
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 async function verifyFormParity() {
   const text = 'How can I deploy a .NET app with Aspire?'
-  async function scenario(respond, check) {
+  async function scenario(respond, check, availability) {
     const context = await browser.newContext()
     try {
       const page = await context.newPage()
       const posts = []
+      if (availability) await page.route('**/api/public/submission-status', availability)
       await page.route('**/api/public/submissions', async route => {
         posts.push({ headers: route.request().headers(), payload: route.request().postDataJSON() })
         await respond(route, posts.length)
@@ -24,6 +25,29 @@ async function verifyFormParity() {
     } finally { await context.close() }
   }
   const receipt = route => route.fulfill({ status: 202, json: { received: true } })
+  let availability = 'paused'
+  await scenario(receipt, async (page, posts) => {
+    await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Questions are paused', exact: true }).isDisabled(), true)
+    assert.equal(posts.length, 0, 'Paused status must be visible before any submission')
+    await page.getByRole('button', { name: 'Check availability' }).click()
+    await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+    assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
+    availability = 'unavailable'
+    await page.getByRole('button', { name: 'Check availability' }).click()
+    await page.getByRole('alert').filter({ hasText: 'availability could not be checked' }).waitFor()
+    assert.equal(await page.locator('.question-card form').count(), 0, 'Unknown status must not enable sending')
+    availability = 'open'
+    await page.getByRole('button', { name: 'Try loading again' }).click()
+    await page.getByRole('button', { name: /send to the team/i }).waitFor()
+    assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
+    assert.equal(posts.length, 0, 'Checking availability must not submit the draft')
+    await page.getByRole('button', { name: /send to the team/i }).click()
+    await page.getByRole('heading', { name: 'Safely in the queue.' }).waitFor()
+    assert.equal(posts.length, 1)
+  }, route => availability === 'unavailable'
+    ? route.fulfill({ status: 503, json: { title: 'Unavailable' } })
+    : route.fulfill({ status: 200, json: { submissionsOpen: availability === 'open' } }))
   let releaseReceipt
   const blockedReceipt = new Promise(resolve => { releaseReceipt = resolve })
   await scenario(async route => { await blockedReceipt; await receipt(route) }, async (page, posts) => {
@@ -59,8 +83,12 @@ async function verifyFormParity() {
     ? route.fulfill({ status: 409, json: { title: 'Submissions are paused.', code: 'submissions-paused' } })
     : receipt(route), async (page, posts) => {
     await page.getByRole('button', { name: /send to the team/i }).click()
-    await page.getByRole('alert').filter({ hasText: 'Your draft has been kept' }).waitFor()
+    await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Questions are paused', exact: true }).isDisabled(), true)
     assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
+    await page.getByRole('button', { name: 'Check availability' }).click()
+    await page.getByRole('button', { name: /send to the team/i }).waitFor()
+    assert.equal(posts.length, 1)
     await page.getByRole('button', { name: /send to the team/i }).click()
     await page.getByRole('heading', { name: 'Safely in the queue.' }).waitFor()
     assert.equal(posts[0].headers['idempotency-key'], posts[1].headers['idempotency-key'])
@@ -102,7 +130,7 @@ async function verifyFormParity() {
     await page.getByRole('alert').filter({ hasText: 'Your draft has been kept' }).waitFor()
     assert.notEqual(changed.headers()['idempotency-key'], key)
   })
-  console.log('PASS: Blazor form limits, protected transport, receipt/ask-another, paused drafts, explicit token renewal, cooldown and recovered idempotency.')
+  console.log('PASS: initial paused status, explicit reopen checks, unavailable status, preserved drafts, form limits, protected transport, receipt/ask-another, pause races, token renewal, cooldown and recovered idempotency.')
 }
 try {
   await verifyFormParity()
@@ -116,6 +144,7 @@ try {
   }
   assert.equal((await request.post(`${wall}/api/public/submissions`, { data: {} })).status(), 404)
   assert.equal((await request.get(`${wall}/api/public/submission-config`)).status(), 404)
+  assert.equal((await request.get(`${wall}/api/public/submission-status`)).status(), 404)
   assert.equal((await request.get(`${questions}/api/public/wall`)).status(), 404)
   assert.equal((await request.get(`${questions}/api/public/event`)).status(), 404)
   const page = await context.newPage()
@@ -123,7 +152,8 @@ try {
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url()) })
   await page.goto(questions)
   await page.getByLabel('Your question', { exact: true }).waitFor()
-  assert.ok(calls.every(url => url.endsWith('/api/public/submission-config')))
+  assert.ok(calls.every(url => /\/api\/public\/submission-(config|status)$/.test(url)))
+  assert.equal(calls.filter(url => url.endsWith('/api/public/submission-status')).length, 1)
   const initialCalls = calls.length
   // Do not advance SignalR's clock: that would manufacture a connection timeout.
   await page.waitForTimeout(120_000)

@@ -54,6 +54,32 @@ test('keeps the Primer color mode aligned with the Copilot Day theme', async t =
   assert.equal(document.documentElement.dataset.colorMode, 'dark')
 })
 
+test('loads explicit open and paused status and rejects unknown availability', async t => {
+  const { client } = await fixture(t)
+  let requests = 0
+  for (const submissionsOpen of [false, true]) {
+    globalThis.fetch = async (url, options) => {
+      requests++
+      assert.equal(url, '/api/public/submission-status')
+      assert.equal(options.credentials, 'same-origin')
+      return Response.json({ submissionsOpen })
+    }
+    const reply = await client.loadStatus()
+    assert.equal(reply.ok, true)
+    assert.equal(reply.data.submissionsOpen, submissionsOpen)
+  }
+  assert.equal(requests, 2)
+  for (const data of [{}, { submissionsOpen: 'false' }, { submissionsOpen: null }]) {
+    globalThis.fetch = async () => Response.json(data)
+    const reply = await client.loadStatus()
+    assert.equal(reply.ok, false)
+    assert.equal(reply.data, null)
+    assert.match(reply.message, /availability could not be checked/)
+  }
+  globalThis.fetch = async () => new Response('Unavailable', { status: 503 })
+  assert.equal((await client.loadStatus()).ok, false)
+})
+
 test('rejects invalid configuration shapes rather than breaking the server circuit', async t => {
   const { client } = await fixture(t)
   for (const data of [null, [], 42, { name: 'Event' }, { slug: 'event', name: 'Event', demoMode: false, submissionToken: 5 }]) {

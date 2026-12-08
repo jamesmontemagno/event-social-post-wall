@@ -73,7 +73,7 @@
             {
                 <p role="status">Getting ready for your question...</p>
             }
-            else if (config is null)
+            else if (config is null || submissionsOpen is null)
             {
                 <div role="alert">@message</div>
                 <button class="question-send" type="button" @onclick="Reload">Try loading again</button>
@@ -97,6 +97,17 @@
             else
             {
                 <form @onsubmit="Submit" @onsubmit:preventDefault aria-busy="@sending.ToString().ToLowerInvariant()">
+                    @if (paused)
+                    {
+                        <div class="question-paused" role="status">
+                            <Octicon Name="clock" Class="question-paused-icon" />
+                            <div>
+                                <strong>Questions are paused</strong>
+                                <p>You can draft your question below. Check again to see if the team has reopened submissions.</p>
+                                <button class="question-status-check" type="button" @onclick="Reload">Check availability</button>
+                            </div>
+                        </div>
+                    }
                     <h2>@(IsCopilotDay ? "What do you want to know?" : "What would you like to ask?")</h2>
                     <p class="question-subtitle">Keep it kind, keep it curious. Every question is reviewed.</p>
                     <label for="question-text">Your question</label>
@@ -107,26 +118,16 @@
                     <input id="question-name" maxlength="80" @bind="displayName" @bind:event="oninput" autocomplete="nickname" placeholder="How should we credit you?" />
                     <label class="question-honeypot" aria-hidden="true">Leave blank<input id="question-website" tabindex="-1" autocomplete="off" @bind="website" @bind:event="oninput" /></label>
                     <p class="question-privacy">The team may show or read your question and name publicly. Sending does not guarantee publication. Please don't include private information.@(ChallengeEnabled ? " Cloudflare Turnstile checks this form for automated abuse." : "")</p>
-                    @if (ChallengeEnabled)
+                    @if (ChallengeEnabled && !paused)
                     {
                         <div id="question-challenge" class="question-challenge"></div>
                     }
-                    @if (paused)
-                    {
-                        <div class="question-paused" role="alert">
-                            <Octicon Name="clock" Class="question-paused-icon" />
-                            <div>
-                                <strong>Questions are paused</strong>
-                                <p>The team has paused new questions for now. Your draft is saved in this browser, so you can send it once questions reopen.</p>
-                            </div>
-                        </div>
-                    }
-                    else if (!string.IsNullOrEmpty(message))
+                    @if (!paused && !string.IsNullOrEmpty(message))
                     {
                         <div class="question-error" role="alert">@message</div>
                     }
-                    <button class="question-send" type="submit" disabled="@(sending || string.IsNullOrWhiteSpace(text) || coolingDown)">
-                        @(sending ? "Sending..." : renewToken ? "Refresh and retry" : coolingDown ? "Please wait before retrying" : paused ? "Try sending again" : "Send to the team")
+                    <button class="question-send" type="submit" disabled="@(sending || paused || string.IsNullOrWhiteSpace(text) || coolingDown)">
+                        @(sending ? "Sending..." : paused ? "Questions are paused" : renewToken ? "Refresh and retry" : coolingDown ? "Please wait before retrying" : "Send to the team")
                         @if (IsCopilotDay)
                         {
                             <Octicon Name="arrow-right" Class="question-send-icon" />

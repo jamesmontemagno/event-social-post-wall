@@ -63,7 +63,12 @@ support change checks without moving the host's current view.
   Offline clients keep their last snapshot with a warning.
 - Pins, theme, style, and promo visibility are browser-local, not shared host state.
 - Submission bootstrap uses configuration and protected tokens without SQL.
-  Idle question pages do not poll event/status endpoints or renew tokens.
+  The page then reads `/api/public/submission-status` once to show the current
+  open/paused state before enabling Send. Paused visitors can keep drafting and
+  explicitly check availability; asking another question also rechecks it.
+  Unknown availability shows a retry message, not an enabled form. Idle question
+  pages do not poll event/status endpoints or renew tokens. The submission API
+  still enforces the current staff-controlled state if it changes after loading.
 - Blazor Server still maintains a SignalR circuit per connected attendee.
 - Admin presence, some rate limits, and profile caches are process-local.
 

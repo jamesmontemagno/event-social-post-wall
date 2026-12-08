@@ -186,6 +186,8 @@ public sealed record PublicEventDto(string Slug, string Name, bool SubmissionsOp
 
 public sealed record SubmissionConfigDto(string Slug, string Name, bool DemoMode, string SubmissionToken, string? TurnstileSiteKey = null);
 
+public sealed record SubmissionStatusDto(bool SubmissionsOpen);
+
 public sealed record PublicPostDto(
     Guid Id,
     PostSource Source,

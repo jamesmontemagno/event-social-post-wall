@@ -103,6 +103,14 @@ export async function loadConfig() {
   return reply
 }
 
+export async function loadStatus() {
+  const reply = await request('/api/public/submission-status')
+  if (reply.ok && typeof reply.data.submissionsOpen !== 'boolean') {
+    return { ...reply, ok: false, data: null, message: 'Question availability could not be checked. Please try loading again.' }
+  }
+  return reply
+}
+
 function loadTurnstile() {
   if (globalThis.turnstile) return Promise.resolve(globalThis.turnstile)
   turnstileLoading ??= new Promise((resolve, reject) => {
