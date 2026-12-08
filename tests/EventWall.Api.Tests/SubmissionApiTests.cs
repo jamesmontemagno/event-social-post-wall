@@ -94,6 +94,19 @@ public sealed class SubmissionApiTests
         Assert.Equal(isCopilotDay, html.Contains("github-mark", StringComparison.Ordinal));
         Assert.Equal(!isCopilotDay, html.Contains("question-netbot", StringComparison.Ordinal));
         Assert.DoesNotContain("copilot-day-2026-12.webp", html);
+        Assert.Equal(isCopilotDay ? "Ask a question · Community Event" : "Community Event Questions", SiteShellTests.Title(html));
+        Assert.Equal(isCopilotDay ? "#000000" : "#0d0628", SiteShellTests.Meta(html, "name", "theme-color"));
+        Assert.Equal("http://localhost/", SiteShellTests.Meta(html, "property", "og:url"));
+        Assert.Equal(isCopilotDay ? "summary_large_image" : "summary", SiteShellTests.Meta(html, "name", "twitter:card"));
+        var image = SiteShellTests.Meta(html, "property", "og:image");
+        Assert.Equal(isCopilotDay, image is not null);
+        if (image is not null)
+        {
+            Assert.StartsWith("http://localhost/copilotday/social-card", image);
+            var imageResponse = await client.GetAsync(new Uri(image).PathAndQuery);
+            Assert.Equal(HttpStatusCode.OK, imageResponse.StatusCode);
+            Assert.Equal("image/png", imageResponse.Content.Headers.ContentType!.MediaType);
+        }
     }
 
     [Theory]

@@ -26,12 +26,12 @@ public partial class Questions : IAsyncDisposable
     private bool received;
     private bool renewToken;
     private bool coolingDown;
+    private bool paused;
     private bool lightTheme;
     private bool challengeRendered;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
     private string EventName => config?.Name ?? EventSettings.Name;
     private bool IsCopilotDay => EventSettings.Theme == "copilotday";
-    private string QuestionLabel => IsCopilotDay ? "COPILOT DAY QUESTIONS" : "COMMUNITY QUESTIONS";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -103,6 +103,7 @@ public partial class Questions : IAsyncDisposable
         if (sending || config is null || coolingDown || string.IsNullOrWhiteSpace(text)) return;
         sending = true;
         message = "";
+        paused = false;
         var payload = new SubmissionRequest(text.Trim(), displayName.Trim(), website);
         if (attempt != payload || attemptKey == Guid.Empty)
         {
@@ -135,6 +136,7 @@ public partial class Questions : IAsyncDisposable
                 return;
             }
             renewToken = reply.Code == "submission-token-invalid";
+            paused = reply.Code == "submissions-paused";
             var retry = reply.Status == 429 ? reply.RetryAfterSeconds ?? 60 : 0;
             message = (reply.Message ?? "Your question could not be sent.") +
                 (retry > 0 ? $" Please wait {retry} seconds before retrying." : " Your draft has been kept. Please try again when ready.");
@@ -185,6 +187,7 @@ public partial class Questions : IAsyncDisposable
     private void AskAnother()
     {
         received = false;
+        paused = false;
         message = "";
     }
 

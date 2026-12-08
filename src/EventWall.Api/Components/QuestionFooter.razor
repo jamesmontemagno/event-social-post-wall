@@ -1,8 +1,32 @@
-<footer class="technology-footer" aria-label="Technology and acknowledgements">
-    <p>Powered by <a href="https://dotnet.microsoft.com/apps/aspnet">ASP.NET Core</a>,
-        <a href="https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor">Blazor Server</a>,
-        <a href="https://react.dev/">React</a>, <a href="https://www.typescriptlang.org/">TypeScript</a>
-        and <a href="https://aspire.dev/">Aspire</a>.</p>
-    <p>AI-assisted development with <a href="https://github.com/features/copilot">GitHub Copilot</a>.
-        <a href="/THIRD-PARTY-NOTICES.txt">Third-party licenses and notices</a></p>
-</footer>
+@if (Copilot)
+{
+    <footer class="copilot-question-footer" aria-label="Technology and acknowledgements">
+        <div class="copilot-question-footer-notes">
+            <p>Built with <a href="https://dotnet.microsoft.com/apps/aspnet">ASP.NET Core</a>,
+                <a href="https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor">Blazor Server</a>,
+                <a href="https://react.dev/">React</a>, <a href="https://www.typescriptlang.org/">TypeScript</a>
+                and <a href="https://aspire.dev/">Aspire</a>, with AI-assisted development by
+                <a href="https://github.com/features/copilot">GitHub Copilot</a>.</p>
+        </div>
+        <div class="copilot-question-footer-top">
+            <a class="copilot-question-footer-logo" href="https://github.com" aria-label="GitHub"><Octicon Name="mark-github" /></a>
+            <a class="copilot-question-footer-meta" href="/THIRD-PARTY-NOTICES.txt">Third-party licenses and notices</a>
+        </div>
+        <p class="copilot-question-footer-meta copilot-question-footer-bottom">GitHub marks belong to GitHub. Application code is MIT licensed.</p>
+    </footer>
+}
+else
+{
+    <footer class="technology-footer" aria-label="Technology and acknowledgements">
+        <p>Powered by <a href="https://dotnet.microsoft.com/apps/aspnet">ASP.NET Core</a>,
+            <a href="https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor">Blazor Server</a>,
+            <a href="https://react.dev/">React</a>, <a href="https://www.typescriptlang.org/">TypeScript</a>
+            and <a href="https://aspire.dev/">Aspire</a>.</p>
+        <p>AI-assisted development with <a href="https://github.com/features/copilot">GitHub Copilot</a>.
+            <a href="/THIRD-PARTY-NOTICES.txt">Third-party licenses and notices</a></p>
+    </footer>
+}
+
+@code {
+    [Parameter] public bool Copilot { get; set; }
+}

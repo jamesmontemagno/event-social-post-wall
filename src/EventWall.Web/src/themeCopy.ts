@@ -8,14 +8,18 @@ const copy = {
     heroEmphasis: 'yours.',
     heroDescription: 'Approved questions and moments from {eventName}.',
     adminLabel: 'PRIVATE CONTROL ROOM',
+    wallTitle: '{eventName} | COMMUNITY WALL',
+    adminTitle: '{eventName} | PRIVATE CONTROL ROOM',
   },
   copilotday: {
-    wallLabel: 'LIVE EVENT WALL',
-    heroEyebrow: 'GITHUB COPILOT DAY',
+    wallLabel: 'Live wall',
+    heroEyebrow: 'Live conversation',
     heroLead: 'Turn ideas into',
     heroEmphasis: 'reality.',
-    heroDescription: 'Approved questions and moments from GitHub Copilot Day.',
-    adminLabel: 'EVENT OPERATIONS',
+    heroDescription: 'Approved questions and moments from {eventName}.',
+    adminLabel: 'Staff console',
+    wallTitle: 'Live wall · {eventName}',
+    adminTitle: 'Staff console · {eventName}',
   },
 } satisfies Record<EventTheme, {
   wallLabel: string
@@ -24,8 +28,14 @@ const copy = {
   heroEmphasis: string
   heroDescription: string
   adminLabel: string
+  wallTitle: string
+  adminTitle: string
 }>
 
 export function getThemeCopy(theme?: string) {
   return copy[theme === 'copilotday' ? 'copilotday' : 'dotnetconf']
+}
+
+export function withEventName(template: string, eventName: string) {
+  return template.replace('{eventName}', eventName)
 }

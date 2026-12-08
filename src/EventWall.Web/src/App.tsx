@@ -9,8 +9,9 @@ import SkinPicker from './SkinPicker'
 import { NetBotFlyby, NetBotHero, NetBotPeek } from './NetBot'
 import { useNetBotFlight } from './netbotFlight'
 import type { Flight } from './netbotFlight'
-import { initializeSkin, setEventTheme } from './skin'
-import { getThemeCopy } from './themeCopy'
+import { currentEventTheme, initializeSkin, setEventTheme } from './skin'
+import { getThemeCopy, withEventName } from './themeCopy'
+import { ArrowDownIcon, ArrowRightIcon, LinkExternalIcon, PinFillIcon, PinIcon, SyncIcon, XIcon } from '@primer/octicons-react'
 import '@fontsource-variable/space-grotesk'
 import './skin.css'
 import './copilotday.css'
@@ -52,6 +53,7 @@ function WallPostAge({ post, sortBy, className }: { post: Post; sortBy: WallSort
 function Header({ event }: { event: EventInfo | null }) {
   const copy = getThemeCopy(event?.theme)
   if (event?.theme === 'copilotday') return <CopilotNavigation event={event} />
+  if (!event && currentEventTheme() === 'copilotday') return <div className="copilot-navigation copilot-navigation-pending" />
   return (
     <header className="topbar">
       <a className="brand" href={import.meta.env.BASE_URL}>
@@ -74,13 +76,14 @@ function prefersReducedMotion() {
   return typeof window.matchMedia !== 'function' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches
 }
 
-function ExpandedPost({ post, pinned, sortBy, onUnpin, onClose, flight }: {
+function ExpandedPost({ post, pinned, sortBy, onUnpin, onClose, flight, copilot }: {
   post: Post
   pinned: boolean
   sortBy: WallSort
   onUnpin: () => void
   onClose: () => void
   flight: Flight | null
+  copilot: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -142,13 +145,17 @@ function ExpandedPost({ post, pinned, sortBy, onUnpin, onClose, flight }: {
               setUnpinStatus('Returned to feed')
               closeButton.current?.focus()
             }}>Unpin post</button>}
-            <button ref={closeButton} className="modal-close" onClick={close} aria-label="Close expanded post" autoFocus>×</button>
+            <button ref={closeButton} className="modal-close" onClick={close} aria-label="Close expanded post" autoFocus>
+              {copilot ? <XIcon size={24} aria-hidden="true" /> : '×'}
+            </button>
           </div>
         </header>
         <div className="post-modal-content">
           {text && <blockquote id="expanded-post-text">{text}</blockquote>}
           <PostImages post={post} expanded />
-          {post.sourceUrl && <a className="source-link" href={post.sourceUrl} target="_blank" rel="noreferrer">Open original post ↗</a>}
+          {post.sourceUrl && <a className="source-link" href={post.sourceUrl} target="_blank" rel="noreferrer">
+            Open original post {copilot ? <LinkExternalIcon aria-hidden="true" /> : '↗'}
+          </a>}
         </div>
       </section>
     </dialog>
@@ -156,6 +163,8 @@ function ExpandedPost({ post, pinned, sortBy, onUnpin, onClose, flight }: {
 }
 
 function Wall({ event }: { event: EventInfo | null }) {
+  const copilot = event?.theme === 'copilotday'
+  const copy = getThemeCopy(event?.theme)
   const wall = useRef<HTMLElement>(null)
   const [immersive, setImmersive] = useState(false)
   const [fullscreenError, setFullscreenError] = useState('')
@@ -361,7 +370,7 @@ function Wall({ event }: { event: EventInfo | null }) {
         {!pinned && <PostImages post={post} />}
       </button>
       <button className={`pin-button ${pinned ? 'is-pinned' : ''}`} onClick={() => togglePin(post.id)} aria-pressed={pinned} aria-label={pinned ? 'Unpin post' : 'Pin post'} title={pinned ? 'Unpin' : 'Pin to top'}>
-        {pinned ? '◆' : '◇'}
+        {copilot ? pinned ? <PinFillIcon aria-hidden="true" /> : <PinIcon aria-hidden="true" /> : pinned ? '◆' : '◇'}
       </button>
     </article>
   }
@@ -372,16 +381,16 @@ function Wall({ event }: { event: EventInfo | null }) {
       {!immersive && <section className="wall-hero">
         <NetBotHero />
         <div className="wall-hero-copy">
-          {event?.theme !== 'copilotday' && <span className="eyebrow"><span className="live-dot" /> {getThemeCopy(event?.theme).heroEyebrow}</span>}
-          <h1>{getThemeCopy(event?.theme).heroLead} <em>{getThemeCopy(event?.theme).heroEmphasis}</em></h1>
-          <p>{getThemeCopy(event?.theme).heroDescription.replace('{eventName}', event?.name ?? 'your event')}</p>
+          {!copilot && <span className="eyebrow"><span className="live-dot" /> {copy.heroEyebrow}</span>}
+          <h1>{copy.heroLead} <em>{copy.heroEmphasis}</em></h1>
+          <p>{withEventName(copy.heroDescription, event?.name ?? 'your event')}</p>
         </div>
         <div className="wall-actions">
           <span className={offline ? 'wall-offline' : 'wall-online'}><span className={`status-dot${offline ? ' closed-dot' : ''}`} /> {offline ? 'Wall disconnected' : 'On stage'}</span>
-          <EventButton copilot={event?.theme === 'copilotday'} className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
-            {offline ? 'Reconnect' : '↻ Refresh'}
+          <EventButton copilot={copilot} className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts" leadingVisual={SyncIcon}>
+            {offline ? 'Reconnect' : copilot ? 'Refresh' : '↻ Refresh'}
           </EventButton>
-          <EventButton copilot={event?.theme === 'copilotday'} className="button button-muted" onClick={() => void toggleImmersive()} aria-pressed={immersive}>Immerse mode</EventButton>
+          <EventButton copilot={copilot} className="button button-muted" onClick={() => void toggleImmersive()} aria-pressed={immersive}>Immerse mode</EventButton>
         </div>
       </section>}
 
@@ -393,13 +402,13 @@ function Wall({ event }: { event: EventInfo | null }) {
           </span>
           <div className="immersive-controls-panel">
             <span className="new-count" role="status">{newCount} new {newCount === 1 ? 'post' : 'posts'} ready</span>
-            <EventButton copilot={event?.theme === 'copilotday'} className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
+            <EventButton copilot={copilot} className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts" leadingVisual={SyncIcon}>
               {hasNewPosts && <span className="new-posts-dot" aria-hidden="true" />}
-              {offline ? 'Reconnect' : '↻ Refresh'}
+              {offline ? 'Reconnect' : copilot ? 'Refresh' : '↻ Refresh'}
             </EventButton>
             <SkinPicker />
             <ThemeToggle />
-            <EventButton copilot={event?.theme === 'copilotday'} className="button button-muted" onClick={() => void toggleImmersive()}>Exit immersive mode</EventButton>
+            <EventButton copilot={copilot} className="button button-muted" onClick={() => void toggleImmersive()}>Exit immersive mode</EventButton>
           </div>
         </div>
       )}
@@ -408,7 +417,9 @@ function Wall({ event }: { event: EventInfo | null }) {
       {!immersive && hasNewPosts && (
         <div className="new-posts-row">
           <span className="new-count">{newCount} new {newCount === 1 ? 'post' : 'posts'} ready</span>
-          <EventButton copilot={event?.theme === 'copilotday'} className="button button-new" onClick={refreshWall}>Show new posts <span>↓</span></EventButton>
+          <EventButton copilot={copilot} className="button button-new" onClick={refreshWall} trailingVisual={ArrowDownIcon}>
+            Show new posts{!copilot && <> <span>↓</span></>}
+          </EventButton>
         </div>
       )}
 
@@ -422,12 +433,13 @@ function Wall({ event }: { event: EventInfo | null }) {
       <aside className="question-prompt" aria-label="Join the live conversation">
         {event?.submissionSiteUrl ? <a className="question-link" href={event.submissionSiteUrl}>
           <strong>Submit a question</strong>{' '}<span>{new URL(event.submissionSiteUrl).host}</span>
+          {copilot && <ArrowRightIcon className="question-link-arrow" size={32} aria-hidden="true" />}
         </a> : <span role="status">Question website address unavailable.</span>}
         <div className="question-instructions">
-          <p>Ask your question live:</p>
+          <p>{copilot ? 'Or ask your question live' : 'Ask your question live:'}</p>
           <span className="question-platforms" role="group"
-            aria-label={event?.theme === 'copilotday' ? 'YouTube questions' : 'Twitch and YouTube questions'}>
-            {event?.theme !== 'copilotday' && <SourceIcon source="Twitch" />}
+            aria-label={copilot ? 'YouTube questions' : 'Twitch and YouTube questions'}>
+            {!copilot && <SourceIcon source="Twitch" />}
             <SourceIcon source="YouTube" />
             <span className="question-platform-label"><strong>#question</strong></span>
           </span>
@@ -440,18 +452,22 @@ function Wall({ event }: { event: EventInfo | null }) {
 
       {pinnedItems.length > 0 && (
         <section className="pinned-section" aria-label="Pinned posts">
-          <div className="section-heading"><span className="section-kicker">YOUR PICKS</span><span>PINNED TO THE TOP</span></div>
+          <div className="section-heading">
+            {copilot ? <h2>Pinned posts</h2> : <><span className="section-kicker">YOUR PICKS</span><span>PINNED TO THE TOP</span></>}
+          </div>
           <div className="pinned-grid">{pinnedItems.map(post => renderCard(post, true))}</div>
         </section>
       )}
 
-      {event && <WallPromos key={event.slug} eventSlug={event.slug} promos={promos} />}
+      {event && <WallPromos key={event.slug} eventSlug={event.slug} promos={promos} copilot={copilot} />}
 
       <section className="feed-section" aria-label="Approved live posts">
         <div className="section-heading feed-heading">
-          <span className="section-kicker">THE FEED</span>
+          {copilot
+            ? <h2>Approved posts <span className="copilot-counter">{items.length}<span className="visually-hidden"> total</span></span></h2>
+            : <span className="section-kicker">THE FEED</span>}
           <div className="feed-heading-controls">
-            <span>{items.length} APPROVED MOMENTS</span>
+            {!copilot && <span>{items.length} APPROVED MOMENTS</span>}
             <button type="button" className="wall-sort" disabled={loading}
               aria-label="Sort by newest approved" aria-pressed={sortBy === 'approved'}
               aria-description={`Currently sorted by ${sortBy === 'post' ? 'newest post date' : 'newest approval'}.`}
@@ -471,15 +487,15 @@ function Wall({ event }: { event: EventInfo | null }) {
         </div>
         {loading ? <div className="empty-state">Loading the conversation…</div> :
           unpinnedItems.length === 0 && pinnedItems.length === 0
-            ? <div className="empty-state"><span className="empty-orbit">✳</span><h2>Room for a great question.</h2><p>As the community joins in, approved posts will appear here.</p></div>
+            ? <div className="empty-state">{!copilot && <span className="empty-orbit">✳</span>}<h2>Room for a great question.</h2><p>As the community joins in, approved posts will appear here.</p></div>
             : <MasonryGrid className="post-waterfall">{unpinnedItems.map(post => renderCard(post, false))}</MasonryGrid>}
       </section>
 
-      {!immersive && <footer className="wall-footer"><span>Curated with care by the event team.</span><span>Refreshing never moves the conversation until you’re ready.</span></footer>}
-      {immersive && event?.theme === 'copilotday' && <SiteFooter />}
+      {!immersive && !copilot && <footer className="wall-footer"><span>Curated with care by the event team.</span><span>Refreshing never moves the conversation until you’re ready.</span></footer>}
+      {immersive && copilot && <CopilotFooter />}
 
       {expanded && (
-        <ExpandedPost post={expanded} pinned={pins.includes(expanded.id)} sortBy={sortBy} flight={flight} onUnpin={() => togglePin(expanded.id)} onClose={() => {
+        <ExpandedPost post={expanded} pinned={pins.includes(expanded.id)} sortBy={sortBy} flight={flight} copilot={copilot} onUnpin={() => togglePin(expanded.id)} onClose={() => {
           expandedTrigger.current?.focus()
           setExpanded(null)
         }} />
@@ -497,20 +513,21 @@ function App() {
     void api<EventInfo>('/api/public/event').then(info => {
       setEvent(info)
       setEventTheme(info.theme)
-      document.title = `${info.name} | ${getThemeCopy(info.theme).wallLabel}`
+      document.title = withEventName(getThemeCopy(info.theme).wallTitle, info.name)
       if (legacySubmit) {
         if (info.submissionSiteUrl) window.location.replace(info.submissionSiteUrl)
         else setError('The question website address is unavailable. Please contact the event team.')
       }
     }).catch(cause => setError(cause instanceof Error ? cause.message : 'The event could not be loaded.'))
   }, [legacySubmit])
+  // The server shell sets data-event-theme, so first paint can use the right brand before the event loads.
+  const copilot = event ? event.theme === 'copilotday' : currentEventTheme() === 'copilotday'
   return (
-    <PrimerSurface enabled={event?.theme === 'copilotday'}><div className="app-shell stage-shell">
+    <PrimerSurface enabled={copilot}><div className="app-shell stage-shell">
       <Header event={event} />
       {error && <div className="notice notice-error" role="alert">{error}</div>}
       {legacySubmit ? <main className="empty-state" role="status">Opening the question website...</main> : <Wall key={event?.slug ?? 'communityevent'} event={event} />}
-      {event?.theme === 'copilotday' && <CopilotFooter />}
-      <SiteFooter />
+      {copilot ? <CopilotFooter /> : <SiteFooter />}
     </div></PrimerSurface>
   )
 }

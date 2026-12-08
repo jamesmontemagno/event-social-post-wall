@@ -67,6 +67,7 @@ describe('event wall', () => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     localStorage.clear()
+    delete document.documentElement.dataset.eventTheme
     Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen')
     Reflect.deleteProperty(document, 'fullscreenElement')
     Reflect.deleteProperty(document, 'exitFullscreen')
@@ -113,8 +114,26 @@ describe('event wall', () => {
     expect(screen.queryByRole('button', { name: 'Background motion' })).toBeNull()
     fireEvent.click(screen.getAllByRole('button', { name: 'Light theme' }).at(-1)!)
     await waitFor(() => expect(document.documentElement.dataset.colorMode).toBe('light'))
-    expect(container.querySelector('.immersive-wall .technology-footer a')?.getAttribute('href')).toBe('https://dotnet.microsoft.com/apps/aspnet')
+    const immersiveFooter = container.querySelector<HTMLElement>('.immersive-wall .copilot-footer')!
+    expect(within(immersiveFooter).getByRole('link', { name: 'ASP.NET Core' }).getAttribute('href')).toBe('https://dotnet.microsoft.com/apps/aspnet')
+    expect(within(immersiveFooter).getByRole('link', { name: 'Third-party licenses and notices' }).getAttribute('href')).toBe('/THIRD-PARTY-NOTICES.txt')
+    expect(container.querySelector('.technology-footer, .wall-footer')).toBeNull()
     expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
+  })
+
+  it('gives the Copilot wall real section headings and one GitHub footer', async () => {
+    setupWall({ theme: 'copilotday' })
+    const { container } = render(<App />)
+    const heading = await screen.findByRole('heading', { level: 2, name: /^Approved posts\s*1\s*total$/ })
+    expect(heading.closest('section')?.getAttribute('aria-label')).toBe('Approved live posts')
+    expect(screen.queryByText(/APPROVED MOMENTS|THE FEED/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Pin post' }))
+    expect(within(screen.getByRole('region', { name: 'Pinned posts' })).getByRole('heading', { level: 2, name: 'Pinned posts' })).toBeTruthy()
+    const footer = screen.getByRole('contentinfo', { name: 'Technology and acknowledgements' })
+    expect(within(footer).getByRole('link', { name: 'GitHub Copilot' }).getAttribute('href')).toBe('https://github.com/features/copilot')
+    expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
+    expect(container.querySelector('.technology-footer, .wall-footer')).toBeNull()
+    expect(document.title).toBe('Live wall · Community Event')
   })
 
   it('keeps Copilot Day production characters out of the dotnetconf wall', async () => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { ArrowRightIcon, CheckIcon, LinkExternalIcon, PlusIcon, SyncIcon } from '@primer/octicons-react'
 import { ApiError, api, postFilterLabels, sourceNames } from './shared'
 import type { AdminEventSettings, Post, PostImage, Source, SourceInfo, Status } from './shared'
 import PostIdentity, { ProfileName, SourceIcon } from './PostIdentity'
@@ -19,7 +20,7 @@ function isConnected(source: SourceInfo) {
   return source.ready || source.state === 'connected-partial'
 }
 
-function StaffLogin({ onLogin }: { onLogin: () => Promise<void> }) {
+function StaffLogin({ onLogin, copilot }: { onLogin: () => Promise<void>; copilot: boolean }) {
   const [passcode, setPasscode] = useState('')
   const [username, setUsername] = useState('admin')
   const [configured, setConfigured] = useState(true)
@@ -47,8 +48,8 @@ function StaffLogin({ onLogin }: { onLogin: () => Promise<void> }) {
   }
 
   return (
-    <div className="staff-login">
-      <span className="eyebrow">STAFF ACCESS</span>
+    <main id="admin-content" className="staff-login">
+      {!copilot && <span className="eyebrow">STAFF ACCESS</span>}
       <h1>Behind the<br /><em>conversation.</em></h1>
       <p>Sign in with your team username and access code. Admin uses the existing server passcode.</p>
       {!configured && <div className="notice notice-warning">Staff access is not configured. Set a strong STAFF_PASSCODE in the server’s protected app settings, then restart the app.</div>}
@@ -58,13 +59,15 @@ function StaffLogin({ onLogin }: { onLogin: () => Promise<void> }) {
         <label htmlFor="staff-passcode">Access code</label>
         <input id="staff-passcode" type="password" autoComplete="current-password" value={passcode} onChange={event => setPasscode(event.target.value)} minLength={12} required />
         {error && <div className="notice notice-error">{error}</div>}
-        <button className="button button-primary button-wide" disabled={busy || !configured}>{busy ? 'Signing in…' : 'Open staff console'} <span>↗</span></button>
+        <button className="button button-primary button-wide" disabled={busy || !configured}>
+          {busy ? 'Signing in…' : 'Open staff console'} {copilot ? <ArrowRightIcon aria-hidden="true" /> : <span>↗</span>}
+        </button>
       </form>
-    </div>
+    </main>
   )
 }
 
-function StaffConsole({ onLogout, session }: { onLogout: () => void; session: StaffSession }) {
+function StaffConsole({ onLogout, session, copilot }: { onLogout: () => void; session: StaffSession; copilot: boolean }) {
   const { isAdministrator } = session
   const [csrf, setCsrf] = useState('')
   const [teamBusy, setTeamBusy] = useState(false)
@@ -264,9 +267,9 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
   }
 
   return (
-    <main className="staff-page">
+    <main id="admin-content" className="staff-page">
       <div className="staff-heading">
-        <div><span className="eyebrow">EVENT CONTROL ROOM</span><h1>Keep the signal <em>good.</em></h1><p>Review every post before it reaches the live wall.</p><p className="staff-identity">Signed in as <strong>{session.username}</strong> · {isAdministrator ? 'Administrator' : 'Moderator'}</p>
+        <div>{!copilot && <span className="eyebrow">EVENT CONTROL ROOM</span>}<h1>Keep the signal <em>good.</em></h1><p>Review every post before it reaches the live wall.</p><p className="staff-identity">Signed in as <strong>{session.username}</strong> · {isAdministrator ? 'Administrator' : 'Moderator'}</p>
           <StaffPresence csrf={csrf} onLogout={onLogout} />
         </div>
         <button className="button button-muted" disabled={!csrf || teamBusy} onClick={() => void logout()}>Sign out</button>
@@ -294,7 +297,7 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
           <div className="queue-header">
             <div><h2>{tab === 'approved' ? 'Approved and live' : 'Incoming conversation'}</h2><p>{tab === 'approved' ? 'Review published posts. Withdraw anything approved by mistake.' : 'Nothing reaches the wall without your say.'}</p></div>
             <div className="queue-actions">
-              <button className="button button-muted" onClick={() => setManualOpen(value => !value)}>＋ Add manually</button>
+              <button className="button button-muted" onClick={() => setManualOpen(value => !value)}>{copilot ? <><PlusIcon aria-hidden="true" />Add manually</> : '＋ Add manually'}</button>
               <button className="button button-muted" onClick={() => void loadQueue().catch(cause => setError(cause instanceof Error ? cause.message : 'Could not refresh posts.'))}>Refresh posts</button>
             </div>
           </div>
@@ -333,11 +336,11 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
                     <ul aria-label="Post filter matches">{post.filterReasons.map(reason => <li key={reason}>{postFilterLabels[reason]}</li>)}</ul>
                   </div>}
                   <PostImages post={post} onPreview={image => setImagePreview({ post, image })} />
-                  <div className="queue-author"><ProfileName post={post} />{post.sourceUrl && <> · <a href={post.sourceUrl} target="_blank" rel="noreferrer">Original post ↗</a></>}</div>
+                  <div className="queue-author"><ProfileName post={post} />{post.sourceUrl && <> · <a href={post.sourceUrl} target="_blank" rel="noreferrer">{copilot ? <>Original post <LinkExternalIcon size={12} aria-hidden="true" /></> : 'Original post ↗'}</a></>}</div>
                   {post.moderatedBy && <div className="queue-reviewer">Last moderated by {post.moderatedBy}</div>}
                 </div>
                 <div className="queue-item-actions">
-                  {post.status !== 'Live' && <button className="button button-primary" disabled={!!busyId || !csrf} onClick={() => void act(post, 'approve')}>{busyId === post.id ? 'Saving…' : '✓ Approve & send live'}</button>}
+                  {post.status !== 'Live' && <button className="button button-primary" disabled={!!busyId || !csrf} onClick={() => void act(post, 'approve')}>{busyId === post.id ? 'Saving…' : copilot ? <><CheckIcon aria-hidden="true" />Approve &amp; send live</> : '✓ Approve & send live'}</button>}
                   {post.status === 'Live' && <button className="button button-warning" disabled={!!busyId || !csrf} onClick={() => void act(post, 'withdraw')}>Withdraw</button>}
                   {post.status === 'Pending' && <button className="text-button" disabled={!!busyId || !csrf} onClick={() => void act(post, 'reject')}>Reject</button>}
                   <button className="text-button" disabled={!!busyId || !csrf || !post.canBlockAuthor || post.authorBlocked}
@@ -352,12 +355,12 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
       {isAdministrator && filterSettings && <div hidden={tab !== 'filters'}><PostFilters initial={filterSettings} csrf={csrf} /></div>}
 
       {isAdministrator && tab === 'sources' && <section className="admin-panel">
-        <div className="queue-header"><div><h2>Social connections</h2><p>Use official APIs. Credentials stay on the server, never in the browser.</p></div><button className="button button-muted" disabled={collectionBusy} onClick={() => void api<SourceInfo[]>('/api/admin/sources').then(setSources).catch(cause => setError(cause instanceof Error ? cause.message : 'Could not refresh source status.'))}>↻ Refresh status</button></div>
+        <div className="queue-header"><div><h2>Social connections</h2><p>Use official APIs. Credentials stay on the server, never in the browser.</p></div><button className="button button-muted" disabled={collectionBusy} onClick={() => void api<SourceInfo[]>('/api/admin/sources').then(setSources).catch(cause => setError(cause instanceof Error ? cause.message : 'Could not refresh source status.'))}>{copilot ? <><SyncIcon aria-hidden="true" />Refresh status</> : '↻ Refresh status'}</button></div>
         <div className="source-setup-grid">{sources.map(source => (
           <article className="source-setup-card" key={source.provider}>
             <div className="setup-card-top"><SourceIcon source={source.provider as Source} /><span className={`state-badge state-${source.state}`}>{source.state.replaceAll('-', ' ')}</span></div>
             <h3>{source.provider}</h3><p>{source.summary}</p>
-            <a className="source-doc-link" href={source.setupUrl} target="_blank" rel="noreferrer">Official setup docs ↗</a>
+            <a className="source-doc-link" href={source.setupUrl} target="_blank" rel="noreferrer">{copilot ? <>Official setup docs <LinkExternalIcon size={12} aria-hidden="true" /></> : 'Official setup docs ↗'}</a>
             {source.costNote && <p className="cost-note">{source.costNote}</p>}
             {source.provider === 'YouTube' && !source.simulated && source.collectionRunning != null && <>
               <button className={`button ${source.collectionRunning ? 'button-warning' : 'button-primary'}`}
@@ -396,7 +399,7 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
   )
 }
 
-function Staff({ onLogout }: { onLogout: () => void }) {
+function Staff({ onLogout, copilot = false }: { onLogout: () => void; copilot?: boolean }) {
   const [session, setSession] = useState<StaffSession | null>(null)
   const [checked, setChecked] = useState(false)
   const refresh = useCallback(async () => {
@@ -406,10 +409,10 @@ function Staff({ onLogout }: { onLogout: () => void }) {
   }, [])
   useEffect(() => { void refresh().catch(() => setChecked(true)) }, [refresh])
   const logout = useCallback(() => { setSession(null); onLogout() }, [onLogout])
-  if (!checked) return <main className="staff-page"><div className="empty-state">Checking staff access…</div></main>
+  if (!checked) return <main id="admin-content" className="staff-page"><div className="empty-state">Checking staff access…</div></main>
   return session?.authenticated
-    ? <StaffConsole session={session} onLogout={logout} />
-    : <StaffLogin onLogin={refresh} />
+    ? <StaffConsole session={session} onLogout={logout} copilot={copilot} />
+    : <StaffLogin onLogin={refresh} copilot={copilot} />
 }
 
 

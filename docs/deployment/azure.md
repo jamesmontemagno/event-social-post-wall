@@ -232,8 +232,8 @@ same three artifacts after fixing the failure.
   `stagingWallUrl`, and `stagingSubmissionUrl` parameters.
 - Protect staging using your organization's access gateway/App Service
   authentication or IP restrictions before adding real data. The baseline does
-  **not** make staging private. `robots.txt` and Staging's `X-Robots-Tag` only
-  discourage indexing.
+  **not** make staging private. `robots.txt` and the `X-Robots-Tag` sent by
+  Staging and every Admin deployment only discourage indexing.
 - If staging authentication blocks the release's anonymous probes, adapt those
   probes to your approved authentication/access mechanism before enabling deployment.
 - Configure [Turnstile](../platforms/turnstile.md) on Submission if needed.

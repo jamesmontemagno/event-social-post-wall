@@ -113,7 +113,7 @@ Declared license: $license
     }
 }
 
-foreach ($name in @('react', 'react-dom', 'scheduler', 'typescript', 'qrcode.react', '@primer/react-brand', '@primer/behaviors', '@oddbird/popover-polyfill')) {
+foreach ($name in @('react', 'react-dom', 'scheduler', 'typescript', 'qrcode.react', '@primer/react-brand', '@primer/octicons-react', '@primer/behaviors', '@oddbird/popover-polyfill')) {
     $directory = Join-Path $web "node_modules\$name"
     $package = Get-Content (Join-Path $directory 'package.json') -Raw | ConvertFrom-Json
     Add-Section "npm: $name/$($package.version)" "Declared license: $($package.license)"

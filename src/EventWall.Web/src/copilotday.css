@@ -95,18 +95,124 @@
 :root[data-event-theme="copilotday"] .wall-online,
 :root[data-event-theme="copilotday"] .wall-offline { font-family: var(--sans); }
 :root[data-event-theme="copilotday"] .question-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--base-size-32) var(--base-size-48);
+  margin-top: 0;
+  padding: var(--base-size-40) 0;
   border-radius: 0;
   border-inline: 0;
-  padding: var(--base-size-32) 0;
   background: none;
+  text-align: start;
+  font-size: var(--brand-text-size-200);
 }
-:root[data-event-theme="copilotday"] .question-link span { font-size: clamp(16px, 2vw, 24px); font-weight: 500; }
+:root[data-event-theme="copilotday"] .question-link {
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  justify-content: start;
+  align-items: center;
+  gap: var(--base-size-8) var(--base-size-16);
+  padding: 0;
+  border-radius: var(--brand-borderRadius-medium);
+  color: var(--ink);
+}
+:root[data-event-theme="copilotday"] .question-link strong {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--brand-text-size-400);
+  font-weight: 500;
+  line-height: var(--brand-text-lineHeight-400);
+}
+:root[data-event-theme="copilotday"] .question-link span {
+  font-family: var(--brand-heading-fontFamily);
+  font-size: var(--brand-text-size-800);
+  font-weight: var(--brand-heading-weight-800);
+  line-height: var(--brand-heading-lineHeight-800);
+  letter-spacing: -.02em;
+}
+:root[data-event-theme="copilotday"] .question-link-arrow { flex-shrink: 0; color: var(--ink); }
+:root[data-event-theme="copilotday"] .question-instructions {
+  justify-items: start;
+  gap: var(--base-size-12);
+  padding-inline-start: var(--base-size-48);
+  border-inline-start: var(--brand-borderWidth-thin) solid var(--line);
+}
+:root[data-event-theme="copilotday"] .question-instructions p { color: var(--muted); }
+:root[data-event-theme="copilotday"] .question-platforms { justify-content: flex-start; color: var(--muted); }
+:root[data-event-theme="copilotday"] .question-prompt .question-platform-label strong { color: var(--ink); font-weight: 600; }
+:root[data-event-theme="copilotday"] .question-platforms .source-mark { border-radius: var(--brand-borderRadius-medium); }
+:root[data-event-theme="copilotday"] .section-heading {
+  margin: var(--base-size-48) 0 var(--base-size-20);
+  color: var(--ink);
+  font: inherit;
+}
+:root[data-event-theme="copilotday"] .pinned-section .section-heading { margin-top: var(--base-size-32); }
+:root[data-event-theme="copilotday"] .section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  margin: 0;
+  font-family: var(--brand-heading-fontFamily);
+  font-size: var(--brand-text-size-500);
+  font-weight: var(--brand-heading-weight-500);
+  line-height: var(--brand-heading-lineHeight-500);
+}
+.copilot-counter {
+  min-width: var(--base-size-24);
+  padding: 0 var(--base-size-8);
+  border: var(--brand-borderWidth-thin) solid var(--line);
+  border-radius: var(--brand-borderRadius-full);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--brand-text-size-100);
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+}
+:root[data-event-theme="copilotday"] .wall-sort { border-radius: var(--brand-borderRadius-medium); }
+:root[data-event-theme="copilotday"] .pin-button { color: var(--muted); }
+:root[data-event-theme="copilotday"] .pin-button:hover,
+:root[data-event-theme="copilotday"] .pin-button.is-pinned {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--surface);
+}
+:root[data-event-theme="copilotday"] .pinned-grid .post-card { border-color: var(--ink); }
+:root[data-event-theme="copilotday"] .modal-close { border-radius: var(--brand-borderRadius-medium); color: var(--ink); }
+:root[data-event-theme="copilotday"] .source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  color: var(--brand-color-text-link-rest);
+  font-size: var(--brand-text-size-100);
+}
+.copilot-navigation-pending { min-height: 64px; }
+.immersive-wall .copilot-footer { margin-top: var(--base-size-48); }
+:root[data-event-theme="copilotday"] .staff-login {
+  border-radius: var(--brand-borderRadius-large);
+  background: var(--brand-color-canvas-default);
+}
+:root[data-event-theme="copilotday"] .staff-login h1,
+:root[data-event-theme="copilotday"] .staff-heading h1 {
+  font-family: var(--brand-heading-fontFamily);
+  font-weight: var(--brand-heading-weight-700);
+  letter-spacing: -.02em;
+}
+:root[data-event-theme="copilotday"] :is(.staff-login, .staff-heading) h1 em { color: inherit; }
+:root[data-event-theme="copilotday"] .staff-login .button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--base-size-8);
+  border-radius: var(--brand-borderRadius-medium);
+  background: var(--brand-color-text-default);
+  color: var(--brand-color-canvas-default);
+}
 :root[data-event-theme="copilotday"] .post-card { border-radius: var(--brand-borderRadius-medium); box-shadow: none; }
 :root[data-event-theme="copilotday"] .section-kicker,
 :root[data-event-theme="copilotday"] .section-heading,
-:root[data-event-theme="copilotday"] .brand small,
-:root[data-event-theme="copilotday"] .question-brand small,
-:root[data-event-theme="copilotday"] .question-process { font-family: var(--sans); letter-spacing: normal; }
+:root[data-event-theme="copilotday"] .brand small { font-family: var(--sans); letter-spacing: normal; }
 :root[data-event-theme="copilotday"] .question-header { background: var(--page); }
 :root[data-event-theme="copilotday"] .admin-site .brand strong { max-width: calc(100vw - 72px); }
 :root[data-event-theme="copilotday"] .question-card {
@@ -136,7 +242,18 @@
 :root[data-event-theme="copilotday"] .new-posts-dot { animation: none; box-shadow: none; }
 :root[data-event-theme="copilotday"] .immersive-controls.has-new .immersive-controls-hint { box-shadow: none; }
 
+@media (max-width: 900px) {
+  :root[data-event-theme="copilotday"] .question-prompt { grid-template-columns: minmax(0, 1fr); }
+  :root[data-event-theme="copilotday"] .question-instructions {
+    padding: var(--base-size-24) 0 0;
+    border-inline-start: 0;
+    border-top: var(--brand-borderWidth-thin) solid var(--line);
+  }
+}
+
 @media (max-width: 700px) {
+  :root[data-event-theme="copilotday"] .question-prompt { padding: var(--base-size-32) 0; }
+  :root[data-event-theme="copilotday"] .question-link-arrow { width: 24px; height: 24px; }
   :root[data-event-theme="copilotday"] .wall-hero-copy { flex-basis: auto; }
   :root[data-event-theme="copilotday"] .wall-hero { padding-block: var(--base-size-40) var(--base-size-32); }
   :root[data-event-theme="copilotday"] .wall-actions { align-self: stretch; justify-content: flex-start; }

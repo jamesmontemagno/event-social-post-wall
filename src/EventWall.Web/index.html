@@ -8,8 +8,9 @@
     <title>Event Social Post Wall</title>
     <script>
       try {
+        const root = document.documentElement
         const theme = localStorage.getItem('eventwall:eventTheme')
-        if (theme === 'dotnetconf' || theme === 'copilotday') document.documentElement.dataset.eventTheme = theme
+        if (!root.dataset.eventTheme && (theme === 'dotnetconf' || theme === 'copilotday')) root.dataset.eventTheme = theme
       } catch (error) {
         console.warn('Could not read the saved event theme.', error)
       }

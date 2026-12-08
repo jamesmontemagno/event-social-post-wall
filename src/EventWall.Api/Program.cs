@@ -273,7 +273,7 @@ if (app.Environment.IsProduction() || app.Environment.IsStaging())
 
 app.Use(async (context, next) =>
 {
-    if (app.Environment.IsStaging())
+    if (app.Environment.IsStaging() || isAdminDeployment)
     {
         context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow, noarchive";
     }
@@ -1106,12 +1106,14 @@ if (isSubmissionDeployment)
 }
 else
 {
-    app.UseDefaultFiles();
+    var shell = new SiteShellRenderer(webRoot, SiteShell.Describe(deploymentRole, eventConfiguration),
+        app.Environment.IsDevelopment());
     app.UseStaticFiles();
     app.Map("/questions/{**path}", () => Results.NotFound());
     app.Map("/_blazor/{**path}", () => Results.NotFound());
     app.Map("/_framework/{**path}", () => Results.NotFound());
-    app.MapFallbackToFile("index.html");
+    app.MapGet("/index.html", shell.WriteAsync);
+    app.MapFallback(shell.WriteAsync);
 }
 
 await app.RunAsync();

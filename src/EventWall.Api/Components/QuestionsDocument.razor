@@ -1,5 +1,7 @@
 @inject IConfiguration Configuration
 @inject EventWall.Api.Services.EventConfiguration EventSettings
+@inject IWebHostEnvironment Environment
+@using EventWall.Api.Services
 
 <!DOCTYPE html>
 <html lang="en" data-event-theme="@EventSettings.Theme"
@@ -8,11 +10,15 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="@(EventSettings.Theme == "copilotday" ? "#101411" : "#0d0628")" />
-    <meta name="description" content="Ask the event team a question. Every question is reviewed before publication." />
+    <meta name="theme-color" content="@Metadata.ThemeColor" />
+    <meta name="description" content="@Metadata.Description" />
     <meta name="eventwall-role" content="submission" />
     <base href="/" />
-    <title>@EventSettings.Name Questions</title>
+    <title>@Metadata.Title</title>
+    @if (HttpContext is not null)
+    {
+        @((MarkupString)SiteShell.HeadTags(Metadata, SiteShell.Origin(HttpContext.Request, Environment.IsDevelopment()), path => Assets[path]))
+    }
     <ResourcePreloader />
     @if (EventSettings.Theme == "copilotday")
     {
@@ -39,3 +45,8 @@
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 </html>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private SiteMetadata Metadata => SiteShell.Describe(SiteRole.Submission, EventSettings);
+}

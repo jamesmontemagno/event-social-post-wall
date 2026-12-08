@@ -31,8 +31,14 @@
 
   <!-- Static-asset development manifests need physical files under their declared content root. -->
   <Target Name="CopyQuestionAssets" BeforeTargets="ResolveProjectStaticWebAssets" Condition="'@(QuestionAsset)' != ''">
+    <ItemGroup>
+      <!-- wwwroot\copilotday is fully generated; drop copies whose Web source was removed. -->
+      <_StaleCopilotDayAsset Include="wwwroot\copilotday\**\*" Exclude="@(QuestionAsset->'%(Destination)')" />
+    </ItemGroup>
+    <Delete Files="@(_StaleCopilotDayAsset)" />
     <Copy SourceFiles="@(QuestionAsset)" DestinationFiles="@(QuestionAsset->'%(Destination)')" SkipUnchangedFiles="true" />
     <ItemGroup>
+      <Content Remove="@(_StaleCopilotDayAsset)" />
       <Content Remove="@(QuestionAsset->'%(Destination)')" />
       <Content Include="@(QuestionAsset->'%(Destination)')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
       <FileWrites Include="@(QuestionAsset->'%(Destination)')" />

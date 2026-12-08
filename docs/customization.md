@@ -53,7 +53,14 @@ length posts rather than converting it into a marketing card grid.
 
 There are no decorative characters, pixel backdrops, or motion controls.
 The information footer remains available in normal and immersive views.
-Copilot Day has light/dark controls but no style dropdown.
+Copilot Day has light/dark controls but no style dropdown. Icons use
+`@primer/octicons-react`; the Blazor questions site renders the matching SVG paths.
+
+The server renders each page title from `Event__Name`; Copilot Day uses titles such
+as "Live wall · GitHub Copilot Day" and "Ask a question · GitHub Copilot Day".
+Public and Submission emit Open Graph/Twitter tags. Copilot Day adds a GitHub
+favicon and a generic social card that does not name the event. Admin omits
+sharing tags and always sends `noindex`.
 
 Use the [public Primer Brand documentation](https://primer.style/brand/) for
 component APIs and guidance. After upgrading the pinned dependency, run
