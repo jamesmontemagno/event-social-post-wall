@@ -6,6 +6,13 @@ param sqlAdministratorPassword = readEnvironmentVariable('SQL_ADMIN_PASSWORD')
 param eventSlug = readEnvironmentVariable('EVENT_SLUG', 'communityevent')
 param eventName = readEnvironmentVariable('EVENT_NAME', 'Community Event')
 param eventHashtag = readEnvironmentVariable('EVENT_HASHTAG', '#communityevent')
+param eventTheme = readEnvironmentVariable('EVENT_THEME', 'dotnetconf')
+param eventStartsAtUtc = readEnvironmentVariable('EVENT_STARTS_AT_UTC', '')
+param eventEndsAtUtc = readEnvironmentVariable('EVENT_ENDS_AT_UTC', '')
+param eventCollectionLeadDays = int(readEnvironmentVariable('EVENT_COLLECTION_LEAD_DAYS', '7'))
+param eventCollectionTrailDays = int(readEnvironmentVariable('EVENT_COLLECTION_TRAIL_DAYS', '7'))
+param includeCopilotDayQuestions = readEnvironmentVariable('INCLUDE_COPILOTDAY_QUESTIONS', 'true') == 'true'
+param includeStagingSubmission = readEnvironmentVariable('INCLUDE_STAGING_SUBMISSION', 'true') == 'true'
 param includeStaging = true
 param productionSecrets = {
   staffPasscode: readEnvironmentVariable('PRODUCTION_STAFF_PASSCODE')

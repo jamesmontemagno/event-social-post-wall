@@ -43,6 +43,16 @@ public sealed class SocialPollingWorker(
         while (!stoppingToken.IsCancellationRequested)
         {
             var now = _clock.GetUtcNow().UtcDateTime;
+            if (!_event.IsCollectionOpen(now))
+            {
+                foreach (var provider in new[] { "X", "Mastodon", "YouTube" })
+                {
+                    health.Report(provider, "outside-event-window", "Collection is paused outside the configured event window.");
+                }
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                continue;
+            }
+
             if (IsConfigured("X") && now >= nextX)
             {
                 nextX = now.Add(XPollInterval(configuration));

@@ -12,13 +12,53 @@ choose light/dark mode. Preferences are per browser. The generic rocket decorati
 respects reduced motion; expanded cards and immersive controls remain keyboard
 accessible. The Space Grotesk font is self-hosted.
 
+The runtime `Event__Theme` setting selects the event brand independently of the
+visitor's light/dark preference. It defaults to `dotnetconf`, preserving the
+existing theme and styles. `copilotday` adds GitHub Copilot Day branding, event
+artwork, Mona Sans, and a single GitHub Copilot style. Existing user style preferences
+remain separate per event theme.
+
+For GitHub Copilot Day, configure every role with the same event settings:
+
+```text
+Event__Theme=copilotday
+Event__Name=GitHub Copilot Day
+Event__QuestionHashtag=#GitHubCopilotDay
+Event__StartsAtUtc=2026-12-15T16:00:00Z
+Event__EndsAtUtc=2026-12-15T20:00:00Z
+Event__CollectionLeadDays=7
+Event__CollectionTrailDays=7
+```
+
+Keep the existing `Event__Slug` when reusing an event database. This places
+collection and event-window views between December 8, 2026 at 16:00 UTC and
+December 22, 2026 at 20:00 UTC. Configure the dedicated question-site app through
+the [Copilot Day questions workflow](deployment/github-actions.md#copilot-day-questions-release).
+GitHub Copilot Day visuals are event-specific; see the third-party notices for
+asset ownership and licensing.
+
 For deeper customization, update the shared CSS variables in the React project's
 `src/index.css` and `src/skin.css`. The Blazor question package copies the shared
 theme and its assets. Rebuild all affected packages; do not edit deployed output.
 
-Question avatars are stable per question ID and use locally bundled CC0 robot
-portraits. They do not identify a person or contact a third-party avatar service.
-Preserve the attribution/provenance in third-party notices when redistributing them.
+Question identities do not identify a person or contact a third-party avatar
+service. `dotnetconf` uses locally bundled CC0 robot portraits that are stable
+per question ID; `copilotday` uses the GitHub mark alongside the portal badge.
+Copilot Day sites use a contained Mona production-art panel near the top and
+Ducky in the geometric footer. Pixel-wave and checkerboard backdrops move
+slowly along the left and right edges of the wall and questions site, fading to
+a calm, near-solid center behind posts and forms; the Admin treatment stays static.
+Visitors can pause ambient movement, and the browser honors system reduced
+motion and page visibility. The header Mona and footer Ducky stay still.
+The immersive wall keeps open side gutters for that motion. About every 45 seconds, a
+small Mona rises through one side gutter, alternating between left and right;
+she is hidden on narrow screens.
+Mona also pauses with ambient motion or an expanded post and is hidden under
+system reduced motion. The information footer is available at the bottom in
+both normal and immersive views. Copilot Day has one style, with light/dark
+controls but no style dropdown; old Fusion style preferences use the default.
+Preserve the supplied
+artwork's attribution and provenance in third-party notices.
 
 ## Standalone demo
 

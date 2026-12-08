@@ -33,6 +33,11 @@ IResourceBuilder<ProjectResource> AddApi(string role, int port)
         .WithEnvironment("Event__Slug", builder.Configuration["Event:Slug"] ?? "communityevent")
         .WithEnvironment("Event__Name", builder.Configuration["Event:Name"] ?? "Community Event")
         .WithEnvironment("Event__QuestionHashtag", builder.Configuration["Event:QuestionHashtag"] ?? "#communityevent")
+        .WithEnvironment("Event__Theme", builder.Configuration["Event:Theme"] ?? "dotnetconf")
+        .WithEnvironment("Event__StartsAtUtc", builder.Configuration["Event:StartsAtUtc"] ?? "")
+        .WithEnvironment("Event__EndsAtUtc", builder.Configuration["Event:EndsAtUtc"] ?? "")
+        .WithEnvironment("Event__CollectionLeadDays", builder.Configuration["Event:CollectionLeadDays"] ?? "7")
+        .WithEnvironment("Event__CollectionTrailDays", builder.Configuration["Event:CollectionTrailDays"] ?? "7")
         .WithHttpHealthCheck("/api/health");
 }
 

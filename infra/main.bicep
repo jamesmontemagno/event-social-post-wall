@@ -32,6 +32,24 @@ param eventName string = 'Community Event'
 @description('Social hashtag, including #. Used by X, Bluesky, and Mastodon collectors.')
 param eventHashtag string = '#communityevent'
 
+@description('Theme for event branding. Choose dotnetconf or copilotday.')
+@allowed(['dotnetconf', 'copilotday'])
+param eventTheme string = 'dotnetconf'
+
+@description('Optional event start time in ISO 8601 UTC. Collection starts eventCollectionLeadDays earlier.')
+param eventStartsAtUtc string = ''
+
+@description('Optional event end time in ISO 8601 UTC. Collection ends eventCollectionTrailDays later.')
+param eventEndsAtUtc string = ''
+
+@minValue(0)
+@maxValue(365)
+param eventCollectionLeadDays int = 7
+
+@minValue(0)
+@maxValue(365)
+param eventCollectionTrailDays int = 7
+
 @description('App Service size. Keep one instance until distributed state and collector ownership are implemented.')
 @allowed(['B1', 'B2', 'B3', 'S1', 'S2', 'S3', 'P0v3', 'P1v3', 'P2v3'])
 param appServiceSku string = 'B1'
@@ -44,6 +62,12 @@ param stagingSubmissionUrl string = ''
 
 @description('Create separate staging web/database resources. Additional SQL charges apply.')
 param includeStaging bool = true
+
+@description('Add a dedicated Copilot Day questions app using the staging database.')
+param includeCopilotDayQuestions bool = false
+
+@description('Provision the generic staging Submission app. Disable when a dedicated themed questions app is the only attendee intake site.')
+param includeStagingSubmission bool = true
 
 @description('Provision only the demo web apps; production web apps remain absent.')
 param stagingOnly bool = false
@@ -77,6 +101,10 @@ var adminAppName = '${appName}-admin'
 var stagingAdminAppName = '${appName}-admin-stage'
 var submissionAppName = '${appName}-submit'
 var stagingSubmissionAppName = '${appName}-submit-stage'
+var copilotDaySubmissionAppName = '${appName}-submit-copilotday'
+var effectiveStagingSubmissionUrl = empty(stagingSubmissionUrl)
+  ? 'https://${includeCopilotDayQuestions ? copilotDaySubmissionAppName : stagingSubmissionAppName}.azurewebsites.net'
+  : stagingSubmissionUrl
 
 resource appServicePlan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: appServicePlanName
@@ -117,7 +145,7 @@ resource productionDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (!
   }
 }
 
-resource demoDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (includeStaging || stagingOnly) {
+resource demoDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (includeStaging || stagingOnly || includeCopilotDayQuestions) {
   parent: sqlServer
   name: demoDatabaseName
   location: location
@@ -155,6 +183,22 @@ var sharedAppSettings = [
     value: eventHashtag
   }
   {
+    name: 'Event__StartsAtUtc'
+    value: eventStartsAtUtc
+  }
+  {
+    name: 'Event__EndsAtUtc'
+    value: eventEndsAtUtc
+  }
+  {
+    name: 'Event__CollectionLeadDays'
+    value: string(eventCollectionLeadDays)
+  }
+  {
+    name: 'Event__CollectionTrailDays'
+    value: string(eventCollectionTrailDays)
+  }
+  {
     name: 'Database__Provider'
     value: 'SqlServer'
   }
@@ -174,13 +218,16 @@ var corsAppSettings = [for (origin, index) in corsOrigins: {
 }]
 
 var sites = concat(stagingOnly ? [] : [
-  { name: webAppName, role: 'Public', staging: false, database: productionDatabaseName, databasePurpose: 'Production' }
-  { name: adminAppName, role: 'Admin', staging: false, database: productionDatabaseName, databasePurpose: 'Production' }
-  { name: submissionAppName, role: 'Submission', staging: false, database: productionDatabaseName, databasePurpose: 'Production' }
-], (includeStaging || stagingOnly) ? [
-  { name: stagingAppName, role: 'Public', staging: true, database: demoDatabaseName, databasePurpose: 'Demo' }
-  { name: stagingAdminAppName, role: 'Admin', staging: true, database: demoDatabaseName, databasePurpose: 'Demo' }
-  { name: stagingSubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo' }
+  { name: webAppName, role: 'Public', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
+  { name: adminAppName, role: 'Admin', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
+  { name: submissionAppName, role: 'Submission', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
+], (includeStaging || stagingOnly) ? concat([
+  { name: stagingAppName, role: 'Public', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
+  { name: stagingAdminAppName, role: 'Admin', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
+], includeStagingSubmission ? [
+  { name: stagingSubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
+] : []) : [], includeCopilotDayQuestions ? [
+  { name: copilotDaySubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: 'copilotday' }
 ] : [])
 
 resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
@@ -224,6 +271,10 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
           value: string(site.staging && demoEnabled)
         }
         {
+          name: 'Event__Theme'
+          value: site.theme
+        }
+        {
           name: 'Event__SubmissionsInitiallyOpen'
           value: 'false'
         }
@@ -245,7 +296,7 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
         {
           name: 'Public__SubmissionSiteUrl'
           value: site.staging
-            ? (empty(stagingSubmissionUrl) ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : stagingSubmissionUrl)
+            ? effectiveStagingSubmissionUrl
             : (empty(productionSubmissionUrl) ? 'https://${submissionAppName}.azurewebsites.net' : productionSubmissionUrl)
         }
       ] : site.role == 'Submission' ? concat([
@@ -270,7 +321,7 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
         {
           name: 'Public__SubmissionSiteUrl'
           value: site.staging
-            ? (empty(stagingSubmissionUrl) ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : stagingSubmissionUrl)
+            ? effectiveStagingSubmissionUrl
             : (empty(productionSubmissionUrl) ? 'https://${submissionAppName}.azurewebsites.net' : productionSubmissionUrl)
         }
       ]))
@@ -294,5 +345,6 @@ output adminUrl string = stagingOnly ? '' : 'https://${adminAppName}.azurewebsit
 output stagingUrl string = (includeStaging || stagingOnly) ? 'https://${stagingAppName}.azurewebsites.net' : ''
 output stagingAdminUrl string = (includeStaging || stagingOnly) ? 'https://${stagingAdminAppName}.azurewebsites.net' : ''
 output submissionUrl string = stagingOnly ? '' : 'https://${submissionAppName}.azurewebsites.net'
-output stagingSubmissionUrl string = (includeStaging || stagingOnly) ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : ''
+output stagingSubmissionUrl string = (includeStaging || stagingOnly) && includeStagingSubmission ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : ''
+output copilotDayQuestionsUrl string = includeCopilotDayQuestions ? 'https://${copilotDaySubmissionAppName}.azurewebsites.net' : ''
 output sqlServerHost string = sqlServer.properties.fullyQualifiedDomainName

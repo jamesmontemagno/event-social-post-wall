@@ -71,6 +71,32 @@ public sealed class SubmissionApiTests
     }
 
     [Theory]
+    [InlineData("copilotday", true)]
+    [InlineData("dotnetconf", false)]
+    public async Task Blazor_prerender_uses_the_selected_event_branding(string theme, bool isCopilotDay)
+    {
+        await using var fixture = new Fixture(initialize: false);
+        using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
+            settings: new Dictionary<string, string> { ["Event:Theme"] = theme });
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains($"data-event-theme=\"{theme}\"", html);
+        Assert.Equal(isCopilotDay, html.Contains("copilot-brand-accent", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("copilot-hero-art", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("mona-production-panel.webp", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("ducky-production.webp", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("copilot-question-backdrop", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("ambient-motion-toggle", StringComparison.Ordinal));
+        Assert.Contains("data-ambient-motion=\"paused\"", html, StringComparison.Ordinal);
+        Assert.Equal(isCopilotDay, html.Contains("github-mark", StringComparison.Ordinal));
+        Assert.Equal(!isCopilotDay, html.Contains("question-netbot", StringComparison.Ordinal));
+        Assert.DoesNotContain("copilot-day-2026-12.webp", html);
+    }
+
+    [Theory]
     [InlineData("Public")]
     [InlineData("Admin")]
     public async Task Other_roles_do_not_expose_the_Blazor_app_or_transport(string role)

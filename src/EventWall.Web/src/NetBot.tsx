@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useSkin } from './skin'
+import { isNetBotSkin, useSkin } from './skin'
 import botHead from './assets/aurora/bot.svg'
 
 import type { Flight } from './netbotFlight'
 
 export function NetBotHero() {
   const skin = useSkin()
-  if (skin === 'classic') return null
+  if (!isNetBotSkin(skin)) return null
   return <span className="netbot-rocket is-cruise netbot-hero" aria-hidden="true" />
 }
 
@@ -18,6 +18,6 @@ export function NetBotFlyby({ flight }: { flight: Flight }) {
 
 export function NetBotPeek({ visible }: { visible: boolean }) {
   const skin = useSkin()
-  if (skin === 'classic') return null
+  if (!isNetBotSkin(skin)) return null
   return <img className={`netbot-peek${visible ? ' is-visible' : ''}`} src={botHead} alt="" aria-hidden="true" />
 }

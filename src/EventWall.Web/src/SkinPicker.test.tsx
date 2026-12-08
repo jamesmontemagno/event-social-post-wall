@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import SkinPicker from './SkinPicker'
 import { NetBotFlyby as Flyby } from './NetBot'
 import { firstFlybyDelayMs, flybyDurationMs, maxFlybyGapMs, minFlybyGapMs, nextFlybyGap, planFlight, useNetBotFlight } from './netbotFlight'
-import { initializeSkin, setSkin } from './skin'
+import { initializeSkin, setEventTheme, setSkin } from './skin'
 
 function NetBotFlyby() {
   const { flight } = useNetBotFlight()
@@ -17,6 +17,32 @@ afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
   delete document.documentElement.dataset.skin
+  delete document.documentElement.dataset.copilotSkin
+  delete document.documentElement.dataset.eventTheme
+})
+
+it('uses the single Copilot Day style without a picker and preserves the dotnetconf preference', () => {
+  initializeSkin()
+  setSkin('aurora-pink')
+  setEventTheme('copilotday')
+  expect(document.documentElement.dataset.skin).toBeUndefined()
+  expect(document.documentElement.dataset.copilotSkin).toBe('copilotday')
+  expect(localStorage.getItem('eventwall:skin')).toBe('aurora-pink')
+  expect(localStorage.getItem('eventwall:skin:copilotday')).toBeNull()
+
+  render(<SkinPicker />)
+  expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
+  act(() => { setEventTheme('dotnetconf') })
+  expect(document.documentElement.dataset.skin).toBe('aurora-pink')
+  expect(screen.getByRole('combobox', { name: 'Wall style' })).toBeTruthy()
+})
+
+it('falls back to GitHub Copilot when a removed Fusion style is saved', () => {
+  localStorage.setItem('eventwall:skin:copilotday', 'copilotday-vibrant')
+  setEventTheme('copilotday')
+  expect(document.documentElement.dataset.copilotSkin).toBe('copilotday')
+  render(<SkinPicker />)
+  expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
 })
 
 it('defaults to Aurora and lets visitors choose another wall style', () => {

@@ -95,6 +95,50 @@ describe('event wall', () => {
     expect(screen.getByRole('link', { name: 'Third-party licenses and notices' }).getAttribute('href')).toBe('/THIRD-PARTY-NOTICES.txt')
   })
 
+  it('contains static production characters without mascot pop-outs or the event thumbnail', async () => {
+    setupWall({ theme: 'copilotday' })
+    const { container } = render(<App />)
+    await screen.findByRole('heading', { name: /turn ideas into reality/i })
+    expect(container.querySelector('.copilot-brand-accent')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.copilot-hero-art')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.copilot-hero-art img')?.getAttribute('src')).toBe('/copilotday/mona-production-panel.webp')
+    expect(container.querySelector('.copilot-brand-accent img')?.getAttribute('src')).toBe('/copilotday/ducky-production.webp')
+    expect(container.querySelector('.copilot-wall-backdrop')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.copilot-immersive-mona')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Background motion' })).toBeTruthy()
+    expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
+    expect(container.querySelector('.copilot-cameos, .copilot-runway, .netbot-hero')).toBeNull()
+    expect(screen.queryByAltText('GitHub Copilot Day artwork featuring Copilot mascot heads')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
+    expect(container.querySelector('.copilot-hero-art')).toBeNull()
+    expect(container.querySelector('.copilot-wall-backdrop')?.classList.contains('is-immersive')).toBe(true)
+    expect(container.querySelector('.copilot-immersive-mona')?.getAttribute('src')).toBe('/copilotday/mona-pixel-waves.webp')
+    expect(screen.getAllByRole('button', { name: 'Background motion' })).toHaveLength(2)
+    expect(container.querySelector('.immersive-wall .technology-footer a')?.getAttribute('href')).toBe('https://dotnet.microsoft.com/apps/aspnet')
+    expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
+  })
+
+  it('keeps Copilot Day production characters out of the dotnetconf wall', async () => {
+    setupWall({ theme: 'dotnetconf' })
+    const { container } = render(<App />)
+    await screen.findByRole('heading', { name: /the room is/i })
+    expect(container.querySelector('.copilot-hero-art, .copilot-brand-accent, .copilot-wall-backdrop')).toBeNull()
+  })
+
+  it('does not launch a .NET mascot with the Copilot Day skin', async () => {
+    vi.useFakeTimers()
+    setupWall({ theme: 'copilotday' })
+    await act(async () => { render(<App />) })
+    act(() => { setSkin('copilotday') })
+    await act(async () => { await vi.advanceTimersByTimeAsync(firstFlybyDelayMs) })
+    expect(screen.queryByTestId('netbot-flyby')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand post by Community member' }))
+    expect(screen.queryByTestId('netbot-flyby')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Close expanded post' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
+    expect(document.querySelector('.netbot-peek')).toBeNull()
+  })
+
   it.each([
     { mode: 'normal', pinned: false },
     { mode: 'normal', pinned: true },
@@ -458,6 +502,17 @@ describe('event wall', () => {
     expect(within(prompt).queryByText(/Twitch & YouTube|X, Bluesky|X & Bluesky/)).toBeNull()
   })
 
+  it.each(['normal', 'immersive'])('shows YouTube without Twitch for Copilot Day in %s mode', async mode => {
+    setupWall({ theme: 'copilotday' })
+    render(<App />)
+    const prompt = await screen.findByRole('complementary', { name: 'Join the live conversation' })
+    if (mode === 'immersive') fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
+    const chat = within(prompt).getByRole('group', { name: 'YouTube questions' })
+    expect(within(chat).getByRole('img', { name: 'YouTube' })).toBeTruthy()
+    expect(within(chat).queryByRole('img', { name: 'Twitch' })).toBeNull()
+    expect(within(chat).getByText('#question')).toBeTruthy()
+  })
+
   it('shows popup unpinning while preserving feed pinning and all close paths', async () => {
     setupWall()
     render(<App />)
@@ -630,24 +685,31 @@ describe('event wall', () => {
     expect(within(dialog).getByRole('link', { name: /open original post/i }).getAttribute('href')).toBe(post.sourceUrl)
   })
 
-  it.each(['normal', 'immersive'])('keeps a portal question bot consistent across feed, pinned, expanded and reloaded views in %s mode', async mode => {
+  it.each((['dotnetconf', 'copilotday'] as const).flatMap(theme => ['normal', 'immersive'].map(mode => ({ theme, mode }))))(
+    'keeps a portal question identity consistent across feed, pinned, expanded and reloaded views in $theme / $mode', async ({ theme, mode }) => {
     const question: Post = { ...post, source: 'Portal', sourceUrl: undefined }
-    setupWall({}, [question, { ...post, id: 'another' }])
+    const iconName = theme === 'copilotday' ? 'GitHub Copilot Day question icon' : '.NET bot question icon'
+    setupWall({ theme }, [question, { ...post, id: 'another' }])
     render(<App />)
     const feed = await screen.findByRole('region', { name: 'Approved live posts' })
-    const url = within(feed).getByRole('img', { name: '.NET bot question icon' }).getAttribute('src')
+    const url = within(feed).getByRole('img', { name: iconName }).getAttribute('src')
+    const checkIdentity = (scope: HTMLElement) => {
+      const icon = within(scope).getByRole('img', { name: iconName })
+      if (theme === 'dotnetconf') expect(icon.getAttribute('src')).toBe(url)
+      expect(within(scope).getByRole('img', { name: 'Event portal' })).toBeTruthy()
+    }
     if (mode === 'immersive') fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
     fireEvent.click(within(feed).getAllByRole('button', { name: 'Pin post' })[0])
     const pinned = screen.getByRole('region', { name: 'Pinned posts' })
-    expect(within(pinned).getByRole('img', { name: '.NET bot question icon' }).getAttribute('src')).toBe(url)
+    checkIdentity(pinned)
     fireEvent.click(within(pinned).getByRole('button', { name: 'Expand post by Community member' }))
     const dialog = screen.getByRole('dialog', { name: 'Expanded post' })
-    expect(within(dialog).getByRole('img', { name: '.NET bot question icon' }).getAttribute('src')).toBe(url)
+    checkIdentity(dialog)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close expanded post' }))
     cleanup()
     render(<App />)
     const reloaded = await screen.findByRole('region', { name: 'Pinned posts' })
-    expect(within(reloaded).getByRole('img', { name: '.NET bot question icon' }).getAttribute('src')).toBe(url)
+    checkIdentity(reloaded)
   })
 
   it.each(['normal', 'immersive'])('unpins in the popup without closing it and persists changes in %s mode', async mode => {

@@ -49,8 +49,9 @@ public static class EventReportQuery
         if (filters.Source is { } requested && !eligible.Contains(requested))
             throw new ArgumentException("Analytics are not approved for this platform.");
         var selected = eligible.Where(source => filters.Source is null || filters.Source == source).ToArray();
-        var posts = database.Posts.AsNoTracking().Where(post => post.EventSlug == settings.Slug &&
-            selected.Contains(post.Source) && post.ReceivedAtUtc <= now);
+        var posts = new EventConfiguration(configuration).FilterPosts(database.Posts.AsNoTracking()
+            .Where(post => post.EventSlug == settings.Slug && selected.Contains(post.Source) &&
+                post.ReceivedAtUtc <= now));
         if (filters.FromUtc is { } from) posts = posts.Where(post => post.ReceivedAtUtc >= from);
         if (filters.UntilUtc is { } until) posts = posts.Where(post => post.ReceivedAtUtc < until);
 

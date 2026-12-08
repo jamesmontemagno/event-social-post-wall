@@ -5,14 +5,18 @@ import type { EventInfo, Post, Promo } from './shared'
 import PostIdentity, { ProfileName, SourceIcon } from './PostIdentity'
 import PostImages from './PostImages'
 import ThemeToggle from './ThemeToggle'
+import AmbientMotionToggle from './AmbientMotionToggle'
 import SkinPicker from './SkinPicker'
 import { NetBotFlyby, NetBotHero, NetBotPeek } from './NetBot'
 import { useNetBotFlight } from './netbotFlight'
 import type { Flight } from './netbotFlight'
-import { initializeSkin } from './skin'
+import { initializeSkin, setEventTheme } from './skin'
+import { getThemeCopy } from './themeCopy'
 import '@fontsource-variable/space-grotesk'
 import './skin.css'
+import './copilotday.css'
 import SiteFooter from './SiteFooter'
+import { BrandMark, CopilotBrandAccent, CopilotHeroArtwork, CopilotWallBackdrop } from './CopilotBrand'
 import MasonryGrid from './MasonryGrid'
 import { formatWallPostText } from './wallPostText'
 import WallPromos from './WallPromos'
@@ -46,16 +50,18 @@ function WallPostAge({ post, sortBy, className }: { post: Post; sortBy: WallSort
 }
 
 function Header({ event }: { event: EventInfo | null }) {
+  const copy = getThemeCopy(event?.theme)
   return (
     <header className="topbar">
       <a className="brand" href={import.meta.env.BASE_URL}>
-        <span className="brand-mark">E</span>
-        <span><strong>{event?.name ?? 'Community Event'}</strong><small>COMMUNITY WALL</small></span>
+        <BrandMark theme={event?.theme} />
+        <span><strong>{event?.name ?? 'Community Event'}</strong><small>{copy.wallLabel}</small></span>
       </a>
       {event?.demoMode && <span className="demo-pill" title="Posts are fictional and generated locally. No social provider APIs are called."><span className="demo-dot" />Demo mode · simulated posts</span>}
       <nav aria-label="Main navigation">
         {event?.submissionSiteUrl && <a className="nav-link" href={event.submissionSiteUrl}>Submit a question</a>}
         <SkinPicker />
+        {event?.theme === 'copilotday' && <AmbientMotionToggle />}
         <ThemeToggle />
       </nav>
     </header>
@@ -362,13 +368,16 @@ function Wall({ event }: { event: EventInfo | null }) {
 
   return (
     <main ref={wall} className={`wall-page${immersive ? ' immersive-wall' : ''}`}>
+      {event?.theme === 'copilotday' && <CopilotWallBackdrop immersive={immersive} />}
+      <div className="copilot-wall-content">
       {!immersive && <section className="wall-hero">
         <NetBotHero />
-        <div>
-          <span className="eyebrow"><span className="live-dot" /> LIVE CONVERSATION</span>
-          <h1>The room is <em>yours.</em></h1>
-          <p>Approved questions and moments from {event?.name ?? 'your event'}.</p>
+        <div className="wall-hero-copy">
+          <span className="eyebrow"><span className="live-dot" /> {getThemeCopy(event?.theme).heroEyebrow}</span>
+          <h1>{getThemeCopy(event?.theme).heroLead} <em>{getThemeCopy(event?.theme).heroEmphasis}</em></h1>
+          <p>{getThemeCopy(event?.theme).heroDescription.replace('{eventName}', event?.name ?? 'your event')}</p>
         </div>
+        {event?.theme === 'copilotday' && <CopilotHeroArtwork />}
         <div className="wall-actions">
           <span className={offline ? 'wall-offline' : 'wall-online'}><span className={`status-dot${offline ? ' closed-dot' : ''}`} /> {offline ? 'Wall disconnected' : 'On stage'}</span>
           <button className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
@@ -391,6 +400,7 @@ function Wall({ event }: { event: EventInfo | null }) {
               {offline ? 'Reconnect' : '↻ Refresh'}
             </button>
             <SkinPicker />
+            {event?.theme === 'copilotday' && <AmbientMotionToggle />}
             <ThemeToggle />
             <button className="button button-muted" onClick={() => void toggleImmersive()}>Exit immersive mode</button>
           </div>
@@ -418,8 +428,10 @@ function Wall({ event }: { event: EventInfo | null }) {
         </a> : <span role="status">Question website address unavailable.</span>}
         <div className="question-instructions">
           <p>Ask your question live:</p>
-          <span className="question-platforms" role="group" aria-label="Twitch and YouTube questions">
-            <SourceIcon source="Twitch" /><SourceIcon source="YouTube" />
+          <span className="question-platforms" role="group"
+            aria-label={event?.theme === 'copilotday' ? 'YouTube questions' : 'Twitch and YouTube questions'}>
+            {event?.theme !== 'copilotday' && <SourceIcon source="Twitch" />}
+            <SourceIcon source="YouTube" />
             <span className="question-platform-label"><strong>#question</strong></span>
           </span>
           <span className="question-platforms" role="group" aria-label="X, Bluesky, and Mastodon questions">
@@ -467,6 +479,7 @@ function Wall({ event }: { event: EventInfo | null }) {
       </section>
 
       {!immersive && <footer className="wall-footer"><span>Curated with care by the event team.</span><span>Refreshing never moves the conversation until you’re ready.</span></footer>}
+      {immersive && event?.theme === 'copilotday' && <SiteFooter />}
 
       {expanded && (
         <ExpandedPost post={expanded} pinned={pins.includes(expanded.id)} sortBy={sortBy} flight={flight} onUnpin={() => togglePin(expanded.id)} onClose={() => {
@@ -474,6 +487,7 @@ function Wall({ event }: { event: EventInfo | null }) {
           setExpanded(null)
         }} />
       )}
+      </div>
     </main>
   )
 }
@@ -485,6 +499,8 @@ function App() {
   useEffect(() => {
     void api<EventInfo>('/api/public/event').then(info => {
       setEvent(info)
+      setEventTheme(info.theme)
+      document.title = `${info.name} | ${getThemeCopy(info.theme).wallLabel}`
       if (legacySubmit) {
         if (info.submissionSiteUrl) window.location.replace(info.submissionSiteUrl)
         else setError('The question website address is unavailable. Please contact the event team.')
@@ -496,6 +512,7 @@ function App() {
       <Header event={event} />
       {error && <div className="notice notice-error" role="alert">{error}</div>}
       {legacySubmit ? <main className="empty-state" role="status">Opening the question website...</main> : <Wall key={event?.slug ?? 'communityevent'} event={event} />}
+      {event?.theme === 'copilotday' && <CopilotBrandAccent />}
       <SiteFooter />
     </div>
   )

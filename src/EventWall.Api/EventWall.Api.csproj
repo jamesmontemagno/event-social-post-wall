@@ -20,7 +20,9 @@
     <QuestionAsset Include="..\EventWall.Web\src\index.css" Destination="wwwroot\questions\theme.css" />
     <QuestionAsset Include="..\EventWall.Web\src\SiteFooter.css" Destination="wwwroot\questions\footer.css" />
     <QuestionAsset Include="..\EventWall.Web\src\skin.css" Destination="wwwroot\questions\skin.css" />
+    <QuestionAsset Include="..\EventWall.Web\src\copilotday.css" Destination="wwwroot\questions\copilotday.css" />
     <QuestionAsset Include="..\EventWall.Web\src\assets\aurora\*.svg" Destination="wwwroot\questions\assets\aurora\%(Filename)%(Extension)" />
+    <QuestionAsset Include="..\EventWall.Web\public\copilotday\**\*" Destination="wwwroot\copilotday\%(RecursiveDir)%(Filename)%(Extension)" />
     <QuestionAsset Include="..\EventWall.Web\public\THIRD-PARTY-NOTICES.txt" Destination="wwwroot\THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>
   <ItemGroup Condition="'$(EventWallSiteRole)' == 'public' or '$(EventWallSiteRole)' == 'admin'">

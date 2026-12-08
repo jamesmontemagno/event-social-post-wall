@@ -193,38 +193,43 @@ public sealed class DemoFeedWorker(
     SourceHealthRegistry health,
     ILogger<DemoFeedWorker> logger) : BackgroundService
 {
+    private readonly EventConfiguration _event = new(configuration);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var interval = TimeSpan.FromSeconds(Math.Clamp(configuration.GetValue("Demo:IntervalSeconds", 7), 2, 300));
         var maximum = Math.Clamp(configuration.GetValue("Demo:MaxGeneratedPosts", 120), 0, 2000);
-
-        try
-        {
-            if (await DemoContent.SeedAsync(factory, DateTime.UtcNow, stoppingToken))
-            {
-                logger.LogInformation("Demo mode seeded simulated wall, queue, and report data.");
-            }
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            logger.LogError(exception, "Demo mode could not seed simulated data.");
-        }
-
-        foreach (var provider in DemoContent.SocialProviders)
-        {
-            health.Report(provider, "demo-simulated", "Simulated demo messages; no provider API calls are made.", DateTime.UtcNow);
-        }
-
-        int next;
-        await using (var database = await factory.CreateDbContextAsync(stoppingToken))
-        {
-            next = await database.Posts.CountAsync(post => post.ExternalId.StartsWith(DemoContent.StreamPrefix), stoppingToken);
-        }
-
         using var timer = new PeriodicTimer(interval);
+        var seeded = false;
+        var next = 0;
         var generated = 0;
         while (generated < maximum && await timer.WaitForNextTickAsync(stoppingToken))
         {
+            if (!_event.IsCollectionOpen(DateTime.UtcNow))
+            {
+                foreach (var provider in DemoContent.SocialProviders)
+                    health.Report(provider, "outside-event-window", "Demo collection is paused outside the configured event window.");
+                continue;
+            }
+            if (!seeded)
+            {
+                try
+                {
+                    if (await DemoContent.SeedAsync(factory, DateTime.UtcNow, stoppingToken))
+                        logger.LogInformation("Demo mode seeded simulated wall, queue, and report data.");
+                    await using var database = await factory.CreateDbContextAsync(stoppingToken);
+                    next = await database.Posts.CountAsync(post => post.ExternalId.StartsWith(DemoContent.StreamPrefix), stoppingToken);
+                    seeded = true;
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    logger.LogError(exception, "Demo mode could not seed simulated data.");
+                    continue;
+                }
+            }
+            foreach (var provider in DemoContent.SocialProviders)
+                health.Report(provider, "demo-simulated", "Simulated demo messages; no provider API calls are made.", DateTime.UtcNow);
+
             var message = DemoContent.Stream[next % DemoContent.Stream.Count];
             try
             {

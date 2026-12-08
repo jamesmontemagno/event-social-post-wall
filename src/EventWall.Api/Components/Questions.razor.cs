@@ -1,4 +1,5 @@
 using EventWall.Api.Models;
+using EventWall.Api.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -8,9 +9,12 @@ public partial class Questions : IAsyncDisposable
 {
     [Inject] private IJSRuntime JavaScript { get; set; } = null!;
     [Inject] private IConfiguration Configuration { get; set; } = null!;
+    [Inject] private EventConfiguration EventSettings { get; set; } = null!;
     [Inject] private ILogger<Questions> Logger { get; set; } = null!;
     private readonly CancellationTokenSource lifetime = new();
     private IJSObjectReference? browser;
+    private DotNetObjectReference<Questions>? motionReference;
+    private string? motionSubscriptionId;
     private SubmissionConfigDto? config;
     private SubmissionRequest? attempt;
     private Guid attemptKey;
@@ -25,9 +29,15 @@ public partial class Questions : IAsyncDisposable
     private bool renewToken;
     private bool coolingDown;
     private bool lightTheme;
+    private bool ambientMotionPaused;
+    private bool systemReducedMotion;
+    private string ambientMotionError = "";
     private bool challengeRendered;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
-    private string EventName => config?.Name ?? Configuration["Event:Name"] ?? "Community Event";
+    private string EventName => config?.Name ?? EventSettings.Name;
+    private bool IsCopilotDay => EventSettings.Theme == "copilotday";
+    private string AmbientMotionPressed => (!ambientMotionPaused && !systemReducedMotion).ToString().ToLowerInvariant();
+    private string QuestionLabel => IsCopilotDay ? "COPILOT DAY QUESTIONS" : "COMMUNITY QUESTIONS";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -61,6 +71,21 @@ public partial class Questions : IAsyncDisposable
         {
             browser ??= await JavaScript.InvokeAsync<IJSObjectReference>("import", "/" + Assets["questions/questions.js"]);
             lightTheme = await browser.InvokeAsync<bool>("isLightTheme");
+            if (IsCopilotDay)
+            {
+                motionReference ??= DotNetObjectReference.Create(this);
+                try
+                {
+                    var motion = await browser.InvokeAsync<AmbientMotionResult>("getAmbientMotion");
+                    ApplyAmbientMotion(motion);
+                    motionSubscriptionId ??= await browser.InvokeAsync<string>("subscribeAmbientMotion", motionReference);
+                }
+                catch (Exception exception) when (exception is JSException or TaskCanceledException)
+                {
+                    Logger.LogWarning(exception, "Could not initialize question page background motion.");
+                    ambientMotionError = "Background motion controls are unavailable. Reload the page to try again.";
+                }
+            }
             var draft = await browser.InvokeAsync<BrowserDraft?>("restoreDraft");
             if (draft is not null)
             {
@@ -178,6 +203,34 @@ public partial class Questions : IAsyncDisposable
         }
     }
 
+    private async Task ToggleAmbientMotion()
+    {
+        if (browser is null) return;
+        try
+        {
+            ApplyAmbientMotion(await browser.InvokeAsync<AmbientMotionResult>("toggleAmbientMotion"));
+        }
+        catch (Exception exception) when (exception is JSException or TaskCanceledException)
+        {
+            Logger.LogWarning(exception, "Could not change the question page background motion.");
+            ambientMotionError = "Background motion could not be changed. Please try again.";
+        }
+    }
+
+    [JSInvokable]
+    public Task UpdateAmbientMotion(AmbientMotionResult result) => InvokeAsync(() =>
+    {
+        ApplyAmbientMotion(result);
+        StateHasChanged();
+    });
+
+    private void ApplyAmbientMotion(AmbientMotionResult result)
+    {
+        ambientMotionPaused = result.UserPaused || result.SystemReduced;
+        systemReducedMotion = result.SystemReduced;
+        ambientMotionError = result.Error ?? "";
+    }
+
     private void AskAnother()
     {
         received = false;
@@ -187,6 +240,12 @@ public partial class Questions : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await lifetime.CancelAsync();
+        if (browser is not null && motionSubscriptionId is not null)
+        {
+            try { await browser.InvokeVoidAsync("unsubscribeAmbientMotion", motionSubscriptionId); }
+            catch (JSDisconnectedException) { Logger.LogDebug("Question browser disconnected before the motion preference could be unsubscribed."); }
+        }
+        motionReference?.Dispose();
         lifetime.Dispose();
         if (browser is null) return;
         try { await browser.DisposeAsync(); }
@@ -197,5 +256,6 @@ public partial class Questions : IAsyncDisposable
     private sealed record BrowserDraft(string Text, string DisplayName, string Website, SubmissionRequest? Attempt, string? Key);
     private sealed record SubmissionReceipt(bool Received);
     private sealed record ThemeResult(bool Light, string? Error);
+    public sealed record AmbientMotionResult(bool UserPaused, bool SystemReduced, bool Paused, string? Error);
     private sealed record ChallengeReply(bool Ok, string? Message);
 }

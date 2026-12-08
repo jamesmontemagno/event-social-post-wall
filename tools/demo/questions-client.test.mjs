@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 let instance = 0
 async function fixture(t) {
-  const originals = Object.fromEntries(['document', 'sessionStorage', 'localStorage', 'fetch', 'turnstile'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]))
+  const originals = Object.fromEntries(['document', 'sessionStorage', 'localStorage', 'fetch', 'turnstile', 'copilotDayAmbientMotion'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]))
   t.after(() => {
     for (const [name, descriptor] of Object.entries(originals)) {
       if (descriptor) Object.defineProperty(globalThis, name, descriptor)
@@ -43,6 +43,66 @@ test('imports without fetching or polling and bootstraps only on request', async
   assert.equal(calls.length, 1)
   assert.equal(calls[0].url, '/api/public/submission-config')
   assert.equal(calls[0].options.credentials, 'same-origin')
+})
+
+test('subscribes the question site to the shared ambient-motion preference', async t => {
+  const { client } = await fixture(t)
+  const listeners = new Set()
+  let paused = false
+  globalThis.copilotDayAmbientMotion = {
+    getSnapshot: () => ({ userPaused: paused, systemReduced: false, paused, error: null }),
+    toggle: () => {
+      paused = !paused
+      for (const listener of listeners) listener()
+      return globalThis.copilotDayAmbientMotion.getSnapshot()
+    },
+    subscribe: listener => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+  const reference = { invokeMethodAsync: async (method, snapshot) => ({ method, snapshot }) }
+  assert.equal(client.getAmbientMotion().paused, false)
+  assert.equal(client.toggleAmbientMotion().paused, true)
+  const id = client.subscribeAmbientMotion(reference)
+  client.toggleAmbientMotion()
+  assert.equal(listeners.size, 1)
+  client.unsubscribeAmbientMotion(id)
+  assert.equal(listeners.size, 0)
+})
+
+test('drops a disconnected Blazor motion subscription after its first failed update', async t => {
+  const { client } = await fixture(t)
+  const listeners = new Set()
+  let calls = 0
+  const originalWarn = console.warn
+  console.warn = () => {}
+  t.after(() => { console.warn = originalWarn })
+  const snapshot = () => ({ userPaused: false, systemReduced: false, paused: false, error: null })
+  globalThis.copilotDayAmbientMotion = {
+    getSnapshot: snapshot,
+    toggle: () => {
+      for (const listener of listeners) listener()
+      return snapshot()
+    },
+    subscribe: listener => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+  const id = client.subscribeAmbientMotion({
+    invokeMethodAsync: () => {
+      calls++
+      return Promise.reject(new Error('Circuit disconnected'))
+    },
+  })
+  assert.ok(id)
+  globalThis.copilotDayAmbientMotion.toggle()
+  await new Promise(resolve => setImmediate(resolve))
+  globalThis.copilotDayAmbientMotion.toggle()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls, 1)
+  assert.equal(listeners.size, 0)
 })
 
 test('rejects invalid configuration shapes rather than breaking the server circuit', async t => {

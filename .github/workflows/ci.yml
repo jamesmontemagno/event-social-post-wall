@@ -118,7 +118,7 @@ jobs:
         run: node --test tools/demo/questions-client.test.mjs
       - name: Test Azure release authentication
         if: steps.changes.outputs.release == 'true'
-        run: node --test tools/azure/release-workflow.test.mjs
+        run: node --test tools/azure/release-workflow.test.mjs tools/azure/copilotday-questions-workflow.test.mjs
       - name: Build documentation and check internal links
         if: steps.changes.outputs.docs == 'true'
         run: |

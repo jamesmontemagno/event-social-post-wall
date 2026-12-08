@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | **CI** | Pull request, push to `main`, manual | Affected builds/tests/lint, role isolation, docs links, Bicep compilation |
 | **Release to Azure** | Manual on `main`, explicit enablement | Build once, deploy staging, optionally promote the same artifacts |
+| **Release Copilot Day Questions** | Manual on `main`, explicit enablement | Deploy only the separately hosted Copilot Day questions site |
 | **Publish documentation** | Manual on `main`, explicit enablement/confirmation | Publish only the VitePress website |
 
 No workflow deploys on a normal push. Pull requests use read-only permissions and
@@ -96,13 +97,52 @@ runtime connection strings or key rings.
 The workflow refreshes OIDC authentication before each role deployment so a long
 zip deployment does not leave subsequent role operations with an expired session.
 
+## Copilot Day questions release
+
+The separate **Release Copilot Day Questions** workflow builds the Submission role,
+tests the question client, and deploys only to the dedicated
+`<prefix>-submit-copilotday` App Service. It is manual-only, runs from `main`, and
+does not deploy Public or Admin. Its deployment job uses the existing `staging`
+GitHub environment and Azure OIDC identity. The workflow explicitly sets the
+Copilot Day event name, hashtag, slug, theme, and event window; it preserves the
+app's Bicep-managed `EventWallStaging` connection.
+
+The `infra/main.bicepparam` file enables this app by default. It uses the shared
+App Service plan and `EventWallStaging` database, with a restricted Submission
+runtime account. Set `INCLUDE_COPILOTDAY_QUESTIONS=false` to omit the resource.
+Include the app's possible outbound IP addresses in SQL firewall configuration.
+
+For this workflow, configure the `staging` environment variables for `AZURE_CLIENT_ID`,
+`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`,
+`AZURE_WEBAPP_SUBMISSION_COPILOTDAY` (the App Service resource name). Keep
+`ENABLE_AZURE_DEPLOYMENT=true` as a repository variable because the build job
+uses it before the deployment environment is entered. Scope the Azure federated
+credential to the
+`staging` environment:
+
+```text
+Issuer:   https://token.actions.githubusercontent.com
+Audience: api://AzureADTokenExchange
+Subject:  repo:YOUR-OWNER/YOUR-REPO:environment:staging
+```
+
+Grant that identity **Website Contributor** only on the dedicated questions app.
+The deployment uses the staging App Service settings and database.
+
+For a Copilot Day staging release, run **Release to Azure** with its
+default `deployLegacySubmission=false` to update the existing staging wall and admin
+without touching the old generic questions app, then run **Release Copilot Day
+Questions** for the dedicated questions host. Keep the custom questions hostname
+in `stagingSubmissionUrl` so Public and Admin link to the intended domain.
+
 ## Maintainer release checklist
 
 - Enable branch protections/required CI and review contributions before merging.
 - Review dependency updates and generated third-party notices.
 - Enable secret scanning/push protection and private vulnerability reporting
   when supported by the repository's plan/visibility.
-- Confirm production reviewers exist and that environment values target the right apps.
+- Confirm environment values target the right staging apps and that the OIDC
+  identity has access only to its intended deployments.
 - Keep docs publication disabled until separately approved.
 - When forking, recreate environments, variables, federated subjects, and Azure role
   assignments; none are transferred by copying Git files.

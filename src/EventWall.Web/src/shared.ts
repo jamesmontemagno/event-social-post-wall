@@ -52,7 +52,7 @@ export type Post = {
   images?: PostImage[]
   filterReasons?: PostFilterReason[]
 }
-export type EventInfo = { slug: string; name: string; submissionsOpen: boolean; demoMode?: boolean; questionHashtag?: string; submissionSiteUrl?: string | null; wallSiteUrl?: string | null }
+export type EventInfo = { slug: string; name: string; submissionsOpen: boolean; demoMode?: boolean; questionHashtag?: string; submissionSiteUrl?: string | null; wallSiteUrl?: string | null; theme?: 'dotnetconf' | 'copilotday'; startsAtUtc?: string | null; endsAtUtc?: string | null }
 export type SourceInfo = {
   provider: string
   enabled: boolean

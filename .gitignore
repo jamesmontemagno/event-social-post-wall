@@ -35,6 +35,8 @@ publish/
 TestResults/
 src/EventWall.Api/wwwroot/questions/theme.css
 src/EventWall.Api/wwwroot/questions/skin.css
+src/EventWall.Api/wwwroot/questions/copilotday.css
 src/EventWall.Api/wwwroot/questions/footer.css
 src/EventWall.Api/wwwroot/questions/assets/
+src/EventWall.Api/wwwroot/copilotday/
 src/EventWall.Api/wwwroot/THIRD-PARTY-NOTICES.txt

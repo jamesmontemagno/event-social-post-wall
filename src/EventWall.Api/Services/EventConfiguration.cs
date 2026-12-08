@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using EventWall.Api.Data;
+using EventWall.Api.Models;
+using System.Globalization;
 
 namespace EventWall.Api.Services;
 
@@ -8,12 +10,21 @@ public sealed class EventConfiguration
     public const string DefaultSlug = "communityevent";
     public const string DefaultName = "Community Event";
     public const string DefaultQuestionHashtag = "#communityevent";
+    public const string DefaultTheme = "dotnetconf";
+    private static readonly string[] SupportedThemes = ["dotnetconf", "copilotday"];
     public static EventConfiguration Default { get; } = new(null);
 
     private readonly Regex _eventTerm;
     public string Slug { get; }
     public string Name { get; }
     public string QuestionHashtag { get; }
+    public string Theme { get; }
+    public DateTime? StartsAtUtc { get; }
+    public DateTime? EndsAtUtc { get; }
+    public int CollectionLeadDays { get; }
+    public int CollectionTrailDays { get; }
+    public DateTime? CollectionStartsAtUtc => StartsAtUtc?.AddDays(-CollectionLeadDays);
+    public DateTime? CollectionEndsAtUtc => EndsAtUtc?.AddDays(CollectionTrailDays);
     public string Hashtag => QuestionHashtag[1..];
     public string XQuery => $"({QuestionHashtag} OR \"{Name.Replace("\\", "\\\\").Replace("\"", "\\\"")}\") -is:retweet -is:reply -is:quote";
 
@@ -27,6 +38,16 @@ public sealed class EventConfiguration
         if (QuestionHashtag.Length is < 2 or > 81 || QuestionHashtag[0] != '#' ||
             QuestionHashtag.Skip(1).Any(character => !char.IsLetterOrDigit(character) && character != '_'))
             throw new InvalidOperationException("Event:QuestionHashtag must be # followed by 1-80 letters, digits, or underscores.");
+        var theme = configuration?["Event:Theme"] ?? DefaultTheme;
+        if (!SupportedThemes.Contains(theme, StringComparer.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"Event:Theme must be one of: {string.Join(", ", SupportedThemes)}.");
+        Theme = theme.ToLowerInvariant();
+        StartsAtUtc = ParseUtc(configuration?["Event:StartsAtUtc"], "Event:StartsAtUtc");
+        EndsAtUtc = ParseUtc(configuration?["Event:EndsAtUtc"], "Event:EndsAtUtc");
+        if (StartsAtUtc is not null && EndsAtUtc is not null && StartsAtUtc >= EndsAtUtc)
+            throw new InvalidOperationException("Event:StartsAtUtc must be earlier than Event:EndsAtUtc.");
+        CollectionLeadDays = ReadWindowDays(configuration, "Event:CollectionLeadDays");
+        CollectionTrailDays = ReadWindowDays(configuration, "Event:CollectionTrailDays");
 
         var namePattern = string.Join(@"\s+", Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape));
         _eventTerm = new Regex(
@@ -36,4 +57,37 @@ public sealed class EventConfiguration
     }
 
     public bool Matches(string? text) => !string.IsNullOrWhiteSpace(text) && _eventTerm.IsMatch(text);
+
+    public bool IsCollectionOpen(DateTime utcNow)
+    {
+        var now = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
+        return (CollectionStartsAtUtc is null || now >= CollectionStartsAtUtc) &&
+            (CollectionEndsAtUtc is null || now < CollectionEndsAtUtc);
+    }
+
+    public IQueryable<EventPost> FilterPosts(IQueryable<EventPost> posts)
+    {
+        if (CollectionStartsAtUtc is { } start)
+            posts = posts.Where(post => post.ReceivedAtUtc >= start);
+        if (CollectionEndsAtUtc is { } end)
+            posts = posts.Where(post => post.ReceivedAtUtc < end);
+        return posts;
+    }
+
+    private static DateTime? ParseUtc(string? value, string key)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed))
+            throw new InvalidOperationException($"{key} must be a valid ISO 8601 date and time.");
+        return parsed.UtcDateTime;
+    }
+
+    private static int ReadWindowDays(IConfiguration? configuration, string key)
+    {
+        var value = configuration?[key];
+        if (value is null) return 7;
+        if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var days) || days is < 0 or > 365)
+            throw new InvalidOperationException($"{key} must be a whole number from 0 to 365.");
+        return days;
+    }
 }

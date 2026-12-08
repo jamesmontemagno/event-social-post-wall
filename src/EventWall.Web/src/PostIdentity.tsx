@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { sourceNames } from './shared'
 import type { Post, Source } from './shared'
+import { useSkin } from './skin'
+import { BrandMark } from './CopilotBrand'
 import originalBot from './assets/portal-bots/original.png'
 import bikeHelmetBot from './assets/portal-bots/bike-helmet.png'
 import raspberryBeretBot from './assets/portal-bots/raspberry-beret.png'
@@ -40,12 +42,17 @@ export function SourceIcon({ source }: { source: Source }) {
 }
 
 export default function PostIdentity({ post }: { post: Post }) {
+  const skin = useSkin()
+  const copilotDay = skin === 'copilotday'
   const [failedUrl, setFailedUrl] = useState<string>()
   const portal = post.source === 'Portal'
-  const avatarUrl = portal ? questionBot(post.id) : post.authorAvatarUrl?.startsWith('https://') ? post.authorAvatarUrl : undefined
-  const showAvatar = Boolean(avatarUrl && failedUrl !== avatarUrl)
+  const copilotQuestion = portal && copilotDay
+  const avatarUrl = portal ? copilotQuestion ? undefined : questionBot(post.id) : post.authorAvatarUrl?.startsWith('https://') ? post.authorAvatarUrl : undefined
+  const showAvatar = copilotQuestion || Boolean(avatarUrl && failedUrl !== avatarUrl)
   return <span className={`post-identity${showAvatar ? ' has-avatar' : ''}${portal ? ' portal-identity' : ''}`}>
-    {showAvatar && <img className={`author-avatar${portal ? ' portal-bot-avatar' : ''}`} src={avatarUrl}
+    {copilotQuestion ? <span className="author-avatar copilot-question-icon" role="img" aria-label="GitHub Copilot Day question icon">
+      <BrandMark theme="copilotday" />
+    </span> : showAvatar && <img className={`author-avatar${portal ? ' portal-bot-avatar' : ''}`} src={avatarUrl}
       alt={portal ? '.NET bot question icon' : `Avatar of ${post.authorName}`}
       loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(avatarUrl)} />}
     <SourceIcon source={post.source} />

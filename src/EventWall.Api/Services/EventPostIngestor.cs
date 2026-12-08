@@ -35,6 +35,11 @@ public sealed class EventPostIngestor(
         string? authorAvatarUrl = null,
         IReadOnlyList<PostImage>? images = null)
     {
+        if (!_event.IsCollectionOpen(DateTime.UtcNow))
+        {
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(externalId) || externalId.Length > 240 ||
             string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(authorName) ||
             authorExternalId?.Length > 200)
