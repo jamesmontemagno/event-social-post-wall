@@ -17,6 +17,7 @@ variables are compiled into browser code: they must never contain a secret.
 | `Event__Slug` | `communityevent` | All: lowercase ASCII letters, digits, hyphens; 1-80 characters; one database per slug |
 | `Event__Name` | `Community Event` | All: 1-160 characters, no control characters; display name and literal social search phrase |
 | `Event__QuestionHashtag` | `#communityevent` | All: `#` plus 1-80 letters/digits/underscores; display and X/Bluesky/Mastodon collection |
+| `Event__AdditionalHashtags` | Empty | Admin (collectors): up to 5 extra collection hashtags, comma-separated (`#One,#Two`) or indexed (`__0`, `__1`); matched on X, Bluesky, and Mastodon but never shown as the question hashtag |
 | `Event__Theme` | `dotnetconf` | All: `dotnetconf` (existing look) or `copilotday`; controls role-specific branding |
 | `Event__StartsAtUtc` | Unset | Optional ISO 8601 event start; collection begins `Event__CollectionLeadDays` earlier |
 | `Event__EndsAtUtc` | Unset | Optional ISO 8601 event end; collection ends `Event__CollectionTrailDays` later |

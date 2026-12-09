@@ -47,7 +47,7 @@ public static class SourceSetupStatus
                 null),
             Create(configuration, healthRegistry, "Mastodon",
                 ["Social:Mastodon:InstanceUrl"],
-                "Mastodon polls one server's public timeline for Event:QuestionHashtag every three minutes by default. An access token is optional unless the server requires one. Boosts, replies, quotes, non-public posts, opted-out authors, bots, and posts with content warnings or sensitive media are skipped. Only posts federated to that server are visible, and edits and deletions are not detected.",
+                "Mastodon polls one server's public timeline for Event:QuestionHashtag and any Event:AdditionalHashtags every three minutes by default. An access token is optional unless the server requires one. Boosts, replies, quotes, non-public posts, opted-out authors, bots, and posts with content warnings or sensitive media are skipped. Only posts federated to that server are visible, and edits and deletions are not detected.",
                 "https://docs.joinmastodon.org/methods/timelines/#tag",
                 null)
         };

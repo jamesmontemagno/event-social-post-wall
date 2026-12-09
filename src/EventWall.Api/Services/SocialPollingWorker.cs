@@ -321,6 +321,7 @@ public sealed class SocialPollingWorker(
         for (; pages < MastodonMaximumPages; pages++)
         {
             var path = $"api/v1/timelines/tag/{Uri.EscapeDataString(_event.Hashtag)}?limit={MastodonPageSize}" +
+                string.Concat(_event.AdditionalHashtags.Select(tag => $"&any[]={Uri.EscapeDataString(tag[1..])}")) +
                 (cursor is null ? "" : $"&min_id={cursor.Value.ToString(CultureInfo.InvariantCulture)}");
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(instance, path));
             if (!string.IsNullOrWhiteSpace(token))
@@ -394,7 +395,7 @@ public sealed class SocialPollingWorker(
         health.Report(
             "Mastodon",
             "connected-partial",
-            $"Polling the public {_event.QuestionHashtag} timeline on {instance.Host}. Edits and deletions are not detected, and only posts federated to this server are visible. {imported} new matching posts found; {skipped} posts skipped by Mastodon safety filters across {pages} page{(pages == 1 ? "" : "s")}.",
+            $"Polling the public {string.Join(", ", _event.Hashtags)} timeline on {instance.Host}. Edits and deletions are not detected, and only posts federated to this server are visible. {imported} new matching posts found; {skipped} posts skipped by Mastodon safety filters across {pages} page{(pages == 1 ? "" : "s")}.",
             DateTime.UtcNow);
     }
 

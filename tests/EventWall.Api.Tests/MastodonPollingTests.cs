@@ -118,7 +118,8 @@ public sealed class MastodonPollingTests
         using var handler = new TimelineHandler(
             $"[{Status("103", "No event term")},{Status("102", overrides: """{"reblog":{"id":"9"}}""")},{Status("101", overrides: """{"account":{"id":"42","acct":"ada","indexable":false,"noindex":true}}""")}]",
             "[]");
-        var (worker, health, clock) = CreateWorker(factory, handler, Configuration(("Social:Mastodon:AccessToken", "fixture-token")));
+        var (worker, health, clock) = CreateWorker(factory, handler, Configuration(
+            ("Social:Mastodon:AccessToken", "fixture-token"), ("Event:AdditionalHashtags", "#Sweepstakes")));
         var firstDetail = "";
         using (worker)
         {
@@ -136,7 +137,7 @@ public sealed class MastodonPollingTests
             }
         }
 
-        Assert.Equal("https://mastodon.social/api/v1/timelines/tag/communityevent?limit=40", handler.Requests[0].Uri.AbsoluteUri);
+        Assert.Equal("https://mastodon.social/api/v1/timelines/tag/communityevent?limit=40&any[]=Sweepstakes", Uri.UnescapeDataString(handler.Requests[0].Uri.AbsoluteUri));
         Assert.Contains("min_id=103", handler.Requests[1].Uri.Query);
         Assert.All(handler.Requests, request => Assert.Equal("Bearer fixture-token", request.Authorization));
         Assert.Contains("1 new matching posts found; 1 posts skipped", firstDetail);

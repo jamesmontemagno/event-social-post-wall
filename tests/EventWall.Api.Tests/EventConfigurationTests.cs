@@ -55,6 +55,25 @@ public class EventConfigurationTests
         Assert.Equal("My_Event", configuration.Hashtag);
     }
 
+    [Fact]
+    public void Additional_hashtags_extend_matching_and_X_query()
+    {
+        var configuration = new EventConfiguration(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Event:Name"] = "GitHub Copilot Day",
+            ["Event:QuestionHashtag"] = "#GitHubCopilotDay",
+            ["Event:AdditionalHashtags"] = "#CopilotFusionSweepstakes, #githubcopilotday",
+            ["Event:AdditionalHashtags:0"] = "#copilotfusionsweepstakes",
+        }).Build());
+
+        Assert.Equal(["#GitHubCopilotDay", "#CopilotFusionSweepstakes"], configuration.Hashtags);
+        Assert.Equal("(#GitHubCopilotDay OR #CopilotFusionSweepstakes OR \"GitHub Copilot Day\") -is:retweet -is:reply -is:quote", configuration.XQuery);
+        Assert.True(configuration.Matches("Entered the #copilotfusionsweepstakes!"));
+        Assert.False(configuration.Matches("#CopilotFusionSweepstakes2027"));
+        Assert.Throws<InvalidOperationException>(() => new EventConfiguration(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Event:AdditionalHashtags"] = "#ok, not-a-tag" }).Build()));
+    }
+
     [Theory]
     [InlineData("Event:Name", " ")]
     [InlineData("Event:Name", "event\nname")]
