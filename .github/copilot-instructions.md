@@ -2,9 +2,9 @@
 
 ## Build, test, and lint
 
-Requirements: .NET 10 SDK, Node.js (22.22.2+ on 22.x, 24.15+ on 24.x, or 26+), npm, and the Aspire CLI (recommended).
+Requirements: .NET 10 SDK, Node.js (22.22.2+ on 22.x, 24.15+ on 24.x, or 26+), npm, and the Aspire CLI 17.0+ (required; the AppHost uses its orchestration bundle).
 
-Run the local stack with the Aspire CLI (`dotnet run --project src\EventWall.AppHost` is equivalent):
+Run the local stack with the Aspire CLI (`dotnet run --project src\EventWall.AppHost` is equivalent and also uses the CLI):
 
 ```powershell
 npm ci --prefix src\EventWall.Web

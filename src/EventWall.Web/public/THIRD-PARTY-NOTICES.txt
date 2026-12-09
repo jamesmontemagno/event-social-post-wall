@@ -226,7 +226,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-EventWall.Api dependency: Microsoft.AspNetCore.App.Internal.Assets/10.0.14
+EventWall.Api dependency: Microsoft.AspNetCore.App.Internal.Assets/10.0.16
 ================================================================
 
 Authors: Microsoft
@@ -235,7 +235,7 @@ Project: https://asp.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.AspNetCore.App.Internal.Assets/10.0.14: MIT terms
+Microsoft.AspNetCore.App.Internal.Assets/10.0.16: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -257,7 +257,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.AspNetCore.App.Internal.Assets/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.AspNetCore.App.Internal.Assets/10.0.16: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Core uses third-party libraries or other resources that may be
@@ -22221,7 +22221,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-EventWall.AppHost dependency: Aspire.Hosting.AppHost/13.6.5
+EventWall.AppHost dependency: Aspire.Hosting.AppHost/17.0.1
 ================================================================
 
 Authors: Microsoft
@@ -22230,7 +22230,7 @@ Project: https://github.com/microsoft/aspire
 Declared license: MIT
 
 ================================================================
-Aspire.Hosting.AppHost/13.6.5: MIT terms
+Aspire.Hosting.AppHost/17.0.1: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -22252,7 +22252,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Aspire.Hosting.AppHost/13.6.5: THIRD-PARTY-NOTICES.TXT
+Aspire.Hosting.AppHost/17.0.1: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 Aspire uses third-party libraries or other resources that may be
@@ -22620,8 +22620,46 @@ Copyright (c) Xabaril Contributors
    See the License for the specific language governing permissions and
    limitations under the License.
 
+License notice for Orchard Core
+----------------------------------------------------------------------------------------------
+
+https://github.com/OrchardCMS/OrchardCore
+
+The create-video agent skill (.agents/skills/create-video) is adapted from the Orchard Core video
+producer skill (.agents/skills/orchardcore-video-producer).
+
+BSD 3-Clause License
+https://opensource.org/licenses/BSD-3-Clause
+
+Copyright (c) .NET Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Orchard nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 ================================================================
-EventWall.AppHost dependency: Aspire.Hosting.JavaScript/13.6.5
+EventWall.AppHost dependency: Aspire.Hosting.Dotnet/17.0.1
 ================================================================
 
 Authors: Microsoft
@@ -22630,7 +22668,7 @@ Project: https://github.com/microsoft/aspire
 Declared license: MIT
 
 ================================================================
-Aspire.Hosting.JavaScript/13.6.5: MIT terms
+Aspire.Hosting.Dotnet/17.0.1: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -22652,7 +22690,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Aspire.Hosting.JavaScript/13.6.5: THIRD-PARTY-NOTICES.TXT
+Aspire.Hosting.Dotnet/17.0.1: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 Aspire uses third-party libraries or other resources that may be
@@ -23020,8 +23058,46 @@ Copyright (c) Xabaril Contributors
    See the License for the specific language governing permissions and
    limitations under the License.
 
+License notice for Orchard Core
+----------------------------------------------------------------------------------------------
+
+https://github.com/OrchardCMS/OrchardCore
+
+The create-video agent skill (.agents/skills/create-video) is adapted from the Orchard Core video
+producer skill (.agents/skills/orchardcore-video-producer).
+
+BSD 3-Clause License
+https://opensource.org/licenses/BSD-3-Clause
+
+Copyright (c) .NET Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Orchard nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 ================================================================
-EventWall.AppHost dependency: Aspire.Hosting/13.6.5
+EventWall.AppHost dependency: Aspire.Hosting.JavaScript/17.0.1
 ================================================================
 
 Authors: Microsoft
@@ -23030,7 +23106,7 @@ Project: https://github.com/microsoft/aspire
 Declared license: MIT
 
 ================================================================
-Aspire.Hosting/13.6.5: MIT terms
+Aspire.Hosting.JavaScript/17.0.1: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -23052,7 +23128,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Aspire.Hosting/13.6.5: THIRD-PARTY-NOTICES.TXT
+Aspire.Hosting.JavaScript/17.0.1: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 Aspire uses third-party libraries or other resources that may be
@@ -23419,6 +23495,482 @@ Copyright (c) Xabaril Contributors
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+License notice for Orchard Core
+----------------------------------------------------------------------------------------------
+
+https://github.com/OrchardCMS/OrchardCore
+
+The create-video agent skill (.agents/skills/create-video) is adapted from the Orchard Core video
+producer skill (.agents/skills/orchardcore-video-producer).
+
+BSD 3-Clause License
+https://opensource.org/licenses/BSD-3-Clause
+
+Copyright (c) .NET Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Orchard nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+================================================================
+EventWall.AppHost dependency: Aspire.Hosting/17.0.1
+================================================================
+
+Authors: Microsoft
+© Microsoft Corporation. All rights reserved.
+Project: https://github.com/microsoft/aspire
+Declared license: MIT
+
+================================================================
+Aspire.Hosting/17.0.1: MIT terms
+================================================================
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================
+Aspire.Hosting/17.0.1: THIRD-PARTY-NOTICES.TXT
+================================================================
+
+Aspire uses third-party libraries or other resources that may be
+distributed under licenses different than the Aspire software.
+
+In the event that we accidentally failed to list a required notice, please
+bring it to our attention. Post an issue or email us:
+
+           dotnet@microsoft.com
+
+The attached notices are provided for information only.
+
+License notice for IMask
+------------------------
+
+MIT License
+
+Copyright (c) 2016 uNmAnNeR
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+License notice for plotly.js
+----------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2016-2024 Plotly Technologies Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+License notice for Bootstrap
+---------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2011-2023 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+License notice for OpenTelemetry
+----------------------------------------------------------------------------------------------
+
+Copyright The OpenTelemetry Authors
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+License notice for markdig
+----------------------------------------------------------------------------------------------
+
+Copyright (c) 2018-2019, Alexandre Mutel
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification
+, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License notice for Humanizer
+----------------------------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+License notice for D3
+----------------------------------------------------------------------------------------------
+
+Copyright 2010-2023 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+License notice for OpenAI .NET API library
+----------------------------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2024 OpenAI (https://openai.com)
+
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+License notice for MCP C# SDK
+----------------------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Anthropic and Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+License notice for Cascadia Code
+----------------------------------------------------------------------------------------------
+
+Copyright (c) 2019 - Present, Microsoft Corporation,
+with Reserved Font Name Cascadia Code.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+License notice for xterm.js
+----------------------------------------------------------------------------------------------
+
+Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
+Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)
+Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+License notice for AspNetCore.Diagnostics.HealthChecks
+----------------------------------------------------------------------------------------------
+
+https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks
+
+Copyright (c) Xabaril Contributors
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+License notice for Orchard Core
+----------------------------------------------------------------------------------------------
+
+https://github.com/OrchardCMS/OrchardCore
+
+The create-video agent skill (.agents/skills/create-video) is adapted from the Orchard Core video
+producer skill (.agents/skills/orchardcore-video-producer).
+
+BSD 3-Clause License
+https://opensource.org/licenses/BSD-3-Clause
+
+Copyright (c) .NET Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Orchard nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================
 EventWall.AppHost dependency: AspNetCore.HealthChecks.Uris/9.0.0
@@ -24124,7 +24676,7 @@ If the Work includes a "NOTICE" text file as part of its distribution, then any 
 END OF TERMS AND CONDITIONS
 
 ================================================================
-EventWall.AppHost dependency: Hex1b/0.168.0
+EventWall.AppHost dependency: Hex1b/0.173.0
 ================================================================
 
 Authors: Mitch Denny
@@ -24133,7 +24685,7 @@ Project: https://github.com/mitchdenny/hex1b
 Declared license: MIT
 
 ================================================================
-Hex1b/0.168.0: MIT terms
+Hex1b/0.173.0: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -24155,7 +24707,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Hex1b/0.168.0: THIRD-PARTY-NOTICES.txt
+Hex1b/0.173.0: THIRD-PARTY-NOTICES.txt
 ================================================================
 
 THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
@@ -26088,7 +26640,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -26097,7 +26649,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -26119,7 +26671,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -27541,7 +28093,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.Binder/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.Binder/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -27550,7 +28102,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.Binder/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.Binder/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -27572,7 +28124,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.Binder/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.Binder/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -28994,7 +29546,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.CommandLine/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.CommandLine/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -29003,7 +29555,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.CommandLine/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.CommandLine/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -29025,7 +29577,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.CommandLine/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.CommandLine/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -30447,7 +30999,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -30456,7 +31008,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -30478,7 +31030,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -31900,7 +32452,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.FileExtensions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.FileExtensions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -31909,7 +32461,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.FileExtensions/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.FileExtensions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -31931,7 +32483,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.FileExtensions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.FileExtensions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -33353,7 +33905,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.Json/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.Json/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -33362,7 +33914,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.Json/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.Json/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -33384,7 +33936,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.Json/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.Json/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -34806,7 +35358,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration.UserSecrets/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration.UserSecrets/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -34815,7 +35367,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration.UserSecrets/10.0.14: MIT terms
+Microsoft.Extensions.Configuration.UserSecrets/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -34837,7 +35389,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration.UserSecrets/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration.UserSecrets/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -36259,7 +36811,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Configuration/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Configuration/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -36268,7 +36820,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Configuration/10.0.14: MIT terms
+Microsoft.Extensions.Configuration/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -36290,7 +36842,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Configuration/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Configuration/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -37712,7 +38264,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.DependencyInjection.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.DependencyInjection.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -37721,7 +38273,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.DependencyInjection.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.DependencyInjection.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -37743,7 +38295,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.DependencyInjection.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.DependencyInjection.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -39165,7 +39717,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.DependencyInjection/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.DependencyInjection/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -39174,7 +39726,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.DependencyInjection/10.0.14: MIT terms
+Microsoft.Extensions.DependencyInjection/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -39196,7 +39748,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.DependencyInjection/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.DependencyInjection/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -40618,7 +41170,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -40627,7 +41179,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Diagnostics.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.Diagnostics.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -40649,7 +41201,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Diagnostics.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Diagnostics.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -42071,7 +42623,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -42080,7 +42632,7 @@ Project: https://asp.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -42102,7 +42654,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Core uses third-party libraries or other resources that may be
@@ -43217,7 +43769,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics.HealthChecks/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics.HealthChecks/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -43226,7 +43778,7 @@ Project: https://asp.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Diagnostics.HealthChecks/10.0.14: MIT terms
+Microsoft.Extensions.Diagnostics.HealthChecks/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -43248,7 +43800,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Diagnostics.HealthChecks/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Diagnostics.HealthChecks/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Core uses third-party libraries or other resources that may be
@@ -44363,7 +44915,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Diagnostics/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -44372,7 +44924,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Diagnostics/10.0.14: MIT terms
+Microsoft.Extensions.Diagnostics/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -44394,7 +44946,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Diagnostics/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Diagnostics/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -45816,7 +46368,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.FileProviders.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.FileProviders.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -45825,7 +46377,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.FileProviders.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.FileProviders.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -45847,7 +46399,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.FileProviders.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.FileProviders.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -47269,7 +47821,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.FileProviders.Physical/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.FileProviders.Physical/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -47278,7 +47830,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.FileProviders.Physical/10.0.14: MIT terms
+Microsoft.Extensions.FileProviders.Physical/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -47300,7 +47852,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.FileProviders.Physical/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.FileProviders.Physical/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -48722,7 +49274,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.FileSystemGlobbing/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.FileSystemGlobbing/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -48731,7 +49283,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.FileSystemGlobbing/10.0.14: MIT terms
+Microsoft.Extensions.FileSystemGlobbing/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -48753,7 +49305,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.FileSystemGlobbing/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.FileSystemGlobbing/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -50175,7 +50727,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Hosting.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Hosting.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -50184,7 +50736,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Hosting.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.Hosting.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -50206,7 +50758,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Hosting.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Hosting.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -51628,7 +52180,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Hosting/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Hosting/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -51637,7 +52189,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Hosting/10.0.14: MIT terms
+Microsoft.Extensions.Hosting/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -51659,7 +52211,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Hosting/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Hosting/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -53081,7 +53633,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Http/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Http/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -53090,7 +53642,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Http/10.0.14: MIT terms
+Microsoft.Extensions.Http/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -53112,7 +53664,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Http/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Http/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -54534,7 +55086,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging.Abstractions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging.Abstractions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -54543,7 +55095,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging.Abstractions/10.0.14: MIT terms
+Microsoft.Extensions.Logging.Abstractions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -54565,7 +55117,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging.Abstractions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging.Abstractions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -55987,7 +56539,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging.Configuration/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging.Configuration/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -55996,7 +56548,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging.Configuration/10.0.14: MIT terms
+Microsoft.Extensions.Logging.Configuration/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -56018,7 +56570,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging.Configuration/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging.Configuration/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -57440,7 +57992,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging.Console/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging.Console/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -57449,7 +58001,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging.Console/10.0.14: MIT terms
+Microsoft.Extensions.Logging.Console/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -57471,7 +58023,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging.Console/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging.Console/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -58893,7 +59445,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging.Debug/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging.Debug/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -58902,7 +59454,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging.Debug/10.0.14: MIT terms
+Microsoft.Extensions.Logging.Debug/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -58924,7 +59476,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging.Debug/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging.Debug/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -60346,7 +60898,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging.EventLog/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging.EventLog/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -60355,7 +60907,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging.EventLog/10.0.14: MIT terms
+Microsoft.Extensions.Logging.EventLog/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -60377,7 +60929,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging.EventLog/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging.EventLog/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -61799,7 +62351,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging.EventSource/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging.EventSource/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -61808,7 +62360,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging.EventSource/10.0.14: MIT terms
+Microsoft.Extensions.Logging.EventSource/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -61830,7 +62382,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging.EventSource/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging.EventSource/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -63252,7 +63804,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Logging/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Logging/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -63261,7 +63813,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Logging/10.0.14: MIT terms
+Microsoft.Extensions.Logging/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -63283,7 +63835,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Logging/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Logging/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -64705,7 +65257,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Options.ConfigurationExtensions/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Options.ConfigurationExtensions/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -64714,7 +65266,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Options.ConfigurationExtensions/10.0.14: MIT terms
+Microsoft.Extensions.Options.ConfigurationExtensions/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -64736,7 +65288,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Options.ConfigurationExtensions/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Options.ConfigurationExtensions/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -66158,7 +66710,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Options/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Options/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -66167,7 +66719,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Options/10.0.14: MIT terms
+Microsoft.Extensions.Options/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -66189,7 +66741,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Options/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Options/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -67611,7 +68163,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
 ================================================================
-EventWall.AppHost dependency: Microsoft.Extensions.Primitives/10.0.14
+EventWall.AppHost dependency: Microsoft.Extensions.Primitives/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -67620,7 +68172,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-Microsoft.Extensions.Primitives/10.0.14: MIT terms
+Microsoft.Extensions.Primitives/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -67642,7 +68194,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-Microsoft.Extensions.Primitives/10.0.14: THIRD-PARTY-NOTICES.TXT
+Microsoft.Extensions.Primitives/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -78174,7 +78726,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-EventWall.AppHost dependency: OpenTelemetry.Api.ProviderBuilderExtensions/1.17.0
+EventWall.AppHost dependency: OpenTelemetry.Api.ProviderBuilderExtensions/1.18.0
 ================================================================
 
 Authors: OpenTelemetry Authors
@@ -78183,7 +78735,7 @@ Project: https://opentelemetry.io/
 Declared license: Apache-2.0
 
 ================================================================
-OpenTelemetry.Api.ProviderBuilderExtensions/1.17.0: LICENSE.TXT
+OpenTelemetry.Api.ProviderBuilderExtensions/1.18.0: LICENSE.TXT
 ================================================================
 
 Apache License
@@ -78389,7 +78941,7 @@ Apache License
    limitations under the License.
 
 ================================================================
-OpenTelemetry.Api.ProviderBuilderExtensions/1.17.0: THIRD-PARTY-NOTICES.TXT
+OpenTelemetry.Api.ProviderBuilderExtensions/1.18.0: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 OpenTelemetry .NET uses third-party libraries or other resources that may be
@@ -78442,7 +78994,7 @@ Copyright 2019 The gRPC Authors
    limitations under the License.
 
 ================================================================
-EventWall.AppHost dependency: OpenTelemetry.Api/1.17.0
+EventWall.AppHost dependency: OpenTelemetry.Api/1.18.0
 ================================================================
 
 Authors: OpenTelemetry Authors
@@ -78451,7 +79003,7 @@ Project: https://opentelemetry.io/
 Declared license: Apache-2.0
 
 ================================================================
-OpenTelemetry.Api/1.17.0: LICENSE.TXT
+OpenTelemetry.Api/1.18.0: LICENSE.TXT
 ================================================================
 
 Apache License
@@ -78657,7 +79209,7 @@ Apache License
    limitations under the License.
 
 ================================================================
-OpenTelemetry.Api/1.17.0: THIRD-PARTY-NOTICES.TXT
+OpenTelemetry.Api/1.18.0: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 OpenTelemetry .NET uses third-party libraries or other resources that may be
@@ -78710,7 +79262,7 @@ Copyright 2019 The gRPC Authors
    limitations under the License.
 
 ================================================================
-EventWall.AppHost dependency: OpenTelemetry.Exporter.OpenTelemetryProtocol/1.17.0
+EventWall.AppHost dependency: OpenTelemetry.Exporter.OpenTelemetryProtocol/1.18.0
 ================================================================
 
 Authors: OpenTelemetry Authors
@@ -78719,7 +79271,7 @@ Project: https://opentelemetry.io/
 Declared license: Apache-2.0
 
 ================================================================
-OpenTelemetry.Exporter.OpenTelemetryProtocol/1.17.0: LICENSE.TXT
+OpenTelemetry.Exporter.OpenTelemetryProtocol/1.18.0: LICENSE.TXT
 ================================================================
 
 Apache License
@@ -78925,7 +79477,7 @@ Apache License
    limitations under the License.
 
 ================================================================
-OpenTelemetry.Exporter.OpenTelemetryProtocol/1.17.0: THIRD-PARTY-NOTICES.TXT
+OpenTelemetry.Exporter.OpenTelemetryProtocol/1.18.0: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 OpenTelemetry .NET uses third-party libraries or other resources that may be
@@ -78978,7 +79530,7 @@ Copyright 2019 The gRPC Authors
    limitations under the License.
 
 ================================================================
-EventWall.AppHost dependency: OpenTelemetry.Extensions.Hosting/1.17.0
+EventWall.AppHost dependency: OpenTelemetry.Extensions.Hosting/1.18.0
 ================================================================
 
 Authors: OpenTelemetry Authors
@@ -78987,7 +79539,7 @@ Project: https://opentelemetry.io/
 Declared license: Apache-2.0
 
 ================================================================
-OpenTelemetry.Extensions.Hosting/1.17.0: LICENSE.TXT
+OpenTelemetry.Extensions.Hosting/1.18.0: LICENSE.TXT
 ================================================================
 
 Apache License
@@ -79193,7 +79745,7 @@ Apache License
    limitations under the License.
 
 ================================================================
-OpenTelemetry.Extensions.Hosting/1.17.0: THIRD-PARTY-NOTICES.TXT
+OpenTelemetry.Extensions.Hosting/1.18.0: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 OpenTelemetry .NET uses third-party libraries or other resources that may be
@@ -79246,7 +79798,7 @@ Copyright 2019 The gRPC Authors
    limitations under the License.
 
 ================================================================
-EventWall.AppHost dependency: OpenTelemetry/1.17.0
+EventWall.AppHost dependency: OpenTelemetry/1.18.0
 ================================================================
 
 Authors: OpenTelemetry Authors
@@ -79255,7 +79807,7 @@ Project: https://opentelemetry.io/
 Declared license: Apache-2.0
 
 ================================================================
-OpenTelemetry/1.17.0: LICENSE.TXT
+OpenTelemetry/1.18.0: LICENSE.TXT
 ================================================================
 
 Apache License
@@ -79461,7 +80013,7 @@ Apache License
    limitations under the License.
 
 ================================================================
-OpenTelemetry/1.17.0: THIRD-PARTY-NOTICES.TXT
+OpenTelemetry/1.18.0: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 OpenTelemetry .NET uses third-party libraries or other resources that may be
@@ -79587,7 +80139,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-EventWall.AppHost dependency: QRCoder/1.7.0
+EventWall.AppHost dependency: QRCoder/1.8.0
 ================================================================
 
 Authors: Raffael Herrmann, Shane Krueger
@@ -79596,26 +80148,30 @@ Project:
 Declared license: MIT
 
 ================================================================
-QRCoder/1.7.0: MIT terms
+QRCoder/1.8.0: LICENSE.txt
 ================================================================
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The MIT License (MIT)
+
+Copyright (c) 2013-2025 Raffael Herrmann
+Copyright (c) 2024-2025 Shane Krueger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================
 EventWall.AppHost dependency: Semver/3.0.0
@@ -88428,7 +88984,7 @@ This license governs use of the accompanying software. If you use the software, 
 ---------------------------------------------------------
 
 ================================================================
-EventWall.AppHost dependency: System.Diagnostics.EventLog/10.0.14
+EventWall.AppHost dependency: System.Diagnostics.EventLog/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -88437,7 +88993,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-System.Diagnostics.EventLog/10.0.14: MIT terms
+System.Diagnostics.EventLog/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -88459,7 +89015,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-System.Diagnostics.EventLog/10.0.14: THIRD-PARTY-NOTICES.TXT
+System.Diagnostics.EventLog/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -90862,7 +91418,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-EventWall.AppHost dependency: System.IO.Hashing/10.0.14
+EventWall.AppHost dependency: System.IO.Hashing/10.0.15
 ================================================================
 
 Authors: Microsoft
@@ -90871,7 +91427,7 @@ Project: https://dot.net/
 Declared license: MIT
 
 ================================================================
-System.IO.Hashing/10.0.14: MIT terms
+System.IO.Hashing/10.0.15: MIT terms
 ================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -90893,7 +91449,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================
-System.IO.Hashing/10.0.14: THIRD-PARTY-NOTICES.TXT
+System.IO.Hashing/10.0.15: THIRD-PARTY-NOTICES.TXT
 ================================================================
 
 .NET Runtime uses third-party libraries or other resources that may be
@@ -93107,7 +93663,7 @@ License notice for Unicode data
 
 https://www.unicode.org/license.html
 
-Copyright © 1991-2020 Unicode, Inc. All rights reserved.
+Copyright © 1991-2024 Unicode, Inc. All rights reserved.
 Distributed under the Terms of Use in https://www.unicode.org/copyright.html.
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -93138,6 +93694,112 @@ Except as contained in this notice, the name of a copyright holder
 shall not be used in advertising or otherwise to promote the sale,
 use or other dealings in these Data Files or Software without prior
 written authorization of the copyright holder.
+
+License notice for ICU
+-------------------------------
+
+https://github.com/dotnet/icu/blob/58e2e000169550ff39d0aaae7e105377279e9b75/icu/icu4c/LICENSE
+
+For the main ICU license, see "License notice for Unicode data" above.
+
+Third-Party Software Licenses
+
+This section contains third-party software notices and/or additional
+terms for licensed third-party software components included within ICU
+libraries.
+
+----------------------------------------------------------------------
+
+ICU License - ICU 1.8.1 to ICU 57.1
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright (c) 1995-2016 International Business Machines Corporation and others
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, provided that the above
+copyright notice(s) and this permission notice appear in all copies of
+the Software and that both the above copyright notice(s) and this
+permission notice appear in supporting documentation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY
+SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER
+RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale, use
+or other dealings in this Software without prior written authorization
+of the copyright holder.
+
+All trademarks and registered trademarks mentioned herein are the
+property of their respective owners.
+
+----------------------------------------------------------------------
+
+Time Zone Database
+
+  ICU uses the public domain data and code derived from Time Zone
+Database for its time zone support. The ownership of the TZ database
+is explained in BCP 175: Procedure for Maintaining the Time Zone
+Database section 7.
+
+ # 7.  Database Ownership
+ #
+ #    The TZ database itself is not an IETF Contribution or an IETF
+ #    document.  Rather it is a pre-existing and regularly updated work
+ #    that is in the public domain, and is intended to remain in the
+ #    public domain.  Therefore, BCPs 78 [RFC5378] and 79 [RFC3979] do
+ #    not apply to the TZ Database or contributions that individuals make
+ #    to it.  Should any claims be made and substantiated against the TZ
+ #    Database, the organization that is providing the IANA
+ #    Considerations defined in this RFC, under the memorandum of
+ #    understanding with the IETF, currently ICANN, may act in accordance
+ #    with all competent court orders.  No ownership claims will be made
+ #    by ICANN or the IETF Trust on the database or the code.  Any person
+ #    making a contribution to the database or code waives all rights to
+ #    future claims in that contribution or in the TZ Database.
+
+----------------------------------------------------------------------
+
+Google double-conversion
+
+Copyright 2006-2011, the V8 project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 License notice for Mono
 -------------------------------
@@ -93625,7 +94287,7 @@ License notice for xxHash
 -------------------------
 
 xxHash Library
-Copyright (c) 2012-2014, Yann Collet
+Copyright (c) 2012-2016, Yann Collet
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
@@ -94328,7 +94990,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-License for fastmod (https://github.com/lemire/fastmod) and ibm-fpgen (https://github.com/nigeltao/parse-number-fxx-test-data)
+License for fastmod (https://github.com/lemire/fastmod), ibm-fpgen (https://github.com/nigeltao/parse-number-fxx-test-data) and fastrange (https://github.com/lemire/fastrange)
 --------------------------------------
 
    Copyright 2018 Daniel Lemire
@@ -94523,3 +95185,203 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+License notice for vectorized hex parsing
+--------------------------------------------------------
+
+Copyright (c) 2022, Geoff Langdale
+Copyright (c) 2022, Wojciech Mula
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+- Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License for sse4-strstr (https://github.com/WojciechMula/sse4-strstr)
+--------------------------------------
+
+   Copyright (c) 2008-2016, Wojciech Mula
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are
+   met:
+
+   1. Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+   IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+   TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+   PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+   HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+   TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+   PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+   LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+   NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License notice for FastFloat algorithm
+-------------------------------------
+MIT License
+Copyright (c) 2021 csFastFloat authors
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+License notice for m-ou-se/floatconv
+-------------------------------
+
+Copyright (c) 2020 Mara Bos <m-ou.se@m-ou.se>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Notice for Euclidean Affine Functions and Applications to Calendar
+Algorithms
+-------------------------------
+
+Aspects of Date/Time processing based on algorithm described in "Euclidean Affine Functions and Applications to Calendar
+Algorithms", Cassio Neri and Lorenz Schneider. https://arxiv.org/pdf/2102.06959.pdf
+
+License notice for amd/aocl-libm-ose
+-------------------------------
+
+Copyright (C) 2008-2022 Advanced Micro Devices, Inc. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,
+OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+License for the Teddy multi-substring searching implementation
+--------------------------------------
+
+https://github.com/BurntSushi/aho-corasick
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Andrew Gallant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+License notice for Avx512Vbmi base64 encoding / decoding
+--------------------------------------------------------
+
+Copyright (c) 2015-2018, Wojciech Muła
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------
+
+Aspects of base64 encoding / decoding are based on algorithm described in "Base64 encoding and decoding at almost the speed of a memory
+copy", Wojciech Muła and Daniel Lemire. https://arxiv.org/pdf/1910.05109.pdf

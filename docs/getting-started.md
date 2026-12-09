@@ -5,7 +5,8 @@
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), not just the runtime.
 - [Node.js](https://nodejs.org/) 22.22.2+ on 22.x, 24.15+ on 24.x, or 26+, and npm.
 - Git. PowerShell 7 is needed for the optional scripts; Aspire itself also runs on macOS and Linux.
-- The [Aspire CLI](https://aspire.dev/get-started/install-cli/) (recommended).
+- The [Aspire CLI](https://aspire.dev/get-started/install-cli/) 17.0 or later. The AppHost uses the
+  CLI's orchestration bundle, so `dotnet run` needs it too.
 
 No Azure account, Docker, external database, or social keys are required for demo mode.
 
@@ -27,7 +28,10 @@ curl -sSL https://aspire.dev/install.sh | bash
 
 Homebrew, npm, NuGet, and WinGet packages, plus the Aspire VS Code extension,
 are listed in the [install guide](https://aspire.dev/get-started/install-cli/).
-Open a new terminal, then confirm with `aspire --version`.
+Open a new terminal, then confirm with `aspire --version`. If an older CLI is
+already installed, run `aspire update --self`; an AppHost that fails with
+"The AppHost process exited" usually means the CLI is older than the AppHost's
+Aspire packages.
 
 ## Run the stack
 
@@ -39,8 +43,8 @@ aspire run
 ```
 
 `aspire run` finds the repository's single AppHost, builds it, starts all
-resources, and prints the tokenized dashboard link. Without the CLI, the
-equivalent is `dotnet run --project src\EventWall.AppHost`.
+resources, and prints the tokenized dashboard link. The equivalent
+`dotnet run --project src\EventWall.AppHost` still uses the installed Aspire CLI.
 
 While the repository is private, cloning requires an invited GitHub account.
 On macOS/Linux, use `/` in shell paths, for example
