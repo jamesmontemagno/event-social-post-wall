@@ -281,7 +281,8 @@ app.Use(async (context, next) =>
         context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow, noarchive";
     }
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    // Cross-origin media hosts (notably video.twimg.com) reject hotlinked requests that carry our referrer.
+    context.Response.Headers["Referrer-Policy"] = "same-origin";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     if (context.Request.Path.StartsWithSegments("/api"))
     {

@@ -40,8 +40,9 @@ the viewer prefers reduced motion. Admin's attachment preview shows the full
 player without autoplay. If a host refuses playback, the poster stays visible with
 a "Video unavailable" message.
 
-Images are requested with no referrer. Video players cannot set a per-element
-referrer policy, so video hosts receive only the site's origin. A new or changed
+Images and videos are requested with no referrer: every role sends
+`Referrer-Policy: same-origin`, which X's video host requires (it rejects
+hotlinked requests that carry another site's referrer). A new or changed
 video returns a post to Pending like any other content change. Posts collected
 before video support was added don't gain their videos later.
 

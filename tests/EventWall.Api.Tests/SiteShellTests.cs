@@ -78,6 +78,8 @@ public sealed class SiteShellTests
                 Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
                 Assert.True(response.Headers.CacheControl!.NoCache);
                 Assert.Equal(role == "Admin", response.Headers.Contains("X-Robots-Tag"));
+                // X's video host rejects hotlinked playback that carries our referrer.
+                Assert.Equal("same-origin", response.Headers.GetValues("Referrer-Policy").Single());
                 var html = await response.Content.ReadAsStringAsync();
                 Assert.Contains("<html data-event-theme=\"copilotday\"", html);
                 Assert.Equal(role == "Admin" ? "noindex, nofollow" : null, Meta(html, "name", "robots"));
