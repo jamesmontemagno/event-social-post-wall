@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
-import { Button, InlineLink, MinimalFooter, SubdomainNavBar, Text, ThemeProvider } from '@primer/react-brand/esm'
+import { Button, SubdomainNavBar, ThemeProvider } from '@primer/react-brand/esm'
+import { MarkGithubIcon } from '@primer/octicons-react'
 import type { Icon } from '@primer/octicons-react'
 import type { Theme } from './theme'
 import ThemeToggle from './ThemeToggle'
@@ -79,19 +80,23 @@ const credits = [
   ['Aspire', 'https://aspire.dev/'],
 ] as const
 
+// Mirrors QuestionFooter.razor so all three sites share one footer; Primer's MinimalFooter only allows plain links beside the logo.
 export function CopilotFooter() {
   return <div className="copilot-footer">
-    <MinimalFooter logoHref="https://github.com" socialLinks={false} aria-label="Technology and acknowledgements"
-      copyrightStatement="GitHub marks belong to GitHub. Application code is MIT licensed.">
-      <MinimalFooter.Footnotes>
-        <Text as="p" size="100" variant="muted">
-          Built with {credits.map(([name, href], index) => <span key={name}>
-            {index > 0 && (index === credits.length - 1 ? ' and ' : ', ')}
-            <InlineLink href={href}>{name}</InlineLink>
-          </span>)}, with AI-assisted development by <InlineLink href="https://github.com/features/copilot">GitHub Copilot</InlineLink>.
-        </Text>
-      </MinimalFooter.Footnotes>
-      <MinimalFooter.Link href={`${import.meta.env.BASE_URL}THIRD-PARTY-NOTICES.txt`}>Third-party licenses and notices</MinimalFooter.Link>
-    </MinimalFooter>
+    <footer className="copilot-site-footer" aria-label="Technology and acknowledgements">
+      <div className="copilot-site-footer-top">
+        <a className="copilot-site-footer-logo" href="https://github.com" aria-label="GitHub"><MarkGithubIcon size={24} /></a>
+        <div className="copilot-site-footer-end">
+          <p className="copilot-site-footer-credits">
+            Built with {credits.map(([name, href], index) => <span key={name}>
+              {index > 0 && (index === credits.length - 1 ? ' and ' : ', ')}
+              <a href={href}>{name}</a>
+            </span>)}, with AI-assisted development by <a href="https://github.com/features/copilot">GitHub Copilot</a>.
+          </p>
+          <a className="copilot-site-footer-meta" href={`${import.meta.env.BASE_URL}THIRD-PARTY-NOTICES.txt`}>Third-party licenses and notices</a>
+        </div>
+      </div>
+      <p className="copilot-site-footer-meta copilot-site-footer-bottom">GitHub marks belong to GitHub. Application code is MIT licensed.</p>
+    </footer>
   </div>
 }

@@ -48,6 +48,66 @@
 .app-shell:has(.immersive-wall) > .copilot-navigation,
 .app-shell:has(.immersive-wall) > .copilot-footer { display: none; }
 
+/* Shared by the React wall/admin and the Blazor questions site. */
+.copilot-site-footer {
+  border-top: var(--brand-borderWidth-thick) solid var(--brand-footer-borderColor);
+  background: var(--brand-footer-bg-color);
+  color: var(--brand-color-text-muted);
+  font-size: var(--brand-text-size-100);
+  line-height: var(--brand-text-lineHeight-100);
+}
+.copilot-site-footer > * {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding-inline: max(clamp(20px, 3vw, var(--base-size-32)), calc((100% - 1280px) / 2 + var(--base-size-32)));
+}
+.copilot-site-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base-size-24);
+  padding-block: var(--base-size-40) var(--base-size-32);
+  border-bottom: var(--brand-borderWidth-thin) solid var(--brand-color-border-subtle);
+}
+.copilot-site-footer-logo { display: inline-flex; flex: none; color: var(--brand-color-text-default); }
+.copilot-site-footer-logo svg { width: var(--base-size-32); height: var(--base-size-32); fill: currentColor; }
+.copilot-site-footer-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--base-size-24);
+  min-width: 0;
+}
+.copilot-site-footer-credits { max-width: 64ch; margin: 0; text-align: right; text-wrap: balance; }
+.copilot-site-footer-credits a {
+  color: var(--brand-InlineLink-color-rest);
+  text-decoration-thickness: var(--brand-borderWidth-thin);
+  text-underline-position: under;
+}
+.copilot-site-footer-credits a:hover { text-decoration-thickness: var(--brand-borderWidth-thick); }
+.copilot-site-footer-meta {
+  color: var(--brand-color-text-muted);
+  font-family: var(--brand-fontStack-monospace);
+  font-size: var(--base-size-12);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.copilot-site-footer-end > .copilot-site-footer-meta {
+  flex: none;
+  padding-left: var(--base-size-24);
+  border-left: var(--brand-borderWidth-thin) solid var(--brand-color-border-subtle);
+}
+a.copilot-site-footer-meta:hover { text-decoration: underline; }
+.copilot-site-footer-bottom { padding-block: var(--base-size-24) var(--base-size-32); }
+@media (max-width: 64rem) {
+  .copilot-site-footer-top,
+  .copilot-site-footer-end { flex-direction: column; align-items: flex-start; }
+  .copilot-site-footer-credits { text-align: left; }
+  .copilot-site-footer-end { gap: var(--base-size-16); }
+  .copilot-site-footer-end > .copilot-site-footer-meta { padding-left: 0; border-left: 0; }
+}
+
 :root[data-event-theme="copilotday"] .brand-mark.github-mark,
 :root[data-event-theme="copilotday"] .question-mark.github-mark {
   border-radius: 0;

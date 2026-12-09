@@ -198,51 +198,6 @@
 :root[data-event-theme="copilotday"] .question-live-dot { background: var(--brand-color-error-fg, #e5534b); }
 :root[data-event-theme="copilotday"] .question-live-dot::after { border-color: var(--brand-color-error-fg, #e5534b); }
 
-.copilot-question-footer {
-  border-top: var(--brand-borderWidth-thin) solid var(--line);
-  background: var(--brand-footer-bg-color);
-  color: var(--brand-color-text-muted);
-  font-size: var(--brand-text-size-100);
-  line-height: var(--brand-text-lineHeight-100);
-}
-.copilot-question-footer > * {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  padding-inline: max(clamp(20px, 3vw, var(--base-size-32)), calc((100% - 1280px) / 2 + var(--base-size-32)));
-}
-.copilot-question-footer-notes {
-  padding-block: var(--base-size-48);
-  border-bottom: var(--brand-borderWidth-thick) solid var(--brand-footer-borderColor);
-  background: var(--brand-color-canvas-default);
-}
-.copilot-question-footer-notes p { margin: 0; }
-.copilot-question-footer-notes a { color: var(--brand-InlineLink-color-rest); text-decoration-thickness: var(--brand-borderWidth-thin); text-underline-position: under; }
-.copilot-question-footer-notes a:hover { text-decoration-thickness: var(--brand-borderWidth-thick); }
-.copilot-question-footer-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--base-size-24);
-  padding-block: var(--base-size-48) var(--base-size-32);
-  border-bottom: var(--brand-borderWidth-thin) solid var(--brand-color-border-subtle);
-}
-.copilot-question-footer-logo { display: inline-flex; color: var(--brand-color-text-default); }
-.copilot-question-footer-logo .octicon { width: var(--base-size-24); height: var(--base-size-24); }
-.copilot-question-footer-meta {
-  color: var(--brand-color-text-muted);
-  font-family: var(--brand-fontStack-monospace);
-  font-size: var(--base-size-12);
-  text-decoration: none;
-  text-transform: uppercase;
-}
-a.copilot-question-footer-meta:hover { text-decoration: underline; }
-.copilot-question-footer-bottom { padding-block: var(--base-size-32); }
-@media (min-width: 80rem) {
-  .copilot-question-footer-top { padding-top: var(--base-size-32); }
-  .copilot-question-footer-logo .octicon { width: var(--base-size-32); height: var(--base-size-32); }
-}
 @media (max-width: 850px) {
   :root[data-event-theme="copilotday"] .question-page { padding-block: var(--base-size-40) var(--base-size-48); }
   .copilot-question-steps { margin-top: var(--base-size-32); font-size: var(--brand-text-size-100); }

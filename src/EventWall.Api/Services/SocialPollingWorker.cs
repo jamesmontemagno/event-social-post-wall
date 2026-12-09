@@ -239,7 +239,8 @@ public sealed class SocialPollingWorker(
                     }
                 }
                 var id = post.GetProperty("id").GetString();
-                var text = post.GetProperty("text").GetString();
+                // X returns post text with &, < and > HTML-escaped.
+                var text = post.GetProperty("text").GetString() is { } rawText ? WebUtility.HtmlDecode(rawText) : null;
                 var authorId = post.TryGetProperty("author_id", out var author) ? author.GetString() : null;
                 if (id is null || text is null)
                 {
