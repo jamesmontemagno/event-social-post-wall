@@ -7,8 +7,17 @@ public static class SocialProfile
     public static string? SafeImageUrl(PostSource source, string? value, IReadOnlyList<string>? mastodonHosts = null) =>
         SafeUrl(value, source switch
         {
-            PostSource.Bluesky => ["cdn.bsky.app"],
+            PostSource.Bluesky => ["cdn.bsky.app", "video.bsky.app"],
             PostSource.X => ["pbs.twimg.com"],
+            PostSource.Mastodon => mastodonHosts ?? [],
+            _ => []
+        });
+
+    public static string? SafeVideoUrl(PostSource source, string? value, IReadOnlyList<string>? mastodonHosts = null) =>
+        SafeUrl(value, source switch
+        {
+            PostSource.Bluesky => ["video.bsky.app"],
+            PostSource.X => ["video.twimg.com"],
             PostSource.Mastodon => mastodonHosts ?? [],
             _ => []
         });

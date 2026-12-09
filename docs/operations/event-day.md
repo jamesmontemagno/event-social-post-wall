@@ -42,7 +42,7 @@ and resets on restart. A failed refresh displays an unavailable state.
 ## Review the queue
 
 New content is Pending or automatically Rejected. Review before selecting
-**Approve & send live**. Inspect photos in the attachment preview without
+**Approve & send live**. Inspect photos and videos in the attachment preview without
 publishing them. List/Grid views, search, source/time attribution, and rejection
 reasons help triage a busy queue.
 

@@ -201,7 +201,7 @@ public sealed class SocialPollingWorker(
         var bearerToken = configuration["Social:X:BearerToken"]!;
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            $"https://api.x.com/2/tweets/search/recent?query={Uri.EscapeDataString(_event.XQuery)}&max_results=100&tweet.fields=created_at,author_id,edit_history_tweet_ids,attachments,referenced_tweets&expansions=attachments.media_keys&media.fields=type,url,alt_text" +
+            $"https://api.x.com/2/tweets/search/recent?query={Uri.EscapeDataString(_event.XQuery)}&max_results=100&tweet.fields=created_at,author_id,edit_history_tweet_ids,attachments,referenced_tweets&expansions=attachments.media_keys&media.fields=type,url,alt_text,preview_image_url,variants" +
             (sinceId is null ? "" : $"&since_id={sinceId.Value.ToString(CultureInfo.InvariantCulture)}"));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
         using var response = await clients.CreateClient("social").SendAsync(request, cancellationToken);

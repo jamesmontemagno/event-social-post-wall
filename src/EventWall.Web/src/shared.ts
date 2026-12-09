@@ -29,7 +29,8 @@ export type AdminEventSettings = {
   postFilters: PostFilterSettings
   filterSettingsVersion: number
 }
-export type PostImage = { url: string; alt?: string | null }
+export type PostImage = { url: string; alt?: string | null; videoUrl?: string | null; videoKind?: 'mp4' | 'hls' | null }
+export const isVideo = (image: PostImage) => Boolean(image.videoUrl)
 export type Promo = { id: string; title: string; description: string; url: string | null; createdAtUtc: string; active: boolean; version: number }
 export type Post = {
   id: string

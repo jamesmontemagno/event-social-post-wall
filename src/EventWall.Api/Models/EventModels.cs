@@ -4,7 +4,15 @@ using System.Text.Json.Serialization;
 
 namespace EventWall.Api.Models;
 
-public sealed record PostImage(string Url, string? Alt);
+public sealed record PostImage(
+    string Url,
+    string? Alt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? VideoUrl = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? VideoKind = null)
+{
+    public const string Mp4 = "mp4";
+    public const string Hls = "hls";
+}
 
 public enum PostSource
 {

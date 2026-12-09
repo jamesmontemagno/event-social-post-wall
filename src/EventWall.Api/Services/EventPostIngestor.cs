@@ -58,11 +58,19 @@ public sealed class EventPostIngestor(
         text = Truncate(text, 2000);
         authorName = Truncate(authorName, 120);
         var safeImages = (images ?? []).Select(image => new
-            { Url = SocialProfile.SafeImageUrl(source, image.Url, _mastodonHosts), image.Alt })
-            .Where(image => image.Url is not null)
+            {
+                Url = SocialProfile.SafeImageUrl(source, image.Url, _mastodonHosts),
+                image.Alt,
+                IsVideo = image.VideoUrl is not null,
+                VideoUrl = SocialProfile.SafeVideoUrl(source, image.VideoUrl, _mastodonHosts),
+                VideoKind = image.VideoKind is PostImage.Mp4 || (image.VideoKind is PostImage.Hls && source == PostSource.Bluesky)
+                    ? image.VideoKind
+                    : null
+            })
+            .Where(image => image.Url is not null && (!image.IsVideo || image.VideoUrl is not null && image.VideoKind is not null))
             .DistinctBy(image => image.Url)
             .Take(4)
-            .Select(image => new PostImage(image.Url!, Trim(image.Alt, 1000)))
+            .Select(image => new PostImage(image.Url!, Trim(image.Alt, 1000), image.VideoUrl, image.IsVideo ? image.VideoKind : null))
             .ToList();
         var imagesJson = JsonSerializer.Serialize(safeImages);
 
