@@ -1,4 +1,5 @@
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Dotnet;
 using Microsoft.Extensions.Configuration;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -14,13 +15,14 @@ var connectionString = $"Data Source={Path.Combine(dataDirectory, demo ? "eventw
 var staffPasscode = builder.AddParameter("staff-passcode",
     new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
 
-IResourceBuilder<ProjectResource> AddApi(string role, int port)
+IResourceBuilder<DotnetProjectResource> AddApi(string role, int port)
 {
     var webRoot = role == "submission"
         ? Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "EventWall.Api", "wwwroot"))
         : Path.Combine(dataDirectory, $"aspire-{role}-wwwroot");
     Directory.CreateDirectory(webRoot);
-    return builder.AddProject<Projects.EventWall_Api>($"{role}-api", launchProfileName: null)
+    return builder.AddDotnetProject($"{role}-api", Path.Combine("..", "EventWall.Api", "EventWall.Api.csproj"),
+            options => options.ExcludeLaunchProfile = true)
         .WithHttpEndpoint(port: port, targetPort: port, isProxied: false)
         .WithEndpoint("http", endpoint => endpoint.TargetHost = "127.0.0.1")
         .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
@@ -53,10 +55,12 @@ var publicApi = AddApi("public", 5080).WaitFor(admin);
 publicApi.WithEnvironment("Public__SubmissionSiteUrl", "http://127.0.0.1:5082");
 AddApi("submission", 5082).WaitFor(admin);
 
-void AddWeb(string role, int port, IResourceBuilder<ProjectResource> api)
+void AddWeb(string role, int port, IResourceBuilder<DotnetProjectResource> api)
 {
     builder.AddViteApp($"{role}-web", Path.Combine("..", "EventWall.Web"))
         .WithNpm(install: false)
+        // Public and admin intentionally run concurrently from the same Vite project on different ports.
+        .WithArgs("--bypass-lock")
         .WithEndpoint("http", endpoint =>
         {
             endpoint.Port = port;
