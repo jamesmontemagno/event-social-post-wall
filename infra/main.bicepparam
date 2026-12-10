@@ -27,3 +27,4 @@ param stagingSecrets = {
   adminSqlPassword: readEnvironmentVariable('STAGING_ADMIN_SQL_PASSWORD')
 }
 param sqlAllowedIpAddresses = json(readEnvironmentVariable('EVENTWALL_SQL_IPS', '[]'))
+param sqlAuditStorageRoleAssignmentName = readEnvironmentVariable('SQL_AUDIT_STORAGE_ROLE_ASSIGNMENT_NAME', '')

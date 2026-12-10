@@ -84,6 +84,9 @@ param demoEnabled bool = false
 @description('SQL client IPv4 addresses allowed through the database firewall, including app outbound IPs. Empty denies all clients.')
 param sqlAllowedIpAddresses array = []
 
+@description('Optional GUID of the existing SQL audit storage role assignment. Leave empty for new assignments.')
+param sqlAuditStorageRoleAssignmentName string = ''
+
 @description('Explicit origins allowed to call the API from a static host.')
 param corsOrigins array = []
 
@@ -97,6 +100,9 @@ param turnstileSecretKey string = ''
 var appServicePlanName = '${appName}-plan'
 var webAppName = '${appName}-app'
 var sqlServerName = '${appName}-sql'
+var auditStorageAccountPrefix = replace(toLower(appName), '-', '')
+var auditStorageAccountName = '${substring(auditStorageAccountPrefix, 0, min(length(auditStorageAccountPrefix), 19))}audit'
+var blobStorageDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 var productionDatabaseName = 'EventWallProd'
 var stagingAppName = '${appName}-stage'
 var demoDatabaseName = 'EventWallStaging'
@@ -125,12 +131,63 @@ resource appServicePlan 'Microsoft.Web/serverfarms@2023-12-01' = {
 resource sqlServer 'Microsoft.Sql/servers@2023-08-01' = {
   name: sqlServerName
   location: location
+  identity: {
+    type: 'SystemAssigned'
+  }
   properties: {
     administratorLogin: sqlAdministratorLogin
     administratorLoginPassword: sqlAdministratorPassword
     minimalTlsVersion: '1.2'
     publicNetworkAccess: 'Enabled'
   }
+}
+
+resource auditStorage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: auditStorageAccountName
+  location: location
+  kind: 'StorageV2'
+  sku: {
+    name: 'Standard_LRS'
+  }
+  properties: {
+    accessTier: 'Hot'
+    allowBlobPublicAccess: false
+    allowSharedKeyAccess: false
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+  }
+}
+
+resource auditStorageRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: empty(sqlAuditStorageRoleAssignmentName)
+    ? guid(sqlServer.id, auditStorage.id, blobStorageDataContributorRoleId)
+    : sqlAuditStorageRoleAssignmentName
+  scope: auditStorage
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', blobStorageDataContributorRoleId)
+    principalId: sqlServer.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource sqlServerAudit 'Microsoft.Sql/servers/auditingSettings@2023-08-01' = {
+  parent: sqlServer
+  name: 'default'
+  properties: {
+    state: 'Enabled'
+    storageEndpoint: 'https://${auditStorage.name}.blob.${environment().suffixes.storage}/'
+    storageAccountSubscriptionId: subscription().subscriptionId
+    isManagedIdentityInUse: true
+    retentionDays: 365
+    auditActionsAndGroups: [
+      'SUCCESSFUL_DATABASE_AUTHENTICATION_GROUP'
+      'FAILED_DATABASE_AUTHENTICATION_GROUP'
+      'BATCH_COMPLETED_GROUP'
+    ]
+  }
+  dependsOn: [
+    auditStorageRoleAssignment
+  ]
 }
 
 resource productionDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (!stagingOnly || includeProductionDatabase) {

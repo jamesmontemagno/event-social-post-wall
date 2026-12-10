@@ -131,6 +131,18 @@ HTTPS-only, disable FTP, enable persistent App Service storage, and enable WebSo
 Always On, and affinity for the Blazor question site. Staff login remains required
 for every privileged operation.
 
+The template also enables SQL Server auditing to a dedicated locally redundant
+storage account. It records successful and failed database authentication and
+completed batches, with 365-day audit retention. The SQL server's system-assigned
+managed identity writes the logs; public blob access and storage-key access are
+disabled. Audit storage costs are additional to the SQL and App Service resources.
+
+If the SQL server's managed identity already has the Storage Blob Data
+Contributor role on the audit storage account from a manual setup, set
+`SQL_AUDIT_STORAGE_ROLE_ASSIGNMENT_NAME` to that assignment's GUID (the last
+segment of its Azure resource ID) before running what-if or deploying. Keep
+using that value on subsequent deployments to avoid a duplicate role assignment.
+
 The SQL administrator credential is used only to provision the SQL server. Apps
 receive separate contained-user connection strings and
 `Database__ApplyMigrations=false`. They will not be ready until those users and
