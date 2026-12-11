@@ -18,6 +18,7 @@ import './copilotday.css'
 import SiteFooter from './SiteFooter'
 import { BrandMark } from './CopilotBrand'
 import { CopilotFooter, CopilotNavigation, EventButton, PrimerSurface } from './PrimerBrand'
+import CopilotWall from './CopilotWall'
 import MasonryGrid from './MasonryGrid'
 import { formatWallPostText } from './wallPostText'
 import WallPromos from './WallPromos'
@@ -162,7 +163,7 @@ function ExpandedPost({ post, pinned, sortBy, onUnpin, onClose, flight, copilot 
   )
 }
 
-function Wall({ event }: { event: EventInfo | null }) {
+function Wall({ event, copilotWall = false }: { event: EventInfo | null; copilotWall?: boolean }) {
   const copilot = event?.theme === 'copilotday'
   const copy = getThemeCopy(event?.theme)
   const wall = useRef<HTMLElement>(null)
@@ -350,6 +351,12 @@ function Wall({ event }: { event: EventInfo | null }) {
     void loadWall('sort', next, revision, items, highlighted)
   }
 
+  const copilotItems = useMemo(() => [...items].sort((a, b) => compareWallPosts(a, b, 'post')), [items])
+  if (copilotWall) {
+    return <CopilotWall event={event} items={copilotItems} promos={promos} newCount={newCount} offline={offline}
+      error={error} loading={loading} onRefresh={() => loadWall('refresh', sortBy, revision, items, highlighted)} />
+  }
+
   const renderCard = (post: Post, pinned: boolean) => {
     const text = formatWallPostText(post.text)
     const isNew = highlighted.has(post.id)
@@ -522,11 +529,12 @@ function App() {
   }, [legacySubmit])
   // The server shell sets data-event-theme, so first paint can use the right brand before the event loads.
   const copilot = event ? event.theme === 'copilotday' : currentEventTheme() === 'copilotday'
+  const copilotWall = copilot && !legacySubmit
   return (
-    <PrimerSurface enabled={copilot}><div className="app-shell stage-shell">
-      <Header event={event} />
+    <PrimerSurface enabled={copilot} forceMode={copilotWall ? 'light' : undefined}><div className="app-shell stage-shell">
+      {!copilotWall && <Header event={event} />}
       {error && <div className="notice notice-error" role="alert">{error}</div>}
-      {legacySubmit ? <main className="empty-state" role="status">Opening the question website...</main> : <Wall key={event?.slug ?? 'communityevent'} event={event} />}
+      {legacySubmit ? <main className="empty-state" role="status">Opening the question website...</main> : <Wall key={event?.slug ?? 'communityevent'} event={event} copilotWall={copilotWall} />}
       {copilot ? <CopilotFooter /> : <SiteFooter />}
     </div></PrimerSurface>
   )

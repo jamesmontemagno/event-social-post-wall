@@ -68,6 +68,7 @@ describe('event wall', () => {
     vi.unstubAllGlobals()
     localStorage.clear()
     delete document.documentElement.dataset.eventTheme
+    delete document.documentElement.dataset.theme
     Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen')
     Reflect.deleteProperty(document, 'fullscreenElement')
     Reflect.deleteProperty(document, 'exitFullscreen')
@@ -98,42 +99,132 @@ describe('event wall', () => {
     expect(screen.getByRole('link', { name: 'Third-party licenses and notices' }).getAttribute('href')).toBe('/THIRD-PARTY-NOTICES.txt')
   })
 
-  it('uses the Primer shell without decorative artwork or motion in normal and immersive views', async () => {
-    setupWall({ theme: 'copilotday' })
-    const { container } = render(<App />)
-    await screen.findByRole('heading', { name: /turn ideas into reality/i })
-    expect(container.querySelector('.copilot-navigation')).not.toBeNull()
-    expect(container.querySelector('.copilot-hero-art, .copilot-brand-accent, .copilot-wall-backdrop, .copilot-immersive-mona')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Background motion' })).toBeNull()
-    expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
-    expect(container.querySelector('.copilot-cameos, .copilot-runway, .netbot-hero')).toBeNull()
-    expect(screen.queryByAltText('GitHub Copilot Day artwork featuring Copilot mascot heads')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
-    expect(container.querySelector('.copilot-hero-art')).toBeNull()
-    expect(container.querySelector('.copilot-wall-backdrop, .copilot-immersive-mona')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Background motion' })).toBeNull()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Light theme' }).at(-1)!)
-    await waitFor(() => expect(document.documentElement.dataset.colorMode).toBe('light'))
-    const immersiveFooter = container.querySelector<HTMLElement>('.immersive-wall .copilot-footer')!
-    expect(within(immersiveFooter).getByRole('link', { name: 'ASP.NET Core' }).getAttribute('href')).toBe('https://dotnet.microsoft.com/apps/aspnet')
-    expect(within(immersiveFooter).getByRole('link', { name: 'Third-party licenses and notices' }).getAttribute('href')).toBe('/THIRD-PARTY-NOTICES.txt')
-    expect(container.querySelector('.technology-footer, .wall-footer')).toBeNull()
-    expect(screen.queryByRole('combobox', { name: 'Wall style' })).toBeNull()
-  })
+  describe('Copilot Day wall', () => {
+    const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
+    const promo = (id: string, title: string, url: string | null = null): Promo =>
+      ({ id, title, description: `${title} details`, url, createdAtUtc: new Date().toISOString(), active: true, version: 1 })
+    const cardTitles = () => [...document.querySelectorAll('#wall-questions article')].map(card => card.querySelector('h2')?.textContent)
 
-  it('gives the Copilot wall real section headings and one GitHub footer', async () => {
-    setupWall({ theme: 'copilotday' })
-    const { container } = render(<App />)
-    const heading = await screen.findByRole('heading', { level: 2, name: /^Approved posts\s*1\s*total$/ })
-    expect(heading.closest('section')?.getAttribute('aria-label')).toBe('Approved live posts')
-    expect(screen.queryByText(/APPROVED MOMENTS|THE FEED/)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Pin post' }))
-    expect(within(screen.getByRole('region', { name: 'Pinned posts' })).getByRole('heading', { level: 2, name: 'Pinned posts' })).toBeTruthy()
-    const footer = screen.getByRole('contentinfo', { name: 'Technology and acknowledgements' })
-    expect(within(footer).getByRole('link', { name: 'GitHub Copilot' }).getAttribute('href')).toBe('https://github.com/features/copilot')
-    expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
-    expect(container.querySelector('.technology-footer, .wall-footer')).toBeNull()
-    expect(document.title).toBe('Live wall · Community Event')
+    it('uses a light wall toolbar, hero and one GitHub footer without the site navigation', async () => {
+      document.documentElement.dataset.theme = 'dark'
+      setupWall({ theme: 'copilotday', questionHashtag: '#GitHubCopilotDay' })
+      const { container } = render(<App />)
+      const controls = await screen.findByRole('group', { name: 'Live wall controls' })
+      expect(within(controls).getByRole('status').textContent).toBe('LIVE')
+      expect(within(controls).getByRole('button', { name: '0 new posts' })).toBeTruthy()
+      expect(container.querySelector('.copilot-navigation')).toBeNull()
+      expect(screen.queryByRole('button', { name: /light theme|dark theme/i })).toBeNull()
+      await waitFor(() => expect(document.documentElement.dataset.colorMode).toBe('light'))
+      expect(screen.getByRole('link', { name: 'Submit a question at questions.example.test (opens in a new tab)' }).getAttribute('href')).toBe('https://questions.example.test/')
+      expect(screen.getByRole('heading', { level: 2, name: 'Ask live using #GitHubCopilotDay' })).toBeTruthy()
+      const platforms = screen.getByRole('list', { name: 'Social platforms for live questions' })
+      for (const name of ['YouTube', 'X', 'Bluesky', 'Mastodon', 'Twitch']) expect(within(platforms).getByRole('img', { name })).toBeTruthy()
+      expect(screen.getByTestId('wall-divider')).toBeTruthy()
+      expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
+      expect(screen.queryByRole('button', { name: /pin post|immerse mode|sort/i })).toBeNull()
+      expect(screen.queryByTestId('netbot-flyby')).toBeNull()
+      expect(document.title).toBe('Live wall · Community Event')
+    })
+
+    it('shows questions newest first without NEW badges or likes and opens a matching dialog', async () => {
+      const question: Post = { ...post, id: 'portal', source: 'Portal', sourceUrl: undefined, text: 'Newest portal question', receivedAtUtc: minutesAgo(5) }
+      const older: Post = { ...post, id: 'older', text: 'Older social question', receivedAtUtc: minutesAgo(90) }
+      const middle: Post = { ...post, id: 'middle', text: 'Middle social question', receivedAtUtc: minutesAgo(30) }
+      setupWall({ theme: 'copilotday' }, [older, question, middle])
+      render(<App />)
+      const grid = await screen.findByRole('region', { name: 'Live questions' })
+      await within(grid).findByText('Newest portal question')
+      expect(cardTitles()).toEqual(['Newest portal question', 'Middle social question', 'Older social question'])
+      expect(within(grid).getByLabelText('Submitted 5m ago')).toBeTruthy()
+      expect(within(grid).getByLabelText('Posted 1h ago')).toBeTruthy()
+      expect(within(grid).queryByText(/^new$/i)).toBeNull()
+      expect(within(grid).queryByRole('button', { name: /like|pin/i })).toBeNull()
+      const card = within(grid).getByText('Newest portal question').closest('article')!
+      expect(card.getAttribute('data-accent')).toMatch(/^(green|purple|blue|pink|orange)$/)
+      expect(within(card).getByRole('img', { name: 'GitHub Copilot Day question icon' })).toBeTruthy()
+      expect(within(card).getByRole('img', { name: 'Event portal' })).toBeTruthy()
+      fireEvent.click(within(card).getByRole('button', { name: 'Newest portal question' }))
+      const dialog = screen.getByRole('dialog', { name: 'Question from Community member' })
+      expect(dialog.getAttribute('data-accent')).toBe(card.getAttribute('data-accent'))
+      expect(within(dialog).getByText('Newest portal question')).toBeTruthy()
+      expect(within(dialog).getByRole('img', { name: 'Event portal' })).toBeTruthy()
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close question' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('counts queued posts and reveals only them on refresh while replaying the divider', async () => {
+      const { state } = setupWall({ theme: 'copilotday' })
+      state.promos = [promo('survey', 'Developer survey')]
+      render(<App />)
+      await screen.findByText('How can I get started with .NET?')
+      const divider = screen.getByTestId('wall-divider')
+      state.changes = { revision: 2, newCount: 1, liveKnownIds: ['one'] }
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(await screen.findByRole('button', { name: '1 new post' })).toBeTruthy()
+      state.changes = { revision: 3, newCount: 2, liveKnownIds: ['one'] }
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(await screen.findByRole('button', { name: '2 new posts' })).toBeTruthy()
+      expect(screen.queryByText('Fresh question')).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle promos' }))
+      state.posts = [{ ...post, id: 'fresh', text: 'Fresh question', receivedAtUtc: new Date().toISOString() }, post]
+      state.revision = 3
+      fireEvent.click(screen.getByRole('button', { name: '2 new posts' }))
+      expect(await screen.findByText('Fresh question')).toBeTruthy()
+      expect(cardTitles()[0]).toBe('Fresh question')
+      expect(screen.getByRole('button', { name: '0 new posts' })).toBeTruthy()
+      expect(screen.getByTestId('wall-divider')).not.toBe(divider)
+      expect(document.querySelector('#wall-questions')?.getAttribute('data-entered')).toBe('true')
+      expect(screen.queryByRole('region', { name: 'Promotional blurbs' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Toggle promos' }).getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('shows promos by default and toggles them independently of questions', async () => {
+      const { state } = setupWall({ theme: 'copilotday' })
+      state.promos = [promo('survey', 'Developer survey', 'https://example.test/survey'), promo('community', 'Community day')]
+      render(<App />)
+      const toggle = await screen.findByRole('button', { name: 'Toggle promos' })
+      const promos = await screen.findByRole('region', { name: 'Promotional blurbs' })
+      expect(toggle.getAttribute('aria-pressed')).toBe('true')
+      fireEvent.click(within(promos).getByRole('button', { name: 'Developer survey' }))
+      const dialog = screen.getByRole('dialog', { name: 'Promo: Developer survey' })
+      expect(within(dialog).getByText('Developer survey details')).toBeTruthy()
+      expect(within(dialog).getByRole('img', { name: 'QR code for https://example.test/survey' })).toBeTruthy()
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close promo' }))
+      fireEvent.click(toggle)
+      expect(toggle.getAttribute('aria-pressed')).toBe('false')
+      expect(screen.queryByRole('region', { name: 'Promotional blurbs' })).toBeNull()
+      expect(screen.getByText('How can I get started with .NET?')).toBeTruthy()
+      expect(localStorage.getItem('eventwall:promos:communityevent')).toBe('false')
+      cleanup()
+      render(<App />)
+      expect((await screen.findByRole('button', { name: 'Toggle promos' })).getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('enters native fullscreen from the immersive control and follows browser exits', async () => {
+      const request = vi.fn(async () => {
+        Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => document.documentElement })
+        document.dispatchEvent(new Event('fullscreenchange'))
+      })
+      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: request })
+      setupWall({ theme: 'copilotday' })
+      render(<App />)
+      const toggle = await screen.findByRole('button', { name: 'Immersive mode' })
+      fireEvent.click(toggle)
+      await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'))
+      expect(request).toHaveBeenCalledWith({ navigationUI: 'hide' })
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null })
+      act(() => { document.dispatchEvent(new Event('fullscreenchange')) })
+      expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('explains when fullscreen is unavailable', async () => {
+      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: vi.fn(async () => { throw new Error('denied') }) })
+      setupWall({ theme: 'copilotday' })
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Immersive mode' }))
+      expect((await screen.findByRole('alert')).textContent).toBe('Fullscreen is unavailable in this view. Try opening the wall in a browser tab.')
+      expect(screen.getByRole('button', { name: 'Immersive mode' }).getAttribute('aria-pressed')).toBe('false')
+    })
   })
 
   it('keeps Copilot Day production characters out of the dotnetconf wall', async () => {
@@ -141,20 +232,6 @@ describe('event wall', () => {
     const { container } = render(<App />)
     await screen.findByRole('heading', { name: /the room is/i })
     expect(container.querySelector('.copilot-hero-art, .copilot-brand-accent, .copilot-wall-backdrop')).toBeNull()
-  })
-
-  it('does not launch a .NET mascot with the Copilot Day skin', async () => {
-    vi.useFakeTimers()
-    setupWall({ theme: 'copilotday' })
-    await act(async () => { render(<App />) })
-    act(() => { setSkin('copilotday') })
-    await act(async () => { await vi.advanceTimersByTimeAsync(firstFlybyDelayMs) })
-    expect(screen.queryByTestId('netbot-flyby')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand post by Community member' }))
-    expect(screen.queryByTestId('netbot-flyby')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Close expanded post' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
-    expect(document.querySelector('.netbot-peek')).toBeNull()
   })
 
   it.each([
@@ -520,18 +597,6 @@ describe('event wall', () => {
     expect(within(prompt).queryByText(/Twitch & YouTube|X, Bluesky|X & Bluesky/)).toBeNull()
   })
 
-  it.each(['normal', 'immersive'])('shows YouTube without Twitch for Copilot Day in %s mode', async mode => {
-    setupWall({ theme: 'copilotday' })
-    render(<App />)
-    await screen.findByRole('heading', { name: /turn ideas into reality/i })
-    const prompt = await screen.findByRole('complementary', { name: 'Join the live conversation' })
-    if (mode === 'immersive') fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
-    const chat = within(prompt).getByRole('group', { name: 'YouTube questions' })
-    expect(within(chat).getByRole('img', { name: 'YouTube' })).toBeTruthy()
-    expect(within(chat).queryByRole('img', { name: 'Twitch' })).toBeNull()
-    expect(within(chat).getByText('#question')).toBeTruthy()
-  })
-
   it('shows popup unpinning while preserving feed pinning and all close paths', async () => {
     setupWall()
     render(<App />)
@@ -704,18 +769,15 @@ describe('event wall', () => {
     expect(within(dialog).getByRole('link', { name: /open original post/i }).getAttribute('href')).toBe(post.sourceUrl)
   })
 
-  it.each((['dotnetconf', 'copilotday'] as const).flatMap(theme => ['normal', 'immersive'].map(mode => ({ theme, mode }))))(
-    'keeps a portal question identity consistent across feed, pinned, expanded and reloaded views in $theme / $mode', async ({ theme, mode }) => {
+  it.each(['normal', 'immersive'])('keeps a portal question identity consistent across feed, pinned, expanded and reloaded views in dotnetconf / %s', async mode => {
     const question: Post = { ...post, source: 'Portal', sourceUrl: undefined }
-    const iconName = theme === 'copilotday' ? 'GitHub Copilot Day question icon' : '.NET bot question icon'
-    setupWall({ theme }, [question, { ...post, id: 'another' }])
+    const iconName = '.NET bot question icon'
+    setupWall({ theme: 'dotnetconf' }, [question, { ...post, id: 'another' }])
     render(<App />)
-    if (theme === 'copilotday') await screen.findByRole('heading', { name: /turn ideas into reality/i })
     const feed = await screen.findByRole('region', { name: 'Approved live posts' })
     const url = (await within(feed).findByRole('img', { name: iconName })).getAttribute('src')
     const checkIdentity = (scope: HTMLElement) => {
-      const icon = within(scope).getByRole('img', { name: iconName })
-      if (theme === 'dotnetconf') expect(icon.getAttribute('src')).toBe(url)
+      expect(within(scope).getByRole('img', { name: iconName }).getAttribute('src')).toBe(url)
       expect(within(scope).getByRole('img', { name: 'Event portal' })).toBeTruthy()
     }
     if (mode === 'immersive') fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
@@ -728,9 +790,7 @@ describe('event wall', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close expanded post' }))
     cleanup()
     render(<App />)
-    if (theme === 'copilotday') await screen.findByRole('heading', { name: /turn ideas into reality/i })
-    const reloaded = await screen.findByRole('region', { name: 'Pinned posts' })
-    checkIdentity(reloaded)
+    checkIdentity(await screen.findByRole('region', { name: 'Pinned posts' }))
   })
 
   it.each(['normal', 'immersive'])('unpins in the popup without closing it and persists changes in %s mode', async mode => {

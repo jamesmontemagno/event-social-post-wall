@@ -7,13 +7,13 @@ import type { Theme } from './theme'
 import ThemeToggle from './ThemeToggle'
 import type { EventInfo } from './shared'
 
-export function PrimerSurface({ enabled, children }: { enabled: boolean; children: ReactNode }) {
-  const [mode, setMode] = useState<Theme>(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+export function PrimerSurface({ enabled, forceMode, children }: { enabled: boolean; forceMode?: Theme; children: ReactNode }) {
+  const [mode, setMode] = useState<Theme>(() => forceMode ?? (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
   useEffect(() => {
     if (!enabled) return
     const root = document.documentElement
     const sync = () => {
-      const next = root.dataset.theme === 'light' ? 'light' : 'dark'
+      const next = forceMode ?? (root.dataset.theme === 'light' ? 'light' : 'dark')
       root.dataset.colorMode = next
       setMode(next)
     }
@@ -21,7 +21,7 @@ export function PrimerSurface({ enabled, children }: { enabled: boolean; childre
     const observer = new MutationObserver(sync)
     observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
     return () => { observer.disconnect(); delete root.dataset.colorMode }
-  }, [enabled])
+  }, [enabled, forceMode])
   if (!enabled) return children
   return <ThemeProvider colorMode={mode} className="primer-surface">
     <link rel="stylesheet" href="/copilotday/primer.css" />
