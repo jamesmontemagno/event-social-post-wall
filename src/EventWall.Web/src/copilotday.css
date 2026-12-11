@@ -319,3 +319,6 @@ a.copilot-site-footer-meta:hover { text-decoration: underline; }
   :root[data-event-theme="copilotday"] .wall-actions { align-self: stretch; justify-content: flex-start; }
   :root[data-event-theme="copilotday"] .wall-actions :is(.wall-online, .wall-offline) { flex-basis: 100%; padding-inline: 0; }
 }
+
+/* The Copilot Day host wall is light-only, independent of the saved site theme. */
+:root[data-event-theme="copilotday"][data-color-mode="light"] { color-scheme: light; }
