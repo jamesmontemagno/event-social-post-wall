@@ -92,7 +92,13 @@ public sealed class SubmissionApiTests
         Assert.Contains("THIRD-PARTY-NOTICES.txt", html);
         Assert.DoesNotContain("Shared staff passcode", html);
         Assert.DoesNotContain("/api/public/wall", html);
-        foreach (var asset in new[] { "/_framework/blazor.web.js", "/questions/theme.css" })
+        Assert.DoesNotContain("Visit event page", html);
+        foreach (var asset in new[]
+        {
+            "/_framework/blazor.web.js", "/questions/theme.css", "/questions/questions-design.js",
+            "/questions/divider-duck.png", "/questions/MonaSansVF-wdth-wght-opsz.woff2",
+            "/questions/design-notices.txt", "/questions/MONA-SANS-LICENSE.txt"
+        })
         {
             var assetResponse = await fixture.Submission.GetAsync(asset);
             Assert.Equal(HttpStatusCode.OK, assetResponse.StatusCode);
@@ -103,6 +109,44 @@ public sealed class SubmissionApiTests
         Assert.Equal(HttpStatusCode.OK, negotiation.StatusCode);
         Assert.Equal(0, fixture.Counter.Commands);
         Assert.False(File.Exists(fixture.DatabasePath));
+    }
+
+    [Fact]
+    public async Task Audience_design_uses_configured_branding_and_event_link_without_reading_SQL()
+    {
+        await using var fixture = new Fixture(initialize: false);
+        using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory, fixture.Counter,
+            settings: new Dictionary<string, string>
+            {
+                ["Event:Theme"] = "copilotday",
+                ["Event:Name"] = "Example Dev Day",
+                ["Event:QuestionTopic"] = "Developer tools",
+                ["Event:QuestionHashtag"] = "#exampledevday",
+                ["Event:PageUrl"] = "https://events.example.test/watch"
+            });
+        using var client = factory.CreateClient();
+        var html = await client.GetStringAsync("/");
+        Assert.Contains("Example Dev Day", html);
+        Assert.Contains("Your Developer tools", html);
+        Assert.Contains("#exampledevday", html);
+        Assert.Contains("https://events.example.test/watch", html);
+        Assert.Contains("Visit event page", html);
+        Assert.DoesNotContain("Register for", html);
+        Assert.DoesNotContain("Wall style", html);
+        Assert.Equal(0, fixture.Counter.Commands);
+    }
+
+    [Theory]
+    [InlineData("http://events.example.test/watch")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("https://staff:password@events.example.test/watch")]
+    public async Task Audience_event_link_rejects_unsafe_configuration(string value)
+    {
+        await using var fixture = new Fixture(initialize: false);
+        using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
+            settings: new Dictionary<string, string> { ["Event:Theme"] = "copilotday", ["Event:PageUrl"] = value });
+        using var client = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.InternalServerError, (await client.GetAsync("/")).StatusCode);
     }
 
     [Theory]
@@ -127,7 +171,12 @@ public sealed class SubmissionApiTests
         Assert.DoesNotContain("ducky-production.webp", html);
         Assert.Equal(isCopilotDay, html.Contains("copilotday/primer", StringComparison.Ordinal));
         Assert.Equal(isCopilotDay, html.Contains("github-mark", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("questions, answered live", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("<question-divider", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("src=\"questions/questions-design", StringComparison.Ordinal));
         Assert.Equal(!isCopilotDay, html.Contains("question-netbot", StringComparison.Ordinal));
+        Assert.Contains($"questions/questions-{theme}", html);
+        Assert.Contains("Light theme", html);
         Assert.DoesNotContain("copilot-day-2026-12.webp", html);
         Assert.Equal(isCopilotDay ? "Ask a question · Community Event" : "Community Event Questions", SiteShellTests.Title(html));
         Assert.Equal(isCopilotDay ? "#000000" : "#0d0628", SiteShellTests.Meta(html, "name", "theme-color"));
@@ -181,7 +230,11 @@ public sealed class SubmissionApiTests
         await using var fixture = new Fixture();
         using var factory = new Factory(role, fixture.ConnectionString, fixture.Directory);
         using var client = factory.CreateClient();
-        foreach (var path in new[] { "/questions/questions.js", "/_framework/blazor.web.js", "/_blazor/negotiate" })
+        foreach (var path in new[]
+        {
+            "/questions/questions.js", "/questions/questions-design.js", "/questions/divider-duck.png",
+            "/_framework/blazor.web.js", "/_blazor/negotiate"
+        })
         {
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(path)).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync(path, null)).StatusCode);

@@ -24,6 +24,8 @@ variables are compiled into browser code: they must never contain a secret.
 | `Event__CollectionLeadDays` | `7` | Whole days before `StartsAtUtc` when collection and event-window views open; 0-365 |
 | `Event__CollectionTrailDays` | `7` | Whole days after `EndsAtUtc` when collection and event-window views close; 0-365 |
 | `Event__RegistrationUrl` | Unset | Optional HTTPS link on the question site: "Register for {name}" before `StartsAtUtc`, "Watch live" until `EndsAtUtc`, hidden afterward |
+| `Event__QuestionTopic` | Event name | Submission (`copilotday`): topic in the headline and question prompt |
+| `Event__PageUrl` | Unset | Submission (`copilotday`): optional HTTPS header link labeled "Visit event page", independent of the phase-aware registration link |
 | `Event__SubmissionsInitiallyOpen` | `false` | Admin/setup: initial seed only; subsequent intake changes belong to staff |
 | `Public__SubmissionSiteUrl` | Local loopback in Development only | Required on hosted Public; also set on Admin for its shortcut. Optional on Submission: its preferred custom domain for canonical/social metadata (no redirect) |
 | `Public__WallSiteUrl` | None | Admin shortcut; missing/invalid values disable the link with a warning |

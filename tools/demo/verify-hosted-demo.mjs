@@ -143,9 +143,9 @@ try {
   await questionPage.getByLabel('Name (optional)', { exact: true }).fill('Azure rehearsal')
   const sending = questionPage.waitForRequest(request =>
     new URL(request.url()).pathname === '/api/public/submissions' && request.method() === 'POST')
-  await questionPage.getByRole('button', { name: /send to the team/i }).click()
+  await questionPage.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
   const sentHeaders = await (await sending).allHeaders()
-  await questionPage.getByRole('heading', { name: 'Safely in the queue.' }).waitFor()
+  await questionPage.getByRole('heading', { name: 'Safely in the queue' }).waitFor()
   assert.equal((await publicRequest.post(`${SUBMISSION}/api/public/submissions`, {
     headers: {
       'Idempotency-Key': sentHeaders['idempotency-key'],
@@ -171,8 +171,8 @@ try {
   await write('/api/admin/settings/submissions', { open: false })
   await page.goto(`${PUBLIC}/?view=submit`)
   await page.getByLabel('Your question', { exact: true }).fill('Can I still send a question to the hosts?')
-  await page.getByRole('button', { name: /send to the team/i }).click()
-  await page.getByRole('alert').waitFor()
+  await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+  assert.ok(await page.getByRole('button', { name: 'Questions are paused', exact: true }).isDisabled())
   await page.goto(PUBLIC)
   await page.getByRole('heading', { name: /the room is/i }).waitFor()
   if (process.env.DEMO_OUTPUT) {

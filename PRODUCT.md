@@ -34,7 +34,7 @@ The public wall and question portal are used alongside a live event. Staff opera
 ## Brand Commitments
 
 - Preserve the current dotnetconf theme as the default; `copilotday` is an explicit event theme.
-- For GitHub Copilot Day, use official Primer Brand components where applicable, shared Primer tokens, Mona Sans, and the GitHub mark. Keep attendee-facing surfaces readable and Admin task-focused. Do not display decorative artwork, mascots, patterns, or ambient animation. Keep functional interaction feedback and light/dark controls, with no style dropdown. Preserve the existing .NET Conf theme.
+- For GitHub Copilot Day, use official Primer Brand components where applicable, shared Primer tokens, Mona Sans, and the GitHub mark. Keep attendee-facing surfaces readable and Admin task-focused. The pausable Ducky divider on the Copilot Day Q&A page is the only exception to the rule against decorative artwork, mascots, patterns, or ambient animation. Keep functional interaction feedback and light/dark controls, with no style dropdown. Preserve the existing .NET Conf theme.
 - Official GitHub artwork and marks remain GitHub-owned and are not covered by this repository's MIT license.
 
 ## Evidence on Hand

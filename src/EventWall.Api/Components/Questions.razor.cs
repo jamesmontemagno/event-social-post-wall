@@ -32,14 +32,28 @@ public partial class Questions : IAsyncDisposable
     private bool paused => submissionsOpen is false;
     private bool lightTheme;
     private bool challengeRendered;
+    private bool focusConfirmation;
+    private bool focusQuestion;
+    private ElementReference confirmation;
+    private ElementReference questionInput;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
     private string EventName => config?.Name ?? EventSettings.Name;
     private bool IsCopilotDay => EventSettings.Theme == "copilotday";
+    private string QuestionTopic => Configuration["Event:QuestionTopic"] ?? EventName;
+    private string? EventPageUrl;
     private EventPhase phase;
     private bool ShowEventLink => EventSettings.RegistrationUrl is not null && phase != EventPhase.Ended;
 
     protected override void OnInitialized()
     {
+        var value = Configuration["Event:PageUrl"];
+        if (IsCopilotDay && !string.IsNullOrWhiteSpace(value))
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var url) ||
+                url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo) || value.Any(char.IsControl))
+                throw new InvalidOperationException("Event:PageUrl must be an absolute HTTPS URL without credentials or control characters.");
+            EventPageUrl = url.AbsoluteUri;
+        }
         phase = EventSettings.Phase(Clock.GetUtcNow().UtcDateTime);
         SchedulePhaseChange();
     }
@@ -67,6 +81,16 @@ public partial class Questions : IAsyncDisposable
         {
             await Reload();
             return;
+        }
+        if (focusConfirmation)
+        {
+            focusConfirmation = false;
+            await confirmation.FocusAsync(preventScroll: true);
+        }
+        if (focusQuestion && !loading && submissionsOpen is not null)
+        {
+            focusQuestion = false;
+            await questionInput.FocusAsync(preventScroll: true);
         }
         if (browser is null || loading || submissionsOpen is not true || received || !ChallengeEnabled || challengeRendered) return;
         challengeRendered = true;
@@ -168,6 +192,7 @@ public partial class Questions : IAsyncDisposable
             if (reply.Ok && reply.Data?.Received == true)
             {
                 received = true;
+                focusConfirmation = IsCopilotDay;
                 challengeRendered = false;
                 text = "";
                 attempt = null;
@@ -226,6 +251,7 @@ public partial class Questions : IAsyncDisposable
     private async Task AskAnother()
     {
         received = false;
+        focusQuestion = IsCopilotDay;
         await Reload();
     }
 

@@ -15,7 +15,8 @@ accessible. The Space Grotesk font is self-hosted.
 The runtime `Event__Theme` setting selects the event brand independently of the
 visitor's light/dark preference. It defaults to `dotnetconf`, preserving the
 existing theme and styles. `copilotday` uses Primer Brand, Mona Sans, and a single
-GitHub Copilot style without decorative artwork or background animation. Existing user style preferences
+GitHub Copilot style. The [Copilot Day Q&A page](getting-started.md#audience-q-a-design)
+uses a split form and a pausable Ducky divider. Existing user style preferences
 remain separate per event theme.
 
 For GitHub Copilot Day, configure every role with the same event settings:
@@ -51,7 +52,7 @@ type, spacing, and border tokens. They are custom application patterns, not
 certified Primer components. The wall retains its masonry layout for variable
 length posts rather than converting it into a marketing card grid.
 
-There are no decorative characters, pixel backdrops, or motion controls.
+The wall has no decorative characters, pixel backdrops, or motion controls.
 The information footer remains available in normal and immersive views.
 Copilot Day has light/dark controls but no style dropdown. Icons use
 `@primer/octicons-react`; the Blazor questions site renders the matching SVG paths.

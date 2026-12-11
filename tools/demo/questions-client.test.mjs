@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFile } from 'node:fs/promises'
+import { runInNewContext } from 'node:vm'
 
 let instance = 0
 async function fixture(t) {
@@ -209,4 +211,25 @@ test('uses the shared theme key and reports blocked preference storage', async t
   assert.equal(reply.light, false)
   assert.match(reply.error, /could not save/)
   assert.equal(client.isLightTheme(), false)
+})
+
+test('submission defaults to light only for Copilot Day and honors saved preferences', async () => {
+  const script = await readFile(new URL('../../src/EventWall.Api/wwwroot/questions/theme-init.js', import.meta.url), 'utf8')
+  for (const [eventTheme, fallback] of [['copilotday', 'light'], ['dotnetconf', 'dark']]) {
+    for (const [saved, expected] of [[null, fallback], ['dark', 'dark'], ['light', 'light'], ['invalid', fallback]]) {
+      const dataset = { eventTheme }
+      runInNewContext(script, { document: { documentElement: { dataset } }, localStorage: { getItem: () => saved } })
+      assert.equal(dataset.theme, expected)
+      assert.equal(dataset.colorMode, eventTheme === 'copilotday' ? expected : undefined)
+    }
+  }
+  const document = { documentElement: { dataset: { eventTheme: 'copilotday' } } }
+  const warnings = []
+  runInNewContext(script, {
+    document, DOMException,
+    localStorage: { getItem: () => { throw new DOMException('Blocked', 'SecurityError') } },
+    console: { warn: (...args) => warnings.push(args) },
+  })
+  assert.equal(document.documentElement.dataset.theme, 'light')
+  assert.equal(warnings.length, 1)
 })

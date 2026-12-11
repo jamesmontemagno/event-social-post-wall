@@ -25,7 +25,11 @@ public static class DeploymentRole
         {
             if (File.Exists(index))
                 throw new InvalidOperationException("Submission uses Blazor Server. Remove legacy React assets and publish the submission package.");
-            foreach (var asset in new[] { "questions.js", "questions.css", "theme.css", "skin.css", "footer.css", "theme-init.js", "reconnect.js" })
+            foreach (var asset in new[]
+            {
+                "questions.js", "questions.css", "questions-dotnetconf.css", "questions-copilotday.css",
+                "questions-design.js", "divider-duck.png", "theme.css", "skin.css", "footer.css", "theme-init.js", "reconnect.js"
+            })
             {
                 if (!File.Exists(Path.Combine(webRoot, "questions", asset)))
                     throw new InvalidOperationException("Publish the Blazor Server submission assets before starting the app.");

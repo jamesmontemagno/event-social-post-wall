@@ -7,7 +7,8 @@ assert.ok(['public', 'admin', 'submission'].includes(role), 'Supply role and bui
 if (role === 'submission') {
   const files = await fs.readdir(directory)
   assert.ok(!files.includes('index.html') && !files.includes('assets'), 'Submission must not contain a React entry point or bundle')
-  for (const name of ['questions.js', 'questions.css', 'theme.css', 'footer.css', 'theme-init.js', 'reconnect.js']) {
+  for (const name of ['questions.js', 'questions.css', 'questions-dotnetconf.css', 'questions-copilotday.css',
+    'questions-design.js', 'divider-duck.png', 'theme.css', 'skin.css', 'footer.css', 'theme-init.js', 'reconnect.js']) {
     assert.ok((await fs.stat(path.join(directory, 'questions', name))).size > 0, `Missing Blazor question asset: ${name}`)
   }
   assert.ok((await fs.stat(path.join(directory, '_framework', 'blazor.web.js'))).size > 0)
