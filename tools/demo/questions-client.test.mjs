@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFile } from 'node:fs/promises'
+import { runInNewContext } from 'node:vm'
 
 let instance = 0
 async function fixture(t) {
@@ -174,4 +176,22 @@ test('uses the shared theme key and reports blocked preference storage', async t
   assert.equal(reply.light, false)
   assert.match(reply.error, /could not save/)
   assert.equal(client.isLightTheme(), false)
+})
+
+test('submission design defaults to light while retaining an explicit dark preference', async () => {
+  const script = await readFile(new URL('../../src/EventWall.Api/wwwroot/questions/theme-init.js', import.meta.url), 'utf8')
+  for (const [saved, expected] of [[null, 'light'], ['dark', 'dark'], ['light', 'light'], ['invalid', 'light']]) {
+    const document = { documentElement: { dataset: {} } }
+    runInNewContext(script, { document, localStorage: { getItem: () => saved } })
+    assert.equal(document.documentElement.dataset.theme, expected)
+  }
+  const document = { documentElement: { dataset: {} } }
+  const warnings = []
+  runInNewContext(script, {
+    document, DOMException,
+    localStorage: { getItem: () => { throw new DOMException('Blocked', 'SecurityError') } },
+    console: { warn: (...args) => warnings.push(args) },
+  })
+  assert.equal(document.documentElement.dataset.theme, 'light')
+  assert.equal(warnings.length, 1)
 })

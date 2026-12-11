@@ -402,7 +402,7 @@ async function main() {
   await type(page.locator('#question-text'), 'First time watching live! What’s the best way for a student to start contributing to .NET open source?', 30)
   await type(page.locator('#question-name'), 'Jordan in Toronto', 45)
   await sleep(500)
-  await click(page.getByRole('button', { name: /Send to the team/ }))
+  await click(page.getByRole('button', { name: /Submit question/ }))
   await page.locator('.question-success').waitFor()
   await sleep(2600)
 
@@ -570,7 +570,7 @@ async function main() {
   await recorder.pause()
   await page.goto(SUBMISSION, { waitUntil: 'load' })
   await page.getByLabel('Your question', { exact: true }).fill('Can I still send a question to the hosts?')
-  await page.getByRole('button', { name: /Send to the team/ }).click()
+  await page.getByRole('button', { name: /Submit question/ }).click()
   await page.getByRole('alert').waitFor()
   await page.mouse.move(mouse.x, mouse.y)
   await sleep(300)

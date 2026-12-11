@@ -92,8 +92,8 @@ try {
   assert.ok((await (await request.get(`${adminUrl}/api/admin/queue?status=Live`)).json()).length > 0)
   const question = `How can I build an app with the latest .NET features? ${crypto.randomUUID()}`
   await page.getByLabel('Your question', { exact: true }).fill(question)
-  await page.getByRole('button', { name: /send to the team/i }).click()
-  await page.getByRole('heading', { name: 'Safely in the queue.' }).waitFor()
+  await page.getByRole('button', { name: /Submit question/i }).click()
+  await page.getByRole('heading', { name: 'Safely in the queue' }).waitFor()
   const submitted = await (await request.get(`${adminUrl}/api/admin/queue?search=${encodeURIComponent(question)}`)).json()
   assert.equal(submitted.length, 1, 'Same-origin Blazor submission must reach the staff queue')
   assert.equal(submitted[0].status, 'Pending')

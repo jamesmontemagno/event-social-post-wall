@@ -1,18 +1,17 @@
 @inject IConfiguration Configuration
 
 <!DOCTYPE html>
-<html lang="en" data-skin="aurora">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d0628" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Ask the event team a question. Every question is reviewed before publication." />
     <meta name="eventwall-role" content="submission" />
     <base href="/" />
-    <title>@(Configuration["Event:Name"] ?? "Community Event") Community Questions</title>
+    <title>Live Q&amp;A &#183; @(Configuration["Event:Name"] ?? "Community Event")</title>
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["questions/theme.css"]" />
-    <link rel="stylesheet" href="@Assets["questions/skin.css"]" />
     <link rel="stylesheet" href="@Assets["questions/questions.css"]" />
     <link rel="stylesheet" href="@Assets["questions/footer.css"]" />
     <script src="@Assets["questions/theme-init.js"]"></script>
@@ -29,5 +28,6 @@
     </div>
     <noscript><p class="question-browser-warning">Enable JavaScript to connect to the question page.</p></noscript>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script type="module" src="@Assets["questions/questions-design.js"]"></script>
 </body>
 </html>

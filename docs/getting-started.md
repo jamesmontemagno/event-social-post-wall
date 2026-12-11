@@ -81,6 +81,39 @@ preserved. Demo posts are fictional, and no provider API calls are made.
 
 ## Your event
 
+### Audience Q&A design
+
+The Submission site uses the split-form audience Q&A design. The React wall and
+staff console are unchanged. Submission defaults to light while retaining a saved
+dark preference. The Ducky divider respects reduced motion and includes a
+keyboard-operable pause control; its motion pauses offscreen and in hidden tabs.
+
+Set `Event__QuestionTopic` and `Event__PageUrl` on the **Submission** deployment
+alongside the existing `Event__Name` and `Event__QuestionHashtag` settings.
+The topic falls back to the event name. The optional **Visit event page** link
+is omitted unless an absolute HTTPS URL without embedded credentials is configured.
+These settings do not enable collection or change moderation.
+
+To match the supplied Copilot Day prototype, configure:
+
+```text
+Event__Name=GitHub Copilot Day
+Event__QuestionTopic=GitHub Copilot
+Event__QuestionHashtag=#GitHubCopilotDay
+Event__PageUrl=https://gh.io/githubcopilotday
+```
+
+The displayed verification is the real configured Turnstile challenge, not the
+prototype's simulated success badge. The honeypot, length limits, draft recovery,
+idempotency, token renewal, cooldown and server moderation remain in place.
+Font and design asset notices are linked from the page footer. No database
+migration or changes to the other two deployments are needed.
+
+With the Submission site running, `node tools/demo/verify-question-design.mjs`
+checks the real Blazor design, responsive layout, focus, contrast and motion.
+It intercepts submission receipts without storing rehearsal questions. It uses
+Edge by default; set `BROWSER_CHANNEL=chrome` to use an installed Chrome instead.
+
 Pass common branding to the AppHost after `--`:
 
 ```powershell

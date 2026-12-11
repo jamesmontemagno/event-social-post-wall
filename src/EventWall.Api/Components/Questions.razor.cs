@@ -18,19 +18,45 @@ public partial class Questions : IAsyncDisposable
     private string displayName = "";
     private string website = "";
     private string message = "";
-    private string themeError = "";
     private bool loading = true;
     private bool sending;
     private bool received;
     private bool renewToken;
     private bool coolingDown;
-    private bool lightTheme;
     private bool challengeRendered;
+    private bool focusConfirmation;
+    private bool focusQuestion;
+    private ElementReference confirmation;
+    private ElementReference questionInput;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
     private string EventName => config?.Name ?? Configuration["Event:Name"] ?? "Community Event";
+    private string QuestionTopic => Configuration["Event:QuestionTopic"] ?? EventName;
+    private string QuestionHashtag => Configuration["Event:QuestionHashtag"] ?? "#communityevent";
+    private string? EventPageUrl;
+
+    protected override void OnInitialized()
+    {
+        var value = Configuration["Event:PageUrl"];
+        if (string.IsNullOrWhiteSpace(value)) return;
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) ||
+            url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo) ||
+            value.Any(char.IsControl))
+            throw new InvalidOperationException("Event:PageUrl must be an absolute HTTPS URL without credentials or control characters.");
+        EventPageUrl = url.AbsoluteUri;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (focusConfirmation)
+        {
+            focusConfirmation = false;
+            await confirmation.FocusAsync(preventScroll: true);
+        }
+        if (focusQuestion)
+        {
+            focusQuestion = false;
+            await questionInput.FocusAsync(preventScroll: true);
+        }
         if (firstRender)
         {
             await Reload();
@@ -60,7 +86,6 @@ public partial class Questions : IAsyncDisposable
         try
         {
             browser ??= await JavaScript.InvokeAsync<IJSObjectReference>("import", "/" + Assets["questions/questions.js"]);
-            lightTheme = await browser.InvokeAsync<bool>("isLightTheme");
             var draft = await browser.InvokeAsync<BrowserDraft?>("restoreDraft");
             if (draft is not null)
             {
@@ -124,6 +149,7 @@ public partial class Questions : IAsyncDisposable
             if (reply.Ok && reply.Data?.Received == true)
             {
                 received = true;
+                focusConfirmation = true;
                 challengeRendered = false;
                 text = "";
                 attempt = null;
@@ -162,25 +188,10 @@ public partial class Questions : IAsyncDisposable
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
 
-    private async Task ToggleTheme()
-    {
-        if (browser is null) return;
-        try
-        {
-            var result = await browser.InvokeAsync<ThemeResult>("toggleTheme");
-            lightTheme = result.Light;
-            themeError = result.Error ?? "";
-        }
-        catch (Exception exception) when (exception is JSException or TaskCanceledException)
-        {
-            Logger.LogWarning(exception, "Could not change the question page color theme.");
-            themeError = "The color theme could not be changed. Please try again.";
-        }
-    }
-
     private void AskAnother()
     {
         received = false;
+        focusQuestion = true;
         message = "";
     }
 
@@ -196,6 +207,5 @@ public partial class Questions : IAsyncDisposable
     private sealed record BrowserReply<T>(bool Ok, int Status, T? Data, string? Message, string? Code, int? RetryAfterSeconds);
     private sealed record BrowserDraft(string Text, string DisplayName, string Website, SubmissionRequest? Attempt, string? Key);
     private sealed record SubmissionReceipt(bool Received);
-    private sealed record ThemeResult(bool Light, string? Error);
     private sealed record ChallengeReply(bool Ok, string? Message);
 }
