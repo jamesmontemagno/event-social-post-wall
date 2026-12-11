@@ -21,6 +21,7 @@ import { CopilotFooter, CopilotNavigation, EventButton, PrimerSurface } from './
 import MasonryGrid from './MasonryGrid'
 import { formatWallPostText } from './wallPostText'
 import WallPromos from './WallPromos'
+import LiveWall from './LiveWall'
 
 initializeSkin()
 
@@ -176,6 +177,7 @@ function Wall({ event }: { event: EventInfo | null }) {
   const [highlighted, setHighlighted] = useState<Set<string>>(() => new Set())
   const [revision, setRevision] = useState(0)
   const [newCount, setNewCount] = useState(0)
+  const [refreshKey, setRefreshKey] = useState(0)
   const [expanded, setExpanded] = useState<Post | null>(null)
   const { flight, launch } = useNetBotFlight()
   const expandedTrigger = useRef<HTMLButtonElement>(null)
@@ -280,6 +282,7 @@ function Wall({ event }: { event: EventInfo | null }) {
         setHighlighted(current => new Set([...current].filter(id => visible.has(id))))
       }
       if (mode === 'refresh') {
+        setRefreshKey(current => current + 1)
         const known = new Set(previousItems.map(post => post.id))
         setHighlighted(new Set(nextItems.filter(post =>
           (post.publishedRevision ?? 0) > previousRevision && !known.has(post.id)).map(post => post.id)))
@@ -374,6 +377,12 @@ function Wall({ event }: { event: EventInfo | null }) {
       </button>
     </article>
   }
+
+  if (copilot && event) return <LiveWall event={event}
+    posts={[...items].sort((a, b) => compareWallPosts(a, b, 'post'))}
+    promos={promos} newCount={newCount} loading={loading} error={error}
+    refreshKey={refreshKey} onRefresh={refreshWall} expanded={expanded}
+    onExpand={setExpanded} onClose={() => setExpanded(null)} />
 
   return (
     <main id="wall-content" ref={wall} className={`wall-page${immersive ? ' immersive-wall' : ''}`}>
@@ -524,10 +533,10 @@ function App() {
   const copilot = event ? event.theme === 'copilotday' : currentEventTheme() === 'copilotday'
   return (
     <PrimerSurface enabled={copilot}><div className="app-shell stage-shell">
-      <Header event={event} />
+      {!copilot && <Header event={event} />}
       {error && <div className="notice notice-error" role="alert">{error}</div>}
       {legacySubmit ? <main className="empty-state" role="status">Opening the question website...</main> : <Wall key={event?.slug ?? 'communityevent'} event={event} />}
-      {copilot ? <CopilotFooter /> : <SiteFooter />}
+      {!copilot && <SiteFooter />}
     </div></PrimerSurface>
   )
 }
