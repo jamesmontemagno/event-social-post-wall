@@ -29,7 +29,7 @@ it('serves the staff sign-in without embedding the wall or question form', async
   render(<AdminApp />)
   expect(await screen.findByLabelText('Access code')).toBeTruthy()
   expect(screen.getByLabelText('Username')).toBeTruthy()
-  expect(screen.getByText('PRIVATE CONTROL ROOM')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Sign into the live wall' })).toBeTruthy()
   for (const name of ['ASP.NET Core', 'Blazor Server', 'React', 'TypeScript', 'Aspire', 'GitHub Copilot']) {
     expect(screen.getByRole('link', { name }).getAttribute('href')).toMatch(/^https:\/\//)
   }
@@ -43,9 +43,8 @@ it('opens the configured wall and questions portal from the staff navigation in 
   render(<AdminApp />)
 
   const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
-  expect(within(navigation).getByText('Staff console')).toBeTruthy()
   for (const [label, href] of [
-    ['Open wall', 'https://wall.example.test/event/'],
+    ['Open the live wall', 'https://wall.example.test/event/'],
     ['Open questions portal', 'https://questions.example.test/ask/'],
   ]) {
     const link = await within(navigation).findByRole('link', { name: `${label} (opens in a new tab)` })
@@ -57,13 +56,13 @@ it('opens the configured wall and questions portal from the staff navigation in 
 
 it.each([
   {
-    event: { wallSiteUrl: null }, disabledLabel: 'Open wall', missingSetting: 'Public__WallSiteUrl',
+    event: { wallSiteUrl: null }, disabledLabel: 'Open the live wall', missingSetting: 'Public__WallSiteUrl',
     availableLabel: 'Open questions portal', availableHref: 'https://questions.example.test/ask/',
     availableSetting: 'Public__SubmissionSiteUrl',
   },
   {
     event: { submissionSiteUrl: null }, disabledLabel: 'Open questions portal', missingSetting: 'Public__SubmissionSiteUrl',
-    availableLabel: 'Open wall', availableHref: 'https://wall.example.test/event/',
+    availableLabel: 'Open the live wall', availableHref: 'https://wall.example.test/event/',
     availableSetting: 'Public__WallSiteUrl',
   },
 ])('disables only $disabledLabel when its site address is unavailable', async ({
@@ -88,6 +87,6 @@ it('reports event-loading errors instead of guessing site destinations', async (
   render(<AdminApp />)
 
   expect((await screen.findByRole('alert')).textContent).toContain('Event settings unavailable')
-  expect(screen.getByRole('button', { name: 'Open wall' }).hasAttribute('disabled')).toBe(true)
+  expect(screen.getByRole('button', { name: 'Open the live wall' }).hasAttribute('disabled')).toBe(true)
   expect(screen.getByRole('button', { name: 'Open questions portal' }).hasAttribute('disabled')).toBe(true)
 })

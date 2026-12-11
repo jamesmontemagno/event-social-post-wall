@@ -19,13 +19,13 @@ afterEach(() => {
   delete document.documentElement.dataset.skin
 })
 
-it('defaults to Aurora and lets visitors choose another wall style', () => {
+it('defaults to the Copilot Day classic style and lets visitors choose another wall style', () => {
   initializeSkin()
-  expect(document.documentElement.dataset.skin).toBe('aurora')
+  expect(document.documentElement.dataset.skin).toBeUndefined()
   expect(localStorage.getItem('eventwall:skin')).toBeNull()
   render(<SkinPicker />)
   const picker = screen.getByRole('combobox', { name: 'Wall style' }) as HTMLSelectElement
-  expect(picker.value).toBe('aurora')
+  expect(picker.value).toBe('classic')
   fireEvent.change(picker, { target: { value: 'aurora-pink' } })
   expect(document.documentElement.dataset.skin).toBe('aurora-pink')
   expect(localStorage.getItem('eventwall:skin')).toBe('aurora-pink')
@@ -50,14 +50,14 @@ it.each([
 it('uses the default wall style when the saved value is invalid', () => {
   localStorage.setItem('eventwall:skin', 'invalid')
   initializeSkin()
-  expect(document.documentElement.dataset.skin).toBe('aurora')
+  expect(document.documentElement.dataset.skin).toBeUndefined()
 })
 
 it('uses the default wall style and warns when storage cannot be read', () => {
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Storage disabled') })
   initializeSkin()
-  expect(document.documentElement.dataset.skin).toBe('aurora')
+  expect(document.documentElement.dataset.skin).toBeUndefined()
   expect(warning).toHaveBeenCalledWith('Could not read the saved wall style.', expect.any(Error))
 })
 

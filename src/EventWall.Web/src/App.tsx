@@ -13,6 +13,8 @@ import { initializeSkin } from './skin'
 import '@fontsource-variable/space-grotesk'
 import './skin.css'
 import SiteFooter from './SiteFooter'
+import GitHubNav from './GitHubNav'
+import './copilot-day.css'
 import MasonryGrid from './MasonryGrid'
 import { formatWallPostText } from './wallPostText'
 import WallPromos from './WallPromos'
@@ -47,19 +49,14 @@ function WallPostAge({ post, sortBy, className }: { post: Post; sortBy: WallSort
 
 function Header({ event }: { event: EventInfo | null }) {
   return (
-    <header className="topbar">
-      <a className="brand" href={import.meta.env.BASE_URL}>
-        <span className="brand-mark">E</span>
-        <span><strong>{event?.name ?? 'Community Event'}</strong><small>COMMUNITY WALL</small></span>
-      </a>
-      {event?.demoMode && <span className="demo-pill" title="Posts are fictional and generated locally. No social provider APIs are called."><span className="demo-dot" />Demo mode · simulated posts</span>}
-      <nav aria-label="Main navigation">
-        {event?.submissionSiteUrl && <a className="nav-link" href={event.submissionSiteUrl}>Submit a question</a>}
-        <SkinPicker />
-        <ThemeToggle />
-      </nav>
-    </header>
+    <GitHubNav title={event?.name ?? 'Community Event'} homeHref={import.meta.env.BASE_URL} demoMode={event?.demoMode}>
+      {event?.submissionSiteUrl && <a className="nav-link gh-cta" href={event.submissionSiteUrl}>Submit a question</a>}
+    </GitHubNav>
   )
+}
+
+export function SegmentedDivider() {
+  return <div className="segmented-divider" aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <span key={index} />)}</div>
 }
 
 const EXPANDED_POST_CLOSE_MS = 200
@@ -362,21 +359,26 @@ function Wall({ event }: { event: EventInfo | null }) {
 
   return (
     <main ref={wall} className={`wall-page${immersive ? ' immersive-wall' : ''}`}>
-      {!immersive && <section className="wall-hero">
-        <NetBotHero />
-        <div>
-          <span className="eyebrow"><span className="live-dot" /> LIVE CONVERSATION</span>
-          <h1>The room is <em>yours.</em></h1>
-          <p>Approved questions and moments from {event?.name ?? 'your event'}.</p>
-        </div>
-        <div className="wall-actions">
-          <span className={offline ? 'wall-offline' : 'wall-online'}><span className={`status-dot${offline ? ' closed-dot' : ''}`} /> {offline ? 'Wall disconnected' : 'On stage'}</span>
-          <button className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
-            {offline ? 'Reconnect' : '↻ Refresh'}
-          </button>
-          <button className="button button-muted" onClick={() => void toggleImmersive()} aria-pressed={immersive}>Immerse mode</button>
-        </div>
-      </section>}
+      {!immersive && <>
+        <section className="wall-hero">
+          <NetBotHero />
+          <div className="wall-hero-copy">
+            <span className="eyebrow">LIVE Q&amp;A<span className="eyebrow-cursor" aria-hidden="true" /></span>
+            <h1>Your {event?.questionTopic ?? event?.name ?? 'event'} questions,{' '}<br />answered live</h1>
+            <p>Approved questions and moments from {event?.name ?? 'your event'}.</p>
+          </div>
+          <div className="wall-actions">
+            <span className={offline ? 'wall-offline' : 'wall-online'}><span className={`status-dot${offline ? ' closed-dot' : ''}`} /> {offline ? 'Wall disconnected' : 'On stage'}</span>
+            <button className="button button-refresh" onClick={refreshWall} aria-label="Refresh live posts">
+              {offline ? 'Reconnect' : '↻ Refresh'}
+            </button>
+            <button className="button button-muted" onClick={() => void toggleImmersive()} aria-pressed={immersive}>Immerse mode</button>
+            <SkinPicker />
+            <ThemeToggle />
+          </div>
+        </section>
+        <SegmentedDivider />
+      </>}
 
       {immersive && (
         <div className={`immersive-controls${hasNewPosts ? ' has-new' : ''}`} role="region" aria-label="Immersive wall controls">

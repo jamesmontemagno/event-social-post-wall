@@ -570,8 +570,8 @@ it('shows rejected reasons and lets staff approve false positives without a misl
   const { post } = setup()
   post.status = 'Rejected'
   post.filterReasons = ['SingleWord', 'LocationOnly', 'DuplicateText']
-  await screen.findByRole('combobox', { name: 'Filter by status' })
-  fireEvent.change(screen.getByRole('combobox', { name: 'Filter by status' }), { target: { value: 'Rejected' } })
+  await screen.findByRole('group', { name: 'Filter by status' })
+  fireEvent.click(screen.getByRole('radio', { name: 'Rejected' }))
   await screen.findByText('Automatically rejected')
   expect(screen.getByRole('list', { name: 'Post filter matches' }).textContent).toContain('Location/check-in only')
   expect(screen.getByRole('list', { name: 'Post filter matches' }).textContent).toContain('Exact duplicate text')

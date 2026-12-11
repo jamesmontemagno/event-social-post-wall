@@ -30,19 +30,13 @@ public partial class Questions : IAsyncDisposable
     private ElementReference questionInput;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
     private string EventName => config?.Name ?? Configuration["Event:Name"] ?? "Community Event";
-    private string QuestionTopic => Configuration["Event:QuestionTopic"] ?? EventName;
+    private string QuestionTopic => Configuration["Event:QuestionTopic"]?.Trim() is { Length: > 0 } topic ? topic : EventName;
     private string QuestionHashtag => Configuration["Event:QuestionHashtag"] ?? "#communityevent";
     private string? EventPageUrl;
 
     protected override void OnInitialized()
     {
-        var value = Configuration["Event:PageUrl"];
-        if (string.IsNullOrWhiteSpace(value)) return;
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) ||
-            url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo) ||
-            value.Any(char.IsControl))
-            throw new InvalidOperationException("Event:PageUrl must be an absolute HTTPS URL without credentials or control characters.");
-        EventPageUrl = url.AbsoluteUri;
+        EventPageUrl = Services.EventConfiguration.ParsePageUrl(Configuration["Event:PageUrl"]);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
