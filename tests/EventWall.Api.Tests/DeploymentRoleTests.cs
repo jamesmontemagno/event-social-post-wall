@@ -99,7 +99,11 @@ public class DeploymentRoleTests
         Directory.CreateDirectory(Path.Combine(directory, "questions"));
         try
         {
-            var assets = new[] { "questions.js", "questions.css", "theme.css", "skin.css", "footer.css", "theme-init.js", "reconnect.js" };
+            var assets = new[]
+            {
+                "questions.js", "questions.css", "questions-dotnetconf.css", "questions-copilotday.css",
+                "questions-design.js", "divider-duck.png", "theme.css", "skin.css", "footer.css", "theme-init.js", "reconnect.js"
+            };
             Assert.Throws<InvalidOperationException>(() => DeploymentRole.ValidateAssets(directory, SiteRole.Submission));
             foreach (var asset in assets) File.WriteAllText(Path.Combine(directory, "questions", asset), "fixture");
             File.WriteAllText(Path.Combine(directory, "THIRD-PARTY-NOTICES.txt"), "fixture");

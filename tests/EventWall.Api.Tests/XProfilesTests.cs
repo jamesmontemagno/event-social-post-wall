@@ -62,6 +62,26 @@ public sealed class XProfilesTests
         Assert.Equal(1, usage.ReservedUserReads);
     }
 
+    [Fact]
+    public async Task Search_decodes_html_escaped_post_text()
+    {
+        var search = JsonSerializer.Serialize(new
+        {
+            data = new object[]
+            {
+                new { id = "101", text = "Live Q&amp;A: is 1 &lt; 2? Literal &amp;lt; stays #communityevent", author_id = "123" }
+            }
+        });
+        await using var fixture = await Fixture.CreateAsync(request =>
+            Response(request.RequestUri!.AbsolutePath.EndsWith("/recent") ? search : Profile));
+
+        await fixture.PollAsync();
+
+        await using var database = fixture.CreateDbContext();
+        Assert.Equal("Live Q&A: is 1 < 2? Literal &lt; stays #communityevent",
+            (await database.Posts.SingleAsync()).Text);
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("{}")]

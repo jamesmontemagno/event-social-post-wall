@@ -17,6 +17,7 @@ public sealed class TwitchEventSubWorker(
     ILogger<TwitchEventSubWorker> logger) : BackgroundService
 {
     private static readonly Uri DefaultEndpoint = new("wss://eventsub.wss.twitch.tv/ws");
+    private readonly EventConfiguration _event = new(configuration);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -24,6 +25,13 @@ public sealed class TwitchEventSubWorker(
         var sessionTransferred = false;
         while (!stoppingToken.IsCancellationRequested)
         {
+            if (!_event.IsCollectionOpen(DateTime.UtcNow))
+            {
+                health.Report("Twitch", "outside-event-window", "Collection is paused outside the configured event window.");
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                continue;
+            }
+
             if (!IsConfigured())
             {
                 endpoint = DefaultEndpoint;
@@ -131,6 +139,11 @@ public sealed class TwitchEventSubWorker(
     {
         while (socket.State == WebSocketState.Open)
         {
+            if (!_event.IsCollectionOpen(DateTime.UtcNow))
+            {
+                return null;
+            }
+
             using var document = await ReceiveJsonAsync(socket, cancellationToken);
             if (document is null)
             {

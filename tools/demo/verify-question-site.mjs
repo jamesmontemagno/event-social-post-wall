@@ -9,11 +9,12 @@ const admin = process.env.EVENTWALL_ADMIN_URL ?? 'http://127.0.0.1:5081'
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 async function verifyFormParity() {
   const text = 'How can I deploy a .NET app with Aspire?'
-  async function scenario(respond, check) {
+  async function scenario(respond, check, availability) {
     const context = await browser.newContext()
     try {
       const page = await context.newPage()
       const posts = []
+      if (availability) await page.route('**/api/public/submission-status', availability)
       await page.route('**/api/public/submissions', async route => {
         posts.push({ headers: route.request().headers(), payload: route.request().postDataJSON() })
         await respond(route, posts.length)
@@ -24,6 +25,31 @@ async function verifyFormParity() {
     } finally { await context.close() }
   }
   const receipt = route => route.fulfill({ status: 202, json: { received: true } })
+  let availability = 'paused'
+  await scenario(receipt, async (page, posts) => {
+    await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Questions are paused', exact: true }).isDisabled(), true)
+    assert.equal(posts.length, 0, 'Paused status must be visible before any submission')
+    const rechecked = page.waitForResponse('**/api/public/submission-status')
+    await page.getByRole('button', { name: 'Check availability' }).click()
+    await rechecked
+    await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+    assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
+    availability = 'unavailable'
+    await page.getByRole('button', { name: 'Check availability' }).click()
+    await page.getByRole('alert').filter({ hasText: 'availability could not be checked' }).waitFor()
+    assert.equal(await page.locator('.question-card form').count(), 0, 'Unknown status must not enable sending')
+    availability = 'open'
+    await page.getByRole('button', { name: 'Try loading again' }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).waitFor()
+    assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
+    assert.equal(posts.length, 0, 'Checking availability must not submit the draft')
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
+    await page.getByRole('heading', { name: 'Safely in the queue' }).waitFor()
+    assert.equal(posts.length, 1)
+  }, route => availability === 'unavailable'
+    ? route.fulfill({ status: 503, json: { title: 'Unavailable' } })
+    : route.fulfill({ status: 200, json: { submissionsOpen: availability === 'open' } }))
   let releaseReceipt
   const blockedReceipt = new Promise(resolve => { releaseReceipt = resolve })
   await scenario(async route => { await blockedReceipt; await receipt(route) }, async (page, posts) => {
@@ -44,13 +70,13 @@ async function verifyFormParity() {
     assert.equal(await page.getByLabel('Your question', { exact: true }).getAttribute('maxlength'), '2000')
     assert.equal(await page.getByLabel('Name (optional)', { exact: true }).getAttribute('maxlength'), '80')
     await page.getByLabel('Name (optional)', { exact: true }).fill('Community attendee')
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     await page.getByRole('heading', { name: 'Safely in the queue' }).waitFor()
     assert.equal(posts.length, 1)
     assert.equal(posts[0].payload.text, text)
     assert.ok(posts[0].headers['x-submission-token'])
     assert.match(posts[0].headers['idempotency-key'], /^[a-f0-9-]{36}$/)
-    await page.getByRole('button', { name: 'Submit next question' }).click()
+    await page.getByRole('button', { name: /^(Ask another question|Submit next question)$/ }).click()
     assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), '')
     assert.equal(await page.getByLabel('Name (optional)', { exact: true }).inputValue(), 'Community attendee')
     assert.equal(await page.evaluate(() => sessionStorage.getItem('eventwall:question-draft')), null)
@@ -58,10 +84,14 @@ async function verifyFormParity() {
   await scenario(async (route, count) => count === 1
     ? route.fulfill({ status: 409, json: { title: 'Submissions are paused.', code: 'submissions-paused' } })
     : receipt(route), async (page, posts) => {
-    await page.getByRole('button', { name: /Submit question/i }).click()
-    await page.getByRole('alert').filter({ hasText: 'Your draft has been kept' }).waitFor()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
+    await page.getByRole('status').filter({ hasText: 'Questions are paused' }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Questions are paused', exact: true }).isDisabled(), true)
     assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: 'Check availability' }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).waitFor()
+    assert.equal(posts.length, 1)
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     await page.getByRole('heading', { name: 'Safely in the queue' }).waitFor()
     assert.equal(posts[0].headers['idempotency-key'], posts[1].headers['idempotency-key'])
   })
@@ -70,7 +100,7 @@ async function verifyFormParity() {
     : receipt(route), async (page, posts) => {
     let renewals = 0
     page.on('request', request => { if (request.url().endsWith('/api/public/submission-config')) renewals++ })
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     await page.getByRole('button', { name: /refresh and retry/i }).waitFor()
     assert.equal(renewals, 0)
     await page.getByRole('button', { name: /refresh and retry/i }).click()
@@ -79,30 +109,30 @@ async function verifyFormParity() {
     assert.equal(posts[0].headers['idempotency-key'], posts[1].headers['idempotency-key'])
   })
   await scenario(route => route.fulfill({ status: 429, headers: { 'Retry-After': '2' }, json: { title: 'Too many requests' } }), async (page, posts) => {
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     assert.equal(await page.getByRole('button', { name: /please wait before retrying/i }).isDisabled(), true)
-    await page.getByRole('button', { name: /Submit question/i }).waitFor()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).waitFor()
     assert.equal(posts.length, 1, 'Cooldown must never automatically resubmit')
     assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
   })
   await scenario(route => route.abort('failed'), async (page, posts) => {
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     await page.getByRole('alert').filter({ hasText: 'Your draft has been kept' }).waitFor()
     const key = posts[0].headers['idempotency-key']
     await page.reload()
     await page.getByLabel('Your question', { exact: true }).waitFor()
     assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), text)
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     await page.getByRole('alert').filter({ hasText: 'Your draft has been kept' }).waitFor()
     assert.equal(posts[1].headers['idempotency-key'], key, 'A restored attempt must not create a duplicate identity')
     await page.getByLabel('Your question', { exact: true }).fill(`${text} And containers?`)
     const changedRequest = page.waitForRequest(request => request.url().endsWith('/api/public/submissions') && request.method() === 'POST')
-    await page.getByRole('button', { name: /Submit question/i }).click()
+    await page.getByRole('button', { name: /^(Send to the team|Submit question)$/i }).click()
     const changed = await changedRequest
     await page.getByRole('alert').filter({ hasText: 'Your draft has been kept' }).waitFor()
     assert.notEqual(changed.headers()['idempotency-key'], key)
   })
-  console.log('PASS: Blazor form limits, protected transport, receipt/ask-another, paused drafts, explicit token renewal, cooldown and recovered idempotency.')
+  console.log('PASS: initial paused status, explicit reopen checks, unavailable status, preserved drafts, form limits, protected transport, receipt/ask-another, pause races, token renewal, cooldown and recovered idempotency.')
 }
 try {
   await verifyFormParity()
@@ -116,6 +146,7 @@ try {
   }
   assert.equal((await request.post(`${wall}/api/public/submissions`, { data: {} })).status(), 404)
   assert.equal((await request.get(`${wall}/api/public/submission-config`)).status(), 404)
+  assert.equal((await request.get(`${wall}/api/public/submission-status`)).status(), 404)
   assert.equal((await request.get(`${questions}/api/public/wall`)).status(), 404)
   assert.equal((await request.get(`${questions}/api/public/event`)).status(), 404)
   const page = await context.newPage()
@@ -123,7 +154,8 @@ try {
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url()) })
   await page.goto(questions)
   await page.getByLabel('Your question', { exact: true }).waitFor()
-  assert.ok(calls.every(url => url.endsWith('/api/public/submission-config')))
+  assert.ok(calls.every(url => /\/api\/public\/submission-(config|status)$/.test(url)))
+  assert.equal(calls.filter(url => url.endsWith('/api/public/submission-status')).length, 1)
   const initialCalls = calls.length
   // Do not advance SignalR's clock: that would manufacture a connection timeout.
   await page.waitForTimeout(120_000)
@@ -134,10 +166,7 @@ try {
   const output = process.env.DEMO_OUTPUT
   if (output) await fs.mkdir(output, { recursive: true })
   for (const theme of ['dark', 'light']) {
-    await page.evaluate(theme => localStorage.setItem('eventwall:theme', theme), theme)
-    await page.reload()
-    await page.getByLabel('Your question', { exact: true }).waitFor()
-    assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.getByRole('button', { name: 'Light theme' }).click()
     for (const width of [1440, 390, 340]) {
       await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `No question overflow at ${width}px`)

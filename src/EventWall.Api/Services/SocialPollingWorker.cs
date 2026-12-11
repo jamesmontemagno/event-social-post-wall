@@ -43,6 +43,16 @@ public sealed class SocialPollingWorker(
         while (!stoppingToken.IsCancellationRequested)
         {
             var now = _clock.GetUtcNow().UtcDateTime;
+            if (!_event.IsCollectionOpen(now))
+            {
+                foreach (var provider in new[] { "X", "Mastodon", "YouTube" })
+                {
+                    health.Report(provider, "outside-event-window", "Collection is paused outside the configured event window.");
+                }
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                continue;
+            }
+
             if (IsConfigured("X") && now >= nextX)
             {
                 nextX = now.Add(XPollInterval(configuration));
@@ -191,7 +201,7 @@ public sealed class SocialPollingWorker(
         var bearerToken = configuration["Social:X:BearerToken"]!;
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            $"https://api.x.com/2/tweets/search/recent?query={Uri.EscapeDataString(_event.XQuery)}&max_results=100&tweet.fields=created_at,author_id,edit_history_tweet_ids,attachments,referenced_tweets&expansions=attachments.media_keys&media.fields=type,url,alt_text" +
+            $"https://api.x.com/2/tweets/search/recent?query={Uri.EscapeDataString(_event.XQuery)}&max_results=100&tweet.fields=created_at,author_id,edit_history_tweet_ids,attachments,referenced_tweets&expansions=attachments.media_keys&media.fields=type,url,alt_text,preview_image_url,variants" +
             (sinceId is null ? "" : $"&since_id={sinceId.Value.ToString(CultureInfo.InvariantCulture)}"));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
         using var response = await clients.CreateClient("social").SendAsync(request, cancellationToken);
@@ -229,7 +239,8 @@ public sealed class SocialPollingWorker(
                     }
                 }
                 var id = post.GetProperty("id").GetString();
-                var text = post.GetProperty("text").GetString();
+                // X returns post text with &, < and > HTML-escaped.
+                var text = post.GetProperty("text").GetString() is { } rawText ? WebUtility.HtmlDecode(rawText) : null;
                 var authorId = post.TryGetProperty("author_id", out var author) ? author.GetString() : null;
                 if (id is null || text is null)
                 {
@@ -311,6 +322,7 @@ public sealed class SocialPollingWorker(
         for (; pages < MastodonMaximumPages; pages++)
         {
             var path = $"api/v1/timelines/tag/{Uri.EscapeDataString(_event.Hashtag)}?limit={MastodonPageSize}" +
+                string.Concat(_event.AdditionalHashtags.Select(tag => $"&any[]={Uri.EscapeDataString(tag[1..])}")) +
                 (cursor is null ? "" : $"&min_id={cursor.Value.ToString(CultureInfo.InvariantCulture)}");
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(instance, path));
             if (!string.IsNullOrWhiteSpace(token))
@@ -384,7 +396,7 @@ public sealed class SocialPollingWorker(
         health.Report(
             "Mastodon",
             "connected-partial",
-            $"Polling the public {_event.QuestionHashtag} timeline on {instance.Host}. Edits and deletions are not detected, and only posts federated to this server are visible. {imported} new matching posts found; {skipped} posts skipped by Mastodon safety filters across {pages} page{(pages == 1 ? "" : "s")}.",
+            $"Polling the public {string.Join(", ", _event.Hashtags)} timeline on {instance.Host}. Edits and deletions are not detected, and only posts federated to this server are visible. {imported} new matching posts found; {skipped} posts skipped by Mastodon safety filters across {pages} page{(pages == 1 ? "" : "s")}.",
             DateTime.UtcNow);
     }
 

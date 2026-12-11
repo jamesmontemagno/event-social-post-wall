@@ -1,19 +1,42 @@
 @inject IConfiguration Configuration
+@inject EventWall.Api.Services.EventConfiguration EventSettings
+@inject IWebHostEnvironment Environment
+@inject EventWall.Api.Services.SubmissionSite Site
+@using EventWall.Api.Services
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-event-theme="@EventSettings.Theme"
+      data-skin="@(EventSettings.Theme == "dotnetconf" ? "aurora" : null)"
+      data-copilot-skin="@(EventSettings.Theme == "copilotday" ? "copilotday" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Ask the event team a question. Every question is reviewed before publication." />
+    <meta name="theme-color" content="@Metadata.ThemeColor" />
+    <meta name="description" content="@Metadata.Description" />
     <meta name="eventwall-role" content="submission" />
     <base href="/" />
-    <title>Live Q&amp;A &#183; @(Configuration["Event:Name"] ?? "Community Event")</title>
+    <title>@Metadata.Title</title>
+    @if (HttpContext is not null)
+    {
+        @((MarkupString)SiteShell.HeadTags(Metadata, SiteShell.Origin(HttpContext.Request, Environment.IsDevelopment(), Site.CanonicalOrigin), path => Assets[path]))
+    }
     <ResourcePreloader />
+    @if (EventSettings.Theme == "copilotday")
+    {
+        <link rel="stylesheet" href="@Assets["copilotday/primer.css"]" />
+    }
     <link rel="stylesheet" href="@Assets["questions/theme.css"]" />
     <link rel="stylesheet" href="@Assets["questions/questions.css"]" />
-    <link rel="stylesheet" href="@Assets["questions/footer.css"]" />
+    @if (EventSettings.Theme == "copilotday")
+    {
+        <link rel="stylesheet" href="@Assets["questions/questions-copilotday.css"]" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="@Assets["questions/skin.css"]" />
+        <link rel="stylesheet" href="@Assets["questions/questions-dotnetconf.css"]" />
+        <link rel="stylesheet" href="@Assets["questions/footer.css"]" />
+    }
     <script src="@Assets["questions/theme-init.js"]"></script>
     <ImportMap />
     <HeadOutlet />
@@ -28,6 +51,14 @@
     </div>
     <noscript><p class="question-browser-warning">Enable JavaScript to connect to the question page.</p></noscript>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
-    <script type="module" src="@Assets["questions/questions-design.js"]"></script>
+    @if (EventSettings.Theme == "copilotday")
+    {
+        <script type="module" src="@Assets["questions/questions-design.js"]"></script>
+    }
 </body>
 </html>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private SiteMetadata Metadata => SiteShell.Describe(SiteRole.Submission, EventSettings);
+}

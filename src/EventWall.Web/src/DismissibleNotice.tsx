@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { XIcon } from '@primer/octicons-react'
+import { currentEventTheme } from './skin'
 
 export const NOTICE_TIMEOUT_MS = 5000
 
@@ -22,7 +24,7 @@ export default function DismissibleNotice({ message, onDismiss }: { message: str
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
       <span role="status">{message}</span>
       <button type="button" className="notice-close" aria-label="Dismiss notification" onClick={() => dismiss.current()}>
-        <span aria-hidden="true">×</span>
+        {currentEventTheme() === 'copilotday' ? <XIcon aria-hidden="true" /> : <span aria-hidden="true">×</span>}
       </button>
     </div>
   )

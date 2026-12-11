@@ -12,13 +12,66 @@ choose light/dark mode. Preferences are per browser. The generic rocket decorati
 respects reduced motion; expanded cards and immersive controls remain keyboard
 accessible. The Space Grotesk font is self-hosted.
 
+The runtime `Event__Theme` setting selects the event brand independently of the
+visitor's light/dark preference. It defaults to `dotnetconf`, preserving the
+existing theme and styles. `copilotday` uses Primer Brand, Mona Sans, and a single
+GitHub Copilot style. The [Copilot Day Q&A page](getting-started.md#audience-q-a-design)
+uses a split form and a pausable Ducky divider. Existing user style preferences
+remain separate per event theme.
+
+For GitHub Copilot Day, configure every role with the same event settings:
+
+```text
+Event__Theme=copilotday
+Event__Name=GitHub Copilot Day
+Event__QuestionHashtag=#GitHubCopilotDay
+Event__StartsAtUtc=2026-12-15T16:00:00Z
+Event__EndsAtUtc=2026-12-15T20:00:00Z
+Event__CollectionLeadDays=7
+Event__CollectionTrailDays=7
+```
+
+Keep the existing `Event__Slug` when reusing an event database. This places
+collection and event-window views between December 8, 2026 at 16:00 UTC and
+December 22, 2026 at 20:00 UTC. Configure the dedicated question-site app through
+the [Copilot Day questions workflow](deployment/github-actions.md#copilot-day-questions-release).
+GitHub Copilot Day visuals are event-specific; see the third-party notices for
+asset ownership and licensing.
+
 For deeper customization, update the shared CSS variables in the React project's
 `src/index.css` and `src/skin.css`. The Blazor question package copies the shared
 theme and its assets. Rebuild all affected packages; do not edit deployed output.
 
-Question avatars are stable per question ID and use locally bundled CC0 robot
-portraits. They do not identify a person or contact a third-party avatar service.
-Preserve the attribution/provenance in third-party notices when redistributing them.
+Question identities do not identify a person or contact a third-party avatar
+service. `dotnetconf` uses locally bundled CC0 robot portraits that are stable
+per question ID; `copilotday` uses the GitHub mark alongside the portal badge.
+Copilot Day uses the official `@primer/react-brand` navigation, wall action
+buttons, footer, and theme provider. The Blazor questions form and operational
+Admin controls keep their existing behavior and use the same semantic color,
+type, spacing, and border tokens. They are custom application patterns, not
+certified Primer components. The wall retains its masonry layout for variable
+length posts rather than converting it into a marketing card grid.
+
+The wall has no decorative characters, pixel backdrops, or motion controls.
+The information footer remains available in normal and immersive views.
+Copilot Day has light/dark controls but no style dropdown. Icons use
+`@primer/octicons-react`; the Blazor questions site renders the matching SVG paths.
+
+The server renders each page title from `Event__Name`; Copilot Day uses titles such
+as "Live wall · GitHub Copilot Day" and "Ask a question · GitHub Copilot Day".
+Public and Submission emit Open Graph/Twitter tags. Copilot Day adds a GitHub
+favicon and a generic social card that does not name the event. Admin omits
+sharing tags and always sends `noindex`.
+
+Use the [public Primer Brand documentation](https://primer.style/brand/) for
+component APIs and guidance. After upgrading the pinned dependency, run
+`node tools\brand\sync-primer.mjs` and
+`.\tools\licenses\generate-notices.ps1`, then commit the regenerated public
+stylesheet and notices. This lets Submission publish without an npm restore.
+The shared stylesheet is loaded only for Copilot Day. Do not copy internal
+site-generator implementation or review artifacts into this repository.
+This integration was checked against public docs and installed component
+sources; it has not received a Primer Brand MCP review or launch approval.
 
 ## Standalone demo
 

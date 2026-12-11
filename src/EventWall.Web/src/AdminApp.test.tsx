@@ -7,6 +7,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  delete document.documentElement.dataset.eventTheme
 })
 
 function mockAdminFetch(event: Partial<EventInfo> = {}) {
@@ -36,6 +37,38 @@ it('serves the staff sign-in without embedding the wall or question form', async
   expect(screen.getByRole('link', { name: 'Third-party licenses and notices' }).getAttribute('href')).toBe('/THIRD-PARTY-NOTICES.txt')
   expect(screen.queryByRole('button', { name: 'Join the conversation' })).toBeNull()
   expect(screen.queryByRole('heading', { name: /the room is/i })).toBeNull()
+})
+
+it('keeps the branded staff site free of decorative artwork and motion', async () => {
+  vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: false, addEventListener() {}, removeEventListener() {} }))
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  mockAdminFetch({ theme: 'copilotday' })
+  const { container } = render(<AdminApp />)
+  await screen.findByRole('link', { name: 'Community Event home' })
+  expect(container.querySelector('.copilot-brand-accent, .copilot-hero-art')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Background motion' })).toBeNull()
+  expect(container.querySelector('.copilot-cameos, .copilot-runway')).toBeNull()
+})
+
+it('uses the GitHub navigation, staff landmark and footer for Copilot Day', async () => {
+  vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: false, addEventListener() {}, removeEventListener() {} }))
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  mockAdminFetch({ theme: 'copilotday' })
+  render(<AdminApp />)
+  await screen.findByRole('link', { name: 'Community Event home' })
+  for (const [label, href] of [
+    ['Open wall', 'https://wall.example.test/event/'],
+    ['Open questions portal', 'https://questions.example.test/ask/'],
+  ]) {
+    const [link] = await screen.findAllByRole('link', { name: `${label} (opens in a new tab)` })
+    expect(link.getAttribute('href')).toBe(href)
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['noopener', 'noreferrer']))
+  }
+  expect((await screen.findByRole('main')).id).toBe('admin-content')
+  expect(screen.queryByText(/STAFF ACCESS|EVENT OPERATIONS/)).toBeNull()
+  expect(screen.getByRole('contentinfo', { name: 'Technology and acknowledgements' })).toBeTruthy()
+  expect(document.title).toBe('Staff console · Community Event')
 })
 
 it('opens the configured wall and questions portal from the staff navigation in new tabs', async () => {

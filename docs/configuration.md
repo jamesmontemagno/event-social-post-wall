@@ -17,8 +17,17 @@ variables are compiled into browser code: they must never contain a secret.
 | `Event__Slug` | `communityevent` | All: lowercase ASCII letters, digits, hyphens; 1-80 characters; one database per slug |
 | `Event__Name` | `Community Event` | All: 1-160 characters, no control characters; display name and literal social search phrase |
 | `Event__QuestionHashtag` | `#communityevent` | All: `#` plus 1-80 letters/digits/underscores; display and X/Bluesky/Mastodon collection |
+| `Event__AdditionalHashtags` | Empty | Admin (collectors): up to 5 extra collection hashtags, comma-separated (`#One,#Two`) or indexed (`__0`, `__1`); matched on X, Bluesky, and Mastodon but never shown as the question hashtag |
+| `Event__Theme` | `dotnetconf` | All: `dotnetconf` (existing look) or `copilotday`; controls role-specific branding |
+| `Event__StartsAtUtc` | Unset | Optional ISO 8601 event start; collection begins `Event__CollectionLeadDays` earlier |
+| `Event__EndsAtUtc` | Unset | Optional ISO 8601 event end; collection ends `Event__CollectionTrailDays` later |
+| `Event__CollectionLeadDays` | `7` | Whole days before `StartsAtUtc` when collection and event-window views open; 0-365 |
+| `Event__CollectionTrailDays` | `7` | Whole days after `EndsAtUtc` when collection and event-window views close; 0-365 |
+| `Event__RegistrationUrl` | Unset | Optional HTTPS link on the question site: "Register for {name}" before `StartsAtUtc`, "Watch live" until `EndsAtUtc`, hidden afterward |
+| `Event__QuestionTopic` | Event name | Submission (`copilotday`): topic in the headline and question prompt |
+| `Event__PageUrl` | Unset | Submission (`copilotday`): optional HTTPS header link labeled "Visit event page", independent of the phase-aware registration link |
 | `Event__SubmissionsInitiallyOpen` | `false` | Admin/setup: initial seed only; subsequent intake changes belong to staff |
-| `Public__SubmissionSiteUrl` | Local loopback in Development only | Required on hosted Public; also set on Admin for its shortcut |
+| `Public__SubmissionSiteUrl` | Local loopback in Development only | Required on hosted Public; also set on Admin for its shortcut. Optional on Submission: its preferred custom domain for canonical/social metadata (no redirect) |
 | `Public__WallSiteUrl` | None | Admin shortcut; missing/invalid values disable the link with a warning |
 | `Public__CorsOrigins__0` (and `__1`, ...) | Empty | Public only, explicit origins for an optional separate static wall host |
 
@@ -30,6 +39,14 @@ Changing the event **name** updates the seeded event on Admin startup. Changing
 the **slug** on an existing database fails: provision a separate database instead.
 Changing search terms does not backfill posts or reset connector checkpoints.
 Twitch and YouTube always require exact, case-insensitive `#question`.
+
+The event window is optional and is disabled when both UTC bounds are unset.
+With a configured start/end, the collection window is
+`[StartsAtUtc - CollectionLeadDays, EndsAtUtc + CollectionTrailDays)`. Social
+collectors pause outside it, and posts outside that `ReceivedAtUtc` range are
+excluded from ingestion, the public wall, moderation queue, reports, and exports.
+Unset bounds preserve existing behavior. Use the same event values on Public,
+Admin, and Submission deployments.
 
 ## Database and authentication
 

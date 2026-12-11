@@ -43,6 +43,41 @@ public sealed class SubmissionApiTests
     }
 
     [Fact]
+    public async Task Availability_reads_current_intake_status_without_submitting_or_polling()
+    {
+        await using var fixture = new Fixture();
+        foreach (var open in new[] { false, true, false })
+        {
+            await using (var database = fixture.CreateDb())
+            {
+                (await database.Events.SingleAsync()).SubmissionsOpen = open;
+                await database.SaveChangesAsync();
+            }
+            var before = fixture.Counter.Commands;
+            using var response = await fixture.Submission.GetAsync("/api/public/submission-status");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.True(response.Headers.CacheControl!.NoStore);
+            var status = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(open, status.GetProperty("submissionsOpen").GetBoolean());
+            Assert.Single(status.EnumerateObject());
+            Assert.Equal(before + 1, fixture.Counter.Commands);
+        }
+        await using var check = fixture.CreateDb();
+        Assert.Empty(await check.Posts.ToListAsync());
+    }
+
+    [Theory]
+    [InlineData("Public")]
+    [InlineData("Admin")]
+    public async Task Availability_is_only_exposed_by_submission(string role)
+    {
+        await using var fixture = new Fixture();
+        using var factory = new Factory(role, fixture.ConnectionString, fixture.Directory);
+        using var client = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/public/submission-status")).StatusCode);
+    }
+
+    [Fact]
     public async Task Blazor_prerender_and_connection_bootstrap_do_not_read_SQL()
     {
         await using var fixture = new Fixture(initialize: false);
@@ -52,8 +87,8 @@ public sealed class SubmissionApiTests
         Assert.Contains("<meta name=\"eventwall-role\" content=\"submission\"", html);
         Assert.Contains("Getting ready for your question...", html);
         Assert.Contains("_framework/blazor.web", html);
-        Assert.Contains("questions, answered live", html);
-        Assert.Contains("question-divider", html);
+        Assert.Contains("Blazor Server", html);
+        Assert.Contains("react.dev", html);
         Assert.Contains("THIRD-PARTY-NOTICES.txt", html);
         Assert.DoesNotContain("Shared staff passcode", html);
         Assert.DoesNotContain("/api/public/wall", html);
@@ -83,6 +118,7 @@ public sealed class SubmissionApiTests
         using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory, fixture.Counter,
             settings: new Dictionary<string, string>
             {
+                ["Event:Theme"] = "copilotday",
                 ["Event:Name"] = "Example Dev Day",
                 ["Event:QuestionTopic"] = "Developer tools",
                 ["Event:QuestionHashtag"] = "#exampledevday",
@@ -108,9 +144,82 @@ public sealed class SubmissionApiTests
     {
         await using var fixture = new Fixture(initialize: false);
         using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
-            settings: new Dictionary<string, string> { ["Event:PageUrl"] = value });
+            settings: new Dictionary<string, string> { ["Event:Theme"] = "copilotday", ["Event:PageUrl"] = value });
         using var client = factory.CreateClient();
         Assert.Equal(HttpStatusCode.InternalServerError, (await client.GetAsync("/")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("copilotday", true)]
+    [InlineData("dotnetconf", false)]
+    public async Task Blazor_prerender_uses_the_selected_event_branding(string theme, bool isCopilotDay)
+    {
+        await using var fixture = new Fixture(initialize: false);
+        using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
+            settings: new Dictionary<string, string> { ["Event:Theme"] = theme });
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains($"data-event-theme=\"{theme}\"", html);
+        Assert.DoesNotContain("copilot-brand-accent", html);
+        Assert.DoesNotContain("copilot-hero-art", html);
+        Assert.DoesNotContain("copilot-question-backdrop", html);
+        Assert.DoesNotContain("ambient-motion", html);
+        Assert.DoesNotContain("mona-production-panel.webp", html);
+        Assert.DoesNotContain("ducky-production.webp", html);
+        Assert.Equal(isCopilotDay, html.Contains("copilotday/primer", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("github-mark", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("questions, answered live", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("<question-divider", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("src=\"questions/questions-design", StringComparison.Ordinal));
+        Assert.Equal(!isCopilotDay, html.Contains("question-netbot", StringComparison.Ordinal));
+        Assert.Contains($"questions/questions-{theme}", html);
+        Assert.Contains("Light theme", html);
+        Assert.DoesNotContain("copilot-day-2026-12.webp", html);
+        Assert.Equal(isCopilotDay ? "Ask a question · Community Event" : "Community Event Questions", SiteShellTests.Title(html));
+        Assert.Equal(isCopilotDay ? "#000000" : "#0d0628", SiteShellTests.Meta(html, "name", "theme-color"));
+        Assert.Equal("http://localhost/", SiteShellTests.Meta(html, "property", "og:url"));
+        Assert.Equal(isCopilotDay ? "summary_large_image" : "summary", SiteShellTests.Meta(html, "name", "twitter:card"));
+        var image = SiteShellTests.Meta(html, "property", "og:image");
+        Assert.Equal(isCopilotDay, image is not null);
+        if (image is not null)
+        {
+            Assert.StartsWith("http://localhost/copilotday/social-card", image);
+            var imageResponse = await client.GetAsync(new Uri(image).PathAndQuery);
+            Assert.Equal(HttpStatusCode.OK, imageResponse.StatusCode);
+            Assert.Equal("image/png", imageResponse.Content.Headers.ContentType!.MediaType);
+        }
+    }
+
+    [Theory]
+    [InlineData(-2, 2, "Watch live")]
+    [InlineData(2, 4, "Register for Community Event")]
+    [InlineData(-4, -2, null)]
+    public async Task Question_page_advertises_its_custom_domain_and_phase_aware_event_link(int startHours, int endHours, string? label)
+    {
+        await using var fixture = new Fixture(initialize: false);
+        var now = DateTime.UtcNow;
+        using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
+            submissionSiteUrl: "https://questions.example/",
+            settings: new Dictionary<string, string>
+            {
+                ["Event:Theme"] = "copilotday",
+                ["Event:StartsAtUtc"] = now.AddHours(startHours).ToString("O"),
+                ["Event:EndsAtUtc"] = now.AddHours(endHours).ToString("O"),
+                ["Event:RegistrationUrl"] = "https://register.example/event",
+            });
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Equal("https://questions.example/", SiteShellTests.Meta(html, "property", "og:url"));
+        Assert.Contains("<link rel=\"canonical\" href=\"https://questions.example/\">", html);
+        Assert.StartsWith("https://questions.example/copilotday/social-card", SiteShellTests.Meta(html, "property", "og:image"));
+        Assert.Equal(label is not null, html.Contains("href=\"https://register.example/event\"", StringComparison.Ordinal));
+        if (label is not null) Assert.Contains(label, html);
+        Assert.Equal(label == "Watch live", html.Contains("question-live-dot", StringComparison.Ordinal));
     }
 
     [Theory]

@@ -47,6 +47,41 @@ test('imports without fetching or polling and bootstraps only on request', async
   assert.equal(calls[0].options.credentials, 'same-origin')
 })
 
+test('keeps the Primer color mode aligned with the Copilot Day theme', async t => {
+  const { client } = await fixture(t)
+  document.documentElement.dataset.eventTheme = 'copilotday'
+  client.toggleTheme()
+  assert.equal(document.documentElement.dataset.colorMode, 'light')
+  client.toggleTheme()
+  assert.equal(document.documentElement.dataset.colorMode, 'dark')
+})
+
+test('loads explicit open and paused status and rejects unknown availability', async t => {
+  const { client } = await fixture(t)
+  let requests = 0
+  for (const submissionsOpen of [false, true]) {
+    globalThis.fetch = async (url, options) => {
+      requests++
+      assert.equal(url, '/api/public/submission-status')
+      assert.equal(options.credentials, 'same-origin')
+      return Response.json({ submissionsOpen })
+    }
+    const reply = await client.loadStatus()
+    assert.equal(reply.ok, true)
+    assert.equal(reply.data.submissionsOpen, submissionsOpen)
+  }
+  assert.equal(requests, 2)
+  for (const data of [{}, { submissionsOpen: 'false' }, { submissionsOpen: null }]) {
+    globalThis.fetch = async () => Response.json(data)
+    const reply = await client.loadStatus()
+    assert.equal(reply.ok, false)
+    assert.equal(reply.data, null)
+    assert.match(reply.message, /availability could not be checked/)
+  }
+  globalThis.fetch = async () => new Response('Unavailable', { status: 503 })
+  assert.equal((await client.loadStatus()).ok, false)
+})
+
 test('rejects invalid configuration shapes rather than breaking the server circuit', async t => {
   const { client } = await fixture(t)
   for (const data of [null, [], 42, { name: 'Event' }, { slug: 'event', name: 'Event', demoMode: false, submissionToken: 5 }]) {
@@ -178,14 +213,17 @@ test('uses the shared theme key and reports blocked preference storage', async t
   assert.equal(client.isLightTheme(), false)
 })
 
-test('submission design defaults to light while retaining an explicit dark preference', async () => {
+test('submission defaults to light only for Copilot Day and honors saved preferences', async () => {
   const script = await readFile(new URL('../../src/EventWall.Api/wwwroot/questions/theme-init.js', import.meta.url), 'utf8')
-  for (const [saved, expected] of [[null, 'light'], ['dark', 'dark'], ['light', 'light'], ['invalid', 'light']]) {
-    const document = { documentElement: { dataset: {} } }
-    runInNewContext(script, { document, localStorage: { getItem: () => saved } })
-    assert.equal(document.documentElement.dataset.theme, expected)
+  for (const [eventTheme, fallback] of [['copilotday', 'light'], ['dotnetconf', 'dark']]) {
+    for (const [saved, expected] of [[null, fallback], ['dark', 'dark'], ['light', 'light'], ['invalid', fallback]]) {
+      const dataset = { eventTheme }
+      runInNewContext(script, { document: { documentElement: { dataset } }, localStorage: { getItem: () => saved } })
+      assert.equal(dataset.theme, expected)
+      assert.equal(dataset.colorMode, eventTheme === 'copilotday' ? expected : undefined)
+    }
   }
-  const document = { documentElement: { dataset: {} } }
+  const document = { documentElement: { dataset: { eventTheme: 'copilotday' } } }
   const warnings = []
   runInNewContext(script, {
     document, DOMException,

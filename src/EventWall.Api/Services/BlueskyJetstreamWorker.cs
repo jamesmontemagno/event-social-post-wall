@@ -40,6 +40,13 @@ public sealed class BlueskyJetstreamWorker(
 
         while (!stoppingToken.IsCancellationRequested)
         {
+            if (!_event.IsCollectionOpen(DateTime.UtcNow))
+            {
+                health.Report("Bluesky", "outside-event-window", "Collection is paused outside the configured event window.");
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                continue;
+            }
+
             DateTime? connectedAtUtc = null;
             try
             {
@@ -49,6 +56,10 @@ public sealed class BlueskyJetstreamWorker(
 
                 await foreach (var item in jetstream.ReadEventsAsync(stoppingToken).WithCancellation(stoppingToken))
                 {
+                    if (!_event.IsCollectionOpen(DateTime.UtcNow))
+                    {
+                        break;
+                    }
                     imported += await ProcessEventAsync(item, stoppingToken);
                     pendingCursor = item.Sequence;
                     pendingCount++;

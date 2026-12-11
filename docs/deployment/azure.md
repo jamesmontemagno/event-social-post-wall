@@ -26,12 +26,17 @@ The default template provisions:
 | One shared Linux B1 plan, one instance | `<prefix>-plan` |
 | Production wall / admin / questions | `<prefix>-app`, `<prefix>-admin`, `<prefix>-submit` |
 | Staging wall / admin / questions | `<prefix>-stage`, `<prefix>-admin-stage`, `<prefix>-submit-stage` |
+| Optional Copilot Day questions site | `<prefix>-submit-copilotday` (staging database, role-restricted account) |
 | SQL server | `<prefix>-sql` |
 | Separate Basic databases | `EventWallProd`, `EventWallStaging` |
 
 Both environments share the plan and SQL server, not a database or credentials.
 This keeps costs down but does not isolate compute contention. B1 and Basic SQL
 are starting points, not a capacity guarantee. Review [scale/cost guidance](../operations/scaling.md).
+When provisioned, the separate Copilot Day questions app hostname is returned as
+the Bicep output `copilotDayQuestionsUrl`. Enabling this app also makes staging
+Public and Admin link to it automatically unless `stagingSubmissionUrl` supplies
+a custom questions hostname.
 
 ## 2. Prepare protected parameters
 
@@ -47,7 +52,38 @@ $env:SQL_ADMIN_LOGIN = 'eventwall_deployment'
 $env:EVENT_SLUG = 'my-event'
 $env:EVENT_NAME = 'My Event'
 $env:EVENT_HASHTAG = '#myevent'
+$env:EVENT_THEME = 'dotnetconf'
+$env:EVENT_STARTS_AT_UTC = ''
+$env:EVENT_ENDS_AT_UTC = ''
+$env:INCLUDE_COPILOTDAY_QUESTIONS = 'true'
 ```
+
+For the Copilot Day staging cutover:
+
+```powershell
+$env:EVENT_SLUG = 'copilotday'
+$env:EVENT_NAME = 'GitHub Copilot Day'
+$env:EVENT_HASHTAG = '#GitHubCopilotDay'
+$env:EVENT_THEME = 'copilotday'
+$env:EVENT_STARTS_AT_UTC = '2026-12-15T16:00:00Z'
+$env:EVENT_ENDS_AT_UTC = '2026-12-15T20:00:00Z'
+$env:EVENT_COLLECTION_LEAD_DAYS = '14'
+$env:EVENT_COLLECTION_TRAIL_DAYS = '7'
+$env:INCLUDE_COPILOTDAY_QUESTIONS = 'true'
+$env:INCLUDE_STAGING_SUBMISSION = 'false'
+```
+
+Provision this shape with `infra\main.staging.bicepparam`. It sets
+`stagingOnly=true`, passes no production secrets, and creates no
+production database.
+
+`Event__Theme` supports `dotnetconf` and `copilotday`; the parameter file defaults
+to `dotnetconf`. For GitHub Copilot Day, set `EVENT_THEME=copilotday`,
+`EVENT_NAME='GitHub Copilot Day'`, `EVENT_HASHTAG='#GitHubCopilotDay'`,
+`EVENT_STARTS_AT_UTC='2026-12-15T16:00:00Z'`, and
+`EVENT_ENDS_AT_UTC='2026-12-15T20:00:00Z'`. The collection lead and trail
+default to seven days. Preserve the existing `EVENT_SLUG` when reusing its
+database; changing it requires a separately provisioned database.
 
 Provide the following values from your password manager or secret store. Use
 different random values for **every** entry; staff passcodes need at least 12
@@ -95,6 +131,18 @@ HTTPS-only, disable FTP, enable persistent App Service storage, and enable WebSo
 Always On, and affinity for the Blazor question site. Staff login remains required
 for every privileged operation.
 
+The template also enables SQL Server auditing to a dedicated locally redundant
+storage account. It records successful and failed database authentication and
+completed batches, with 365-day audit retention. The SQL server's system-assigned
+managed identity writes the logs; public blob access and storage-key access are
+disabled. Audit storage costs are additional to the SQL and App Service resources.
+
+If the SQL server's managed identity already has the Storage Blob Data
+Contributor role on the audit storage account from a manual setup, set
+`SQL_AUDIT_STORAGE_ROLE_ASSIGNMENT_NAME` to that assignment's GUID (the last
+segment of its Azure resource ID) before running what-if or deploying. Keep
+using that value on subsequent deployments to avoid a duplicate role assignment.
+
 The SQL administrator credential is used only to provision the SQL server. Apps
 receive separate contained-user connection strings and
 `Database__ApplyMigrations=false`. They will not be ready until those users and
@@ -112,8 +160,9 @@ Azure-services rule `0.0.0.0`.
    az webapp show --subscription $subscription --resource-group $resourceGroup --name "$($env:EVENTWALL_APP_NAME)-admin-stage" --query possibleOutboundIpAddresses --output tsv
    ```
 
-3. Collect the unique addresses for **all six apps**, plus the temporary deployment
-   machine address. Set `EVENTWALL_SQL_IPS` to a JSON array, for example
+3. Collect the unique addresses for all provisioned apps (seven when the optional
+   Copilot Day questions app is enabled), plus the temporary deployment machine
+   address. Set `EVENTWALL_SQL_IPS` to a JSON array, for example
    `["203.0.113.10","203.0.113.11"]` (documentation addresses; replace them).
 4. Rerun the same deployment with that environment value.
 5. After initializing both databases, remove your deployment machine address unless
@@ -192,11 +241,14 @@ same three artifacts after fixing the failure.
   and `staff.example.com`; bind valid HTTPS certificates in App Service.
 - Set `Public__SubmissionSiteUrl` on Public and Admin, and `Public__WallSiteUrl`
   on Admin. Or use Bicep's `productionWallUrl`, `productionSubmissionUrl`,
-  `stagingWallUrl`, and `stagingSubmissionUrl` parameters.
+  `stagingWallUrl`, and `stagingSubmissionUrl` parameters. Bicep also sets the
+  submission URL on the matching Submission app, so pages served from its
+  generated hostname advertise the custom domain in canonical and social
+  metadata. Both hostnames keep working; there is no redirect.
 - Protect staging using your organization's access gateway/App Service
   authentication or IP restrictions before adding real data. The baseline does
-  **not** make staging private. `robots.txt` and Staging's `X-Robots-Tag` only
-  discourage indexing.
+  **not** make staging private. `robots.txt` and the `X-Robots-Tag` sent by
+  Staging and every Admin deployment only discourage indexing.
 - If staging authentication blocks the release's anonymous probes, adapt those
   probes to your approved authentication/access mechanism before enabling deployment.
 - Configure [Turnstile](../platforms/turnstile.md) on Submission if needed.
@@ -213,6 +265,16 @@ infrastructure change. Never export secrets into a tracked parameter file.
 ## Optional template settings
 
 - `includeStaging=true` is the recommended default.
+- `includeCopilotDayQuestions=true` creates a fourth staging app,
+  `<prefix>-submit-copilotday`, using `EventWallStaging`. Staging Public and
+  Admin use this app's URL for their question links. Set
+  `STAGING_SUBMISSION_URL=https://questions.example.com` before rerunning
+  `infra\main.staging.bicepparam` once the custom domain is bound, or leave it
+  empty to use the generated App Service hostname. Set
+  `EVENT_REGISTRATION_URL` to show the question site's Register / Watch live link.
+- `includeStagingSubmission=false` omits the generic staging Submission app.
+  Use it only when `includeCopilotDayQuestions=true` so staging still has one
+  attendee intake host.
 - `stagingOnly=true` omits production apps; `includeProductionDatabase=false` also
   defers the production database. Pass `{}` for unused production secrets.
 - `demoEnabled=true` simulates sources in staging only.

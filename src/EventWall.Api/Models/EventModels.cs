@@ -4,7 +4,15 @@ using System.Text.Json.Serialization;
 
 namespace EventWall.Api.Models;
 
-public sealed record PostImage(string Url, string? Alt);
+public sealed record PostImage(
+    string Url,
+    string? Alt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? VideoUrl = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? VideoKind = null)
+{
+    public const string Mp4 = "mp4";
+    public const string Hls = "hls";
+}
 
 public enum PostSource
 {
@@ -181,9 +189,12 @@ public sealed class ConnectorCheckpoint
 
 public sealed record PublicEventDto(string Slug, string Name, bool SubmissionsOpen, bool DemoMode = false,
     string QuestionHashtag = "#communityevent", string? SubmissionSiteUrl = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? WallSiteUrl = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? WallSiteUrl = null,
+    string Theme = "dotnetconf", DateTime? StartsAtUtc = null, DateTime? EndsAtUtc = null);
 
 public sealed record SubmissionConfigDto(string Slug, string Name, bool DemoMode, string SubmissionToken, string? TurnstileSiteKey = null);
+
+public sealed record SubmissionStatusDto(bool SubmissionsOpen);
 
 public sealed record PublicPostDto(
     Guid Id,

@@ -1,16 +1,25 @@
 import { useEffect, useState } from 'react'
 import { readTheme, themeStorageKey } from './theme'
 
+const themeChangeEvent = 'eventwall:theme-change'
+
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(readTheme)
   const [error, setError] = useState('')
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+  useEffect(() => {
+    const sync = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+    document.addEventListener(themeChangeEvent, sync)
+    return () => document.removeEventListener(themeChangeEvent, sync)
+  }, [])
 
   function toggle() {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)
+    document.documentElement.dataset.theme = next
+    document.dispatchEvent(new Event(themeChangeEvent))
     try {
       localStorage.setItem(themeStorageKey, next)
       setError('')

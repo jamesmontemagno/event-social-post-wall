@@ -29,7 +29,8 @@ export type AdminEventSettings = {
   postFilters: PostFilterSettings
   filterSettingsVersion: number
 }
-export type PostImage = { url: string; alt?: string | null }
+export type PostImage = { url: string; alt?: string | null; videoUrl?: string | null; videoKind?: 'mp4' | 'hls' | null }
+export const isVideo = (image: PostImage) => Boolean(image.videoUrl)
 export type Promo = { id: string; title: string; description: string; url: string | null; createdAtUtc: string; active: boolean; version: number }
 export type Post = {
   id: string
@@ -52,7 +53,7 @@ export type Post = {
   images?: PostImage[]
   filterReasons?: PostFilterReason[]
 }
-export type EventInfo = { slug: string; name: string; submissionsOpen: boolean; demoMode?: boolean; questionHashtag?: string; submissionSiteUrl?: string | null; wallSiteUrl?: string | null }
+export type EventInfo = { slug: string; name: string; submissionsOpen: boolean; demoMode?: boolean; questionHashtag?: string; submissionSiteUrl?: string | null; wallSiteUrl?: string | null; theme?: 'dotnetconf' | 'copilotday'; startsAtUtc?: string | null; endsAtUtc?: string | null }
 export type SourceInfo = {
   provider: string
   enabled: boolean

@@ -48,6 +48,8 @@
 .image-preview-content { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 16px; padding: 16px; }
 .image-preview-content .post-images { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); margin: 0; }
 .image-preview-content .post-images img { min-height: 0; height: 100%; max-height: 100%; object-fit: contain; }
+.image-preview-content .post-video { height: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }
+.queue-list:not(.queue-grid) .post-video-badge { left: 4px; bottom: 4px; padding: 2px 6px; font-size: 10px; }
 .image-preview-content p { flex-shrink: 0; max-height: 6em; overflow-y: auto; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .queue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; padding-top: 16px; border-top: 0; }
 .queue-grid .queue-item { flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }

@@ -25,7 +25,11 @@ public static class DeploymentRole
         {
             if (File.Exists(index))
                 throw new InvalidOperationException("Submission uses Blazor Server. Remove legacy React assets and publish the submission package.");
-            foreach (var asset in new[] { "questions.js", "questions.css", "theme.css", "skin.css", "footer.css", "theme-init.js", "reconnect.js" })
+            foreach (var asset in new[]
+            {
+                "questions.js", "questions.css", "questions-dotnetconf.css", "questions-copilotday.css",
+                "questions-design.js", "divider-duck.png", "theme.css", "skin.css", "footer.css", "theme-init.js", "reconnect.js"
+            })
             {
                 if (!File.Exists(Path.Combine(webRoot, "questions", asset)))
                     throw new InvalidOperationException("Publish the Blazor Server submission assets before starting the app.");
@@ -53,6 +57,19 @@ public static class DeploymentRole
         if (string.IsNullOrEmpty(value) && isDevelopment) return "http://127.0.0.1:5082/";
         return ValidatedSiteUrl(value, isDevelopment) ??
             throw new InvalidOperationException("Set Public:SubmissionSiteUrl to your question site's absolute HTTPS URL (loopback HTTP is allowed in Development).");
+    }
+
+    // On the question site, Public:SubmissionSiteUrl is its preferred public address for shared metadata.
+    public static string? CanonicalSubmissionOrigin(IConfiguration configuration, bool isDevelopment)
+    {
+        var value = configuration["Public:SubmissionSiteUrl"];
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var url = ValidatedSiteUrl(value, isDevelopment) ??
+            throw new InvalidOperationException("Public:SubmissionSiteUrl must be the question site's absolute HTTPS URL when set on the Submission site.");
+        var uri = new Uri(url);
+        if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+            throw new InvalidOperationException("Public:SubmissionSiteUrl on the Submission site must not include a query or fragment.");
+        return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
     }
 
     public static string? AdminSiteUrl(IConfiguration configuration, string key, bool isDevelopment, ILogger logger)

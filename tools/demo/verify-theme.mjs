@@ -65,8 +65,9 @@ try {
   assert.equal(await page.getByRole('link', { name: 'Submit a question', exact: true }).getAttribute('href'), `${(process.env.SUBMISSION_BASE_URL ?? 'http://127.0.0.1:5082').replace(/\/$/, '')}/`)
   await page.goto(process.env.SUBMISSION_BASE_URL ?? 'http://127.0.0.1:5082')
   await page.getByLabel('Your question', { exact: true }).waitFor()
-  await checkTheme(page, 'light', '#08872b')
-  assert.equal(await page.getByRole('button', { name: 'Light theme' }).count(), 0)
+  await checkTheme(page, 'dark')
+  await page.getByRole('button', { name: 'Light theme' }).click()
+  await checkTheme(page, 'light')
   await checkContrast(page, '.question-card label')
   await checkContrast(page, '.question-send', true)
 
@@ -101,15 +102,11 @@ try {
     for (const site of [page, admin]) {
       await site.setViewportSize({ width, height: 844 })
       assert.ok(await site.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `No mobile overflow at ${width}px on ${site.url()}`)
-      assert.ok(await (site === admin
-        ? site.getByRole('button', { name: 'Light theme' })
-        : site.locator('.question-event-name')).isVisible())
+      assert.ok(await site.getByRole('button', { name: 'Light theme' }).isVisible())
     }
   }
-  await page.evaluate(() => localStorage.setItem('eventwall:theme', 'dark'))
-  await page.reload()
-  await page.getByLabel('Your question', { exact: true }).waitFor()
-  await checkTheme(page, 'dark', '#3fb950')
+  await page.getByRole('button', { name: 'Light theme' }).click()
+  await checkTheme(page, 'dark')
   await checkTheme(admin, 'light')
   await admin.getByRole('button', { name: 'Light theme' }).click()
   await checkTheme(admin, 'dark')

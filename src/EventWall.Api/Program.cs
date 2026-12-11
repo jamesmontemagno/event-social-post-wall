@@ -107,6 +107,9 @@ if (isSubmissionDeployment)
 {
     builder.Services.AddSingleton<SubmissionProtection>();
     builder.Services.AddSingleton<TurnstileVerifier>();
+    builder.Services.AddSingleton(new SubmissionSite(
+        DeploymentRole.CanonicalSubmissionOrigin(builder.Configuration, builder.Environment.IsDevelopment())));
+    builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddHttpClient(TurnstileVerifier.HttpClientName, client =>
     {
         client.Timeout = TimeSpan.FromSeconds(10);
@@ -115,6 +118,7 @@ if (isSubmissionDeployment)
     builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 }
 builder.Services.AddSingleton<SourceHealthRegistry>();
+builder.Services.AddSingleton(eventConfiguration);
 builder.Services.AddSingleton<EventPostIngestor>();
 builder.Services.AddSingleton<XReadBudget>();
 builder.Services.AddHttpClient("social", client =>
@@ -272,12 +276,13 @@ if (app.Environment.IsProduction() || app.Environment.IsStaging())
 
 app.Use(async (context, next) =>
 {
-    if (app.Environment.IsStaging())
+    if (app.Environment.IsStaging() || isAdminDeployment)
     {
         context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow, noarchive";
     }
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    // Cross-origin media hosts (notably video.twimg.com) reject hotlinked requests that carry our referrer.
+    context.Response.Headers["Referrer-Policy"] = "same-origin";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     if (context.Request.Path.StartsWithSegments("/api"))
     {
@@ -357,7 +362,8 @@ if (!isSubmissionDeployment)
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
         return Results.Ok(new PublicEventDto(settings.Slug, settings.Name, settings.SubmissionsOpen,
-            demoMode, questionHashtag, submissionSiteUrl, wallSiteUrl));
+            demoMode, questionHashtag, submissionSiteUrl, wallSiteUrl, eventConfiguration.Theme,
+            eventConfiguration.StartsAtUtc, eventConfiguration.EndsAtUtc));
     });
 }
 
@@ -380,8 +386,8 @@ if (deploymentRole == SiteRole.Public)
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
         var known = ParseIds(knownIds);
-        var livePosts = database.Posts.AsNoTracking()
-            .Where(post => post.EventSlug == settings.Slug && post.Status == PostStatus.Live);
+        var livePosts = eventConfiguration.FilterPosts(database.Posts.AsNoTracking()
+            .Where(post => post.EventSlug == settings.Slug && post.Status == PostStatus.Live));
         var visiblePosts = throughRevision is null ? livePosts : livePosts.Where(post =>
             post.PublishedRevision == null || post.PublishedRevision <= throughRevision);
         var posts = await OrderWallPosts(visiblePosts, sort)
@@ -397,11 +403,14 @@ if (deploymentRole == SiteRole.Public)
             posts.AddRange(newPosts);
             posts = OrderWallPosts(posts.AsQueryable(), sort).ToList();
         }
-        var newCount = afterRevision is null ? 0 : await database.Posts.AsNoTracking()
-            .CountAsync(post => post.EventSlug == settings.Slug &&
-                post.Status == PostStatus.Live &&
-                post.PublishedRevision > afterRevision &&
-                !known.Contains(post.Id), cancellationToken);
+        var newCount = 0;
+        if (afterRevision is { } revision)
+        {
+            var newCountQuery = eventConfiguration.FilterPosts(database.Posts.AsNoTracking()
+                .Where(post => post.EventSlug == settings.Slug && post.Status == PostStatus.Live &&
+                    post.PublishedRevision > revision && !known.Contains(post.Id)));
+            newCount = await newCountQuery.CountAsync(cancellationToken);
+        }
 
         var promos = await Promotions.ListAsync(database, settings.Slug, cancellationToken, activeOnly: true);
         return Results.Ok(new WallSnapshotDto(settings.Revision, newCount, posts.Select(PublicPostDto.From).ToList(), promos));
@@ -413,7 +422,7 @@ if (deploymentRole == SiteRole.Public)
         CancellationToken cancellationToken) =>
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var post = await database.Posts.AsNoTracking()
+        var post = await eventConfiguration.FilterPosts(database.Posts.AsNoTracking())
             .SingleOrDefaultAsync(item => item.Id == id && item.Status == PostStatus.Live, cancellationToken);
         return post is null ? Results.NotFound() : Results.Ok(PublicPostDto.From(post));
     });
@@ -423,7 +432,7 @@ if (deploymentRole == SiteRole.Public)
         string? knownIds,
         IDbContextFactory<EventWallDbContext> factory,
         CancellationToken cancellationToken) =>
-        Results.Ok(await GetWallChangesAsync(factory, sinceRevision, ParseIds(knownIds), null, cancellationToken)));
+        Results.Ok(await GetWallChangesAsync(factory, eventConfiguration, sinceRevision, ParseIds(knownIds), null, cancellationToken)));
 
     app.MapPost("/api/public/wall/changes", async (
         WallChangesRequest request,
@@ -438,7 +447,7 @@ if (deploymentRole == SiteRole.Public)
         }
 
         var known = request.KnownIds.Where(id => id != Guid.Empty).Distinct().ToList();
-        return Results.Ok(await GetWallChangesAsync(factory, request.SinceRevision, known, request.KnownThroughRevision, cancellationToken));
+        return Results.Ok(await GetWallChangesAsync(factory, eventConfiguration, request.SinceRevision, known, request.KnownThroughRevision, cancellationToken));
     });
 
 }
@@ -447,6 +456,17 @@ if (isSubmissionDeployment)
 {
     app.MapGet("/api/public/submission-config", (HttpContext context, SubmissionProtection guard, TurnstileVerifier challenge) =>
         Results.Ok(new SubmissionConfigDto(submissionSlug, submissionName, demoMode, guard.Issue(context, submissionSlug), challenge.SiteKey)));
+
+    app.MapGet("/api/public/submission-status", async (
+        IDbContextFactory<EventWallDbContext> factory, CancellationToken cancellationToken) =>
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var status = await database.Events.AsNoTracking()
+            .Where(settings => settings.Slug == submissionSlug)
+            .Select(settings => new SubmissionStatusDto(settings.SubmissionsOpen))
+            .SingleAsync(cancellationToken);
+        return Results.Ok(status);
+    });
 
     app.MapPost("/api/public/submissions", async Task<IResult> (
         SubmissionRequest request,
@@ -799,7 +819,8 @@ if (isAdminDeployment)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
-        var query = database.Posts.AsNoTracking().Where(post => post.EventSlug == settings.Slug);
+        var query = eventConfiguration.FilterPosts(database.Posts.AsNoTracking()
+            .Where(post => post.EventSlug == settings.Slug));
         if (status is not null)
         {
             query = query.Where(post => post.Status == status);
@@ -1019,7 +1040,8 @@ if (isAdminDeployment)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
-        var posts = await database.Posts.AsNoTracking().Where(post => post.EventSlug == settings.Slug)
+        var posts = await eventConfiguration.FilterPosts(database.Posts.AsNoTracking()
+            .Where(post => post.EventSlug == settings.Slug))
             .OrderBy(post => post.ReceivedAtUtc)
             .ToListAsync(cancellationToken);
         var exports = posts.Select(post =>
@@ -1060,7 +1082,8 @@ if (isAdminDeployment)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
-        var posts = await database.Posts.AsNoTracking().Where(post => post.EventSlug == settings.Slug)
+        var posts = await eventConfiguration.FilterPosts(database.Posts.AsNoTracking()
+            .Where(post => post.EventSlug == settings.Slug))
             .OrderBy(post => post.ReceivedAtUtc).ToListAsync(cancellationToken);
         var rows = new List<string>
         {
@@ -1098,12 +1121,14 @@ if (isSubmissionDeployment)
 }
 else
 {
-    app.UseDefaultFiles();
+    var shell = new SiteShellRenderer(webRoot, SiteShell.Describe(deploymentRole, eventConfiguration),
+        app.Environment.IsDevelopment());
     app.UseStaticFiles();
     app.Map("/questions/{**path}", () => Results.NotFound());
     app.Map("/_blazor/{**path}", () => Results.NotFound());
     app.Map("/_framework/{**path}", () => Results.NotFound());
-    app.MapFallbackToFile("index.html");
+    app.MapGet("/index.html", shell.WriteAsync);
+    app.MapFallback(shell.WriteAsync);
 }
 
 await app.RunAsync();
@@ -1150,6 +1175,7 @@ static IOrderedQueryable<EventPost> OrderWallPosts(IQueryable<EventPost> posts, 
 
 static async Task<WallChangesDto> GetWallChangesAsync(
     IDbContextFactory<EventWallDbContext> factory,
+    EventConfiguration eventConfiguration,
     long sinceRevision,
     List<Guid> known,
     long? knownThroughRevision,
@@ -1157,8 +1183,8 @@ static async Task<WallChangesDto> GetWallChangesAsync(
 {
     await using var database = await factory.CreateDbContextAsync(cancellationToken);
     var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
-    var livePosts = database.Posts.AsNoTracking()
-        .Where(post => post.EventSlug == settings.Slug && post.Status == PostStatus.Live);
+    var livePosts = eventConfiguration.FilterPosts(database.Posts.AsNoTracking()
+        .Where(post => post.EventSlug == settings.Slug && post.Status == PostStatus.Live));
     var newCount = await livePosts.CountAsync(post =>
         post.PublishedRevision > sinceRevision && !known.Contains(post.Id), cancellationToken);
     var knownPosts = livePosts.Where(post => known.Contains(post.Id));

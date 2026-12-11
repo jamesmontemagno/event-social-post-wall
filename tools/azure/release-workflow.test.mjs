@@ -39,6 +39,14 @@ test('shared release tests run once and gate every role build', () => {
   assert.match(jobLines('build').join('\n'), /^    needs: test$/m)
 })
 
+test('Copilot Day staging can reuse wall and admin while skipping the legacy questions app', () => {
+  assert.match(workflow, /^\s{6}deployLegacySubmission:$/m)
+  const staging = jobSteps('staging').join('\n')
+  assert.match(staging, /if: \$\{\{ inputs\.deployLegacySubmission \}\}\n\s+run: \|\n[\s\S]*AZURE_WEBAPP_SUBMISSION_STAGING/)
+  assert.match(staging, /if: \$\{\{ inputs\.deployLegacySubmission \}\}\n\s+run: az webapp deploy[\s\S]*AZURE_WEBAPP_SUBMISSION_STAGING/)
+  assert.match(staging, /if \[ "\$\{\{ inputs\.deployLegacySubmission \}\}" = "true" \]; then/)
+})
+
 test('role builds retain isolated web builds and submission checks', () => {
   const steps = jobSteps('build')
   const web = steps.find(step => step.includes('name: Build isolated web app'))

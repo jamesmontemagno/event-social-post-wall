@@ -58,6 +58,9 @@ export function isLightTheme() {
 export function toggleTheme() {
   const light = !isLightTheme()
   document.documentElement.dataset.theme = light ? 'light' : 'dark'
+  if (document.documentElement.dataset.eventTheme === 'copilotday') {
+    document.documentElement.dataset.colorMode = document.documentElement.dataset.theme
+  }
   try {
     localStorage.setItem('eventwall:theme', light ? 'light' : 'dark')
     return { light, error: null }
@@ -96,6 +99,14 @@ export async function loadConfig() {
       typeof config.submissionToken !== 'string' || !config.submissionToken ||
       (config.turnstileSiteKey != null && (typeof config.turnstileSiteKey !== 'string' || !config.turnstileSiteKey)))) {
     return { ...reply, ok: false, data: null, message: 'The question page returned an invalid configuration. Please try loading again.' }
+  }
+  return reply
+}
+
+export async function loadStatus() {
+  const reply = await request('/api/public/submission-status')
+  if (reply.ok && typeof reply.data.submissionsOpen !== 'boolean') {
+    return { ...reply, ok: false, data: null, message: 'Question availability could not be checked. Please try loading again.' }
   }
   return reply
 }

@@ -32,6 +32,27 @@ param eventName string = 'Community Event'
 @description('Social hashtag, including #. Used by X, Bluesky, and Mastodon collectors.')
 param eventHashtag string = '#communityevent'
 
+@description('Theme for event branding. Choose dotnetconf or copilotday.')
+@allowed(['dotnetconf', 'copilotday'])
+param eventTheme string = 'dotnetconf'
+
+@description('Optional event start time in ISO 8601 UTC. Collection starts eventCollectionLeadDays earlier.')
+param eventStartsAtUtc string = ''
+
+@description('Optional event end time in ISO 8601 UTC. Collection ends eventCollectionTrailDays later.')
+param eventEndsAtUtc string = ''
+
+@description('Optional HTTPS registration or livestream URL. The question site shows Register before the start and Watch live until the end.')
+param eventRegistrationUrl string = ''
+
+@minValue(0)
+@maxValue(365)
+param eventCollectionLeadDays int = 7
+
+@minValue(0)
+@maxValue(365)
+param eventCollectionTrailDays int = 7
+
 @description('App Service size. Keep one instance until distributed state and collector ownership are implemented.')
 @allowed(['B1', 'B2', 'B3', 'S1', 'S2', 'S3', 'P0v3', 'P1v3', 'P2v3'])
 param appServiceSku string = 'B1'
@@ -45,6 +66,12 @@ param stagingSubmissionUrl string = ''
 @description('Create separate staging web/database resources. Additional SQL charges apply.')
 param includeStaging bool = true
 
+@description('Add a dedicated Copilot Day questions app using the staging database.')
+param includeCopilotDayQuestions bool = false
+
+@description('Provision the generic staging Submission app. Disable when a dedicated themed questions app is the only attendee intake site.')
+param includeStagingSubmission bool = true
+
 @description('Provision only the demo web apps; production web apps remain absent.')
 param stagingOnly bool = false
 
@@ -56,6 +83,9 @@ param demoEnabled bool = false
 
 @description('SQL client IPv4 addresses allowed through the database firewall, including app outbound IPs. Empty denies all clients.')
 param sqlAllowedIpAddresses array = []
+
+@description('Optional GUID of the existing SQL audit storage role assignment. Leave empty for new assignments.')
+param sqlAuditStorageRoleAssignmentName string = ''
 
 @description('Explicit origins allowed to call the API from a static host.')
 param corsOrigins array = []
@@ -70,6 +100,9 @@ param turnstileSecretKey string = ''
 var appServicePlanName = '${appName}-plan'
 var webAppName = '${appName}-app'
 var sqlServerName = '${appName}-sql'
+var auditStorageAccountPrefix = replace(toLower(appName), '-', '')
+var auditStorageAccountName = '${substring(auditStorageAccountPrefix, 0, min(length(auditStorageAccountPrefix), 19))}audit'
+var blobStorageDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 var productionDatabaseName = 'EventWallProd'
 var stagingAppName = '${appName}-stage'
 var demoDatabaseName = 'EventWallStaging'
@@ -77,6 +110,10 @@ var adminAppName = '${appName}-admin'
 var stagingAdminAppName = '${appName}-admin-stage'
 var submissionAppName = '${appName}-submit'
 var stagingSubmissionAppName = '${appName}-submit-stage'
+var copilotDaySubmissionAppName = '${appName}-submit-copilotday'
+var effectiveStagingSubmissionUrl = empty(stagingSubmissionUrl)
+  ? 'https://${includeCopilotDayQuestions ? copilotDaySubmissionAppName : stagingSubmissionAppName}.azurewebsites.net'
+  : stagingSubmissionUrl
 
 resource appServicePlan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: appServicePlanName
@@ -94,12 +131,63 @@ resource appServicePlan 'Microsoft.Web/serverfarms@2023-12-01' = {
 resource sqlServer 'Microsoft.Sql/servers@2023-08-01' = {
   name: sqlServerName
   location: location
+  identity: {
+    type: 'SystemAssigned'
+  }
   properties: {
     administratorLogin: sqlAdministratorLogin
     administratorLoginPassword: sqlAdministratorPassword
     minimalTlsVersion: '1.2'
     publicNetworkAccess: 'Enabled'
   }
+}
+
+resource auditStorage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: auditStorageAccountName
+  location: location
+  kind: 'StorageV2'
+  sku: {
+    name: 'Standard_LRS'
+  }
+  properties: {
+    accessTier: 'Hot'
+    allowBlobPublicAccess: false
+    allowSharedKeyAccess: false
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+  }
+}
+
+resource auditStorageRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: empty(sqlAuditStorageRoleAssignmentName)
+    ? guid(sqlServer.id, auditStorage.id, blobStorageDataContributorRoleId)
+    : sqlAuditStorageRoleAssignmentName
+  scope: auditStorage
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', blobStorageDataContributorRoleId)
+    principalId: sqlServer.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource sqlServerAudit 'Microsoft.Sql/servers/auditingSettings@2023-08-01' = {
+  parent: sqlServer
+  name: 'default'
+  properties: {
+    state: 'Enabled'
+    storageEndpoint: 'https://${auditStorage.name}.blob.${environment().suffixes.storage}/'
+    storageAccountSubscriptionId: subscription().subscriptionId
+    isManagedIdentityInUse: true
+    retentionDays: 365
+    auditActionsAndGroups: [
+      'SUCCESSFUL_DATABASE_AUTHENTICATION_GROUP'
+      'FAILED_DATABASE_AUTHENTICATION_GROUP'
+      'BATCH_COMPLETED_GROUP'
+    ]
+  }
+  dependsOn: [
+    auditStorageRoleAssignment
+  ]
 }
 
 resource productionDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (!stagingOnly || includeProductionDatabase) {
@@ -117,7 +205,7 @@ resource productionDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (!
   }
 }
 
-resource demoDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (includeStaging || stagingOnly) {
+resource demoDatabase 'Microsoft.Sql/servers/databases@2023-08-01' = if (includeStaging || stagingOnly || includeCopilotDayQuestions) {
   parent: sqlServer
   name: demoDatabaseName
   location: location
@@ -155,6 +243,26 @@ var sharedAppSettings = [
     value: eventHashtag
   }
   {
+    name: 'Event__StartsAtUtc'
+    value: eventStartsAtUtc
+  }
+  {
+    name: 'Event__EndsAtUtc'
+    value: eventEndsAtUtc
+  }
+  {
+    name: 'Event__RegistrationUrl'
+    value: eventRegistrationUrl
+  }
+  {
+    name: 'Event__CollectionLeadDays'
+    value: string(eventCollectionLeadDays)
+  }
+  {
+    name: 'Event__CollectionTrailDays'
+    value: string(eventCollectionTrailDays)
+  }
+  {
     name: 'Database__Provider'
     value: 'SqlServer'
   }
@@ -174,13 +282,16 @@ var corsAppSettings = [for (origin, index) in corsOrigins: {
 }]
 
 var sites = concat(stagingOnly ? [] : [
-  { name: webAppName, role: 'Public', staging: false, database: productionDatabaseName, databasePurpose: 'Production' }
-  { name: adminAppName, role: 'Admin', staging: false, database: productionDatabaseName, databasePurpose: 'Production' }
-  { name: submissionAppName, role: 'Submission', staging: false, database: productionDatabaseName, databasePurpose: 'Production' }
-], (includeStaging || stagingOnly) ? [
-  { name: stagingAppName, role: 'Public', staging: true, database: demoDatabaseName, databasePurpose: 'Demo' }
-  { name: stagingAdminAppName, role: 'Admin', staging: true, database: demoDatabaseName, databasePurpose: 'Demo' }
-  { name: stagingSubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo' }
+  { name: webAppName, role: 'Public', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
+  { name: adminAppName, role: 'Admin', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme }
+  { name: submissionAppName, role: 'Submission', staging: false, database: productionDatabaseName, databasePurpose: 'Production', theme: eventTheme, publicUrl: productionSubmissionUrl }
+], (includeStaging || stagingOnly) ? concat([
+  { name: stagingAppName, role: 'Public', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
+  { name: stagingAdminAppName, role: 'Admin', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme }
+], includeStagingSubmission ? [
+  { name: stagingSubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: eventTheme, publicUrl: includeCopilotDayQuestions ? '' : stagingSubmissionUrl }
+] : []) : [], includeCopilotDayQuestions ? [
+  { name: copilotDaySubmissionAppName, role: 'Submission', staging: true, database: demoDatabaseName, databasePurpose: 'Demo', theme: 'copilotday', publicUrl: stagingSubmissionUrl }
 ] : [])
 
 resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
@@ -224,6 +335,10 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
           value: string(site.staging && demoEnabled)
         }
         {
+          name: 'Event__Theme'
+          value: site.theme
+        }
+        {
           name: 'Event__SubmissionsInitiallyOpen'
           value: 'false'
         }
@@ -245,13 +360,19 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
         {
           name: 'Public__SubmissionSiteUrl'
           value: site.staging
-            ? (empty(stagingSubmissionUrl) ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : stagingSubmissionUrl)
+            ? effectiveStagingSubmissionUrl
             : (empty(productionSubmissionUrl) ? 'https://${submissionAppName}.azurewebsites.net' : productionSubmissionUrl)
         }
       ] : site.role == 'Submission' ? concat([
         {
           name: 'DATA_PROTECTION_KEY_PATH'
           value: '/home/data/eventwall-submission-keys'
+        }
+      ], empty(site.?publicUrl ?? '') ? [] : [
+        {
+          // The question site's own custom domain, used for canonical and social metadata.
+          name: 'Public__SubmissionSiteUrl'
+          value: site.publicUrl
         }
       ], empty(turnstileSiteKey) ? [] : [
         {
@@ -270,7 +391,7 @@ resource webApps 'Microsoft.Web/sites@2023-12-01' = [for site in sites: {
         {
           name: 'Public__SubmissionSiteUrl'
           value: site.staging
-            ? (empty(stagingSubmissionUrl) ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : stagingSubmissionUrl)
+            ? effectiveStagingSubmissionUrl
             : (empty(productionSubmissionUrl) ? 'https://${submissionAppName}.azurewebsites.net' : productionSubmissionUrl)
         }
       ]))
@@ -294,5 +415,6 @@ output adminUrl string = stagingOnly ? '' : 'https://${adminAppName}.azurewebsit
 output stagingUrl string = (includeStaging || stagingOnly) ? 'https://${stagingAppName}.azurewebsites.net' : ''
 output stagingAdminUrl string = (includeStaging || stagingOnly) ? 'https://${stagingAdminAppName}.azurewebsites.net' : ''
 output submissionUrl string = stagingOnly ? '' : 'https://${submissionAppName}.azurewebsites.net'
-output stagingSubmissionUrl string = (includeStaging || stagingOnly) ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : ''
+output stagingSubmissionUrl string = (includeStaging || stagingOnly) && includeStagingSubmission ? 'https://${stagingSubmissionAppName}.azurewebsites.net' : ''
+output copilotDayQuestionsUrl string = includeCopilotDayQuestions ? 'https://${copilotDaySubmissionAppName}.azurewebsites.net' : ''
 output sqlServerHost string = sqlServer.properties.fullyQualifiedDomainName

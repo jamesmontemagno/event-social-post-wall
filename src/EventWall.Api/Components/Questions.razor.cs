@@ -1,4 +1,5 @@
 using EventWall.Api.Models;
+using EventWall.Api.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -8,8 +9,11 @@ public partial class Questions : IAsyncDisposable
 {
     [Inject] private IJSRuntime JavaScript { get; set; } = null!;
     [Inject] private IConfiguration Configuration { get; set; } = null!;
+    [Inject] private EventConfiguration EventSettings { get; set; } = null!;
     [Inject] private ILogger<Questions> Logger { get; set; } = null!;
+    [Inject] private TimeProvider Clock { get; set; } = null!;
     private readonly CancellationTokenSource lifetime = new();
+    private ITimer? phaseTimer;
     private IJSObjectReference? browser;
     private SubmissionConfigDto? config;
     private SubmissionRequest? attempt;
@@ -18,51 +22,77 @@ public partial class Questions : IAsyncDisposable
     private string displayName = "";
     private string website = "";
     private string message = "";
+    private string themeError = "";
     private bool loading = true;
     private bool sending;
     private bool received;
     private bool renewToken;
     private bool coolingDown;
+    private bool? submissionsOpen;
+    private bool paused => submissionsOpen is false;
+    private bool lightTheme;
     private bool challengeRendered;
     private bool focusConfirmation;
     private bool focusQuestion;
     private ElementReference confirmation;
     private ElementReference questionInput;
     private bool ChallengeEnabled => !string.IsNullOrEmpty(config?.TurnstileSiteKey);
-    private string EventName => config?.Name ?? Configuration["Event:Name"] ?? "Community Event";
+    private string EventName => config?.Name ?? EventSettings.Name;
+    private bool IsCopilotDay => EventSettings.Theme == "copilotday";
     private string QuestionTopic => Configuration["Event:QuestionTopic"] ?? EventName;
-    private string QuestionHashtag => Configuration["Event:QuestionHashtag"] ?? "#communityevent";
     private string? EventPageUrl;
+    private EventPhase phase;
+    private bool ShowEventLink => EventSettings.RegistrationUrl is not null && phase != EventPhase.Ended;
 
     protected override void OnInitialized()
     {
         var value = Configuration["Event:PageUrl"];
-        if (string.IsNullOrWhiteSpace(value)) return;
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) ||
-            url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo) ||
-            value.Any(char.IsControl))
-            throw new InvalidOperationException("Event:PageUrl must be an absolute HTTPS URL without credentials or control characters.");
-        EventPageUrl = url.AbsoluteUri;
+        if (IsCopilotDay && !string.IsNullOrWhiteSpace(value))
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var url) ||
+                url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo) || value.Any(char.IsControl))
+                throw new InvalidOperationException("Event:PageUrl must be an absolute HTTPS URL without credentials or control characters.");
+            EventPageUrl = url.AbsoluteUri;
+        }
+        phase = EventSettings.Phase(Clock.GetUtcNow().UtcDateTime);
+        SchedulePhaseChange();
+    }
+
+    private void SchedulePhaseChange()
+    {
+        if (EventSettings.RegistrationUrl is null || lifetime.IsCancellationRequested) return;
+        var now = Clock.GetUtcNow().UtcDateTime;
+        if (EventSettings.NextPhaseChangeUtc(now) is not { } next) return;
+        // Timers cap out near 49 days; re-arm daily until the boundary is close.
+        var due = TimeSpan.FromTicks(Math.Clamp((next - now).Ticks, TimeSpan.Zero.Ticks, TimeSpan.FromDays(1).Ticks));
+        phaseTimer?.Dispose();
+        phaseTimer = Clock.CreateTimer(_ => _ = InvokeAsync(() =>
+        {
+            if (lifetime.IsCancellationRequested) return;
+            phase = EventSettings.Phase(Clock.GetUtcNow().UtcDateTime);
+            SchedulePhaseChange();
+            StateHasChanged();
+        }), null, due, Timeout.InfiniteTimeSpan);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusConfirmation)
-        {
-            focusConfirmation = false;
-            await confirmation.FocusAsync(preventScroll: true);
-        }
-        if (focusQuestion)
-        {
-            focusQuestion = false;
-            await questionInput.FocusAsync(preventScroll: true);
-        }
         if (firstRender)
         {
             await Reload();
             return;
         }
-        if (browser is null || loading || received || !ChallengeEnabled || challengeRendered) return;
+        if (focusConfirmation)
+        {
+            focusConfirmation = false;
+            await confirmation.FocusAsync(preventScroll: true);
+        }
+        if (focusQuestion && !loading && submissionsOpen is not null)
+        {
+            focusQuestion = false;
+            await questionInput.FocusAsync(preventScroll: true);
+        }
+        if (browser is null || loading || submissionsOpen is not true || received || !ChallengeEnabled || challengeRendered) return;
         challengeRendered = true;
         try
         {
@@ -81,11 +111,13 @@ public partial class Questions : IAsyncDisposable
     private async Task Reload()
     {
         loading = true;
+        submissionsOpen = null;
         challengeRendered = false;
         message = "";
         try
         {
             browser ??= await JavaScript.InvokeAsync<IJSObjectReference>("import", "/" + Assets["questions/questions.js"]);
+            lightTheme = await browser.InvokeAsync<bool>("isLightTheme");
             var draft = await browser.InvokeAsync<BrowserDraft?>("restoreDraft");
             if (draft is not null)
             {
@@ -96,6 +128,17 @@ public partial class Questions : IAsyncDisposable
                 attemptKey = Guid.TryParse(draft.Key, out var key) ? key : Guid.Empty;
             }
             config = await LoadConfig();
+            if (config is not null)
+            {
+                var status = await browser.InvokeAsync<BrowserReply<SubmissionStatusDto>>("loadStatus");
+                if (status.Ok && status.Data is not null)
+                    submissionsOpen = status.Data.SubmissionsOpen;
+                else
+                {
+                    message = "Question availability could not be checked. Please try loading again.";
+                    Logger.LogWarning("Question availability failed with status {Status}.", status.Status);
+                }
+            }
         }
         catch (Exception exception) when (exception is JSException or TaskCanceledException)
         {
@@ -121,7 +164,7 @@ public partial class Questions : IAsyncDisposable
 
     private async Task Submit()
     {
-        if (sending || config is null || coolingDown || string.IsNullOrWhiteSpace(text)) return;
+        if (sending || config is null || submissionsOpen is not true || coolingDown || string.IsNullOrWhiteSpace(text)) return;
         sending = true;
         message = "";
         var payload = new SubmissionRequest(text.Trim(), displayName.Trim(), website);
@@ -149,7 +192,7 @@ public partial class Questions : IAsyncDisposable
             if (reply.Ok && reply.Data?.Received == true)
             {
                 received = true;
-                focusConfirmation = true;
+                focusConfirmation = IsCopilotDay;
                 challengeRendered = false;
                 text = "";
                 attempt = null;
@@ -157,6 +200,7 @@ public partial class Questions : IAsyncDisposable
                 return;
             }
             renewToken = reply.Code == "submission-token-invalid";
+            if (reply.Code == "submissions-paused") submissionsOpen = false;
             var retry = reply.Status == 429 ? reply.RetryAfterSeconds ?? 60 : 0;
             message = (reply.Message ?? "Your question could not be sent.") +
                 (retry > 0 ? $" Please wait {retry} seconds before retrying." : " Your draft has been kept. Please try again when ready.");
@@ -188,16 +232,33 @@ public partial class Questions : IAsyncDisposable
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
 
-    private void AskAnother()
+    private async Task ToggleTheme()
+    {
+        if (browser is null) return;
+        try
+        {
+            var result = await browser.InvokeAsync<ThemeResult>("toggleTheme");
+            lightTheme = result.Light;
+            themeError = result.Error ?? "";
+        }
+        catch (Exception exception) when (exception is JSException or TaskCanceledException)
+        {
+            Logger.LogWarning(exception, "Could not change the question page color theme.");
+            themeError = "The color theme could not be changed. Please try again.";
+        }
+    }
+
+    private async Task AskAnother()
     {
         received = false;
-        focusQuestion = true;
-        message = "";
+        focusQuestion = IsCopilotDay;
+        await Reload();
     }
 
     public async ValueTask DisposeAsync()
     {
         await lifetime.CancelAsync();
+        phaseTimer?.Dispose();
         lifetime.Dispose();
         if (browser is null) return;
         try { await browser.DisposeAsync(); }
@@ -207,5 +268,6 @@ public partial class Questions : IAsyncDisposable
     private sealed record BrowserReply<T>(bool Ok, int Status, T? Data, string? Message, string? Code, int? RetryAfterSeconds);
     private sealed record BrowserDraft(string Text, string DisplayName, string Website, SubmissionRequest? Attempt, string? Key);
     private sealed record SubmissionReceipt(bool Received);
+    private sealed record ThemeResult(bool Light, string? Error);
     private sealed record ChallengeReply(bool Ok, string? Message);
 }

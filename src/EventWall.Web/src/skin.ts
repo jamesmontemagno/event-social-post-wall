@@ -1,51 +1,106 @@
 import { useSyncExternalStore } from 'react'
 
-export type Skin = 'classic' | 'aurora' | 'aurora-pink'
+export type Skin = 'classic' | 'aurora' | 'aurora-pink' | 'copilotday'
+export type EventTheme = 'dotnetconf' | 'copilotday'
+
+export function isNetBotSkin(skin: Skin) {
+  return skin === 'aurora' || skin === 'aurora-pink'
+}
+
 export const skinStorageKey = 'eventwall:skin'
-const defaultSkin: Skin = 'aurora'
-export const skinOptions: { value: Skin; label: string }[] = [
+export const eventThemeStorageKey = 'eventwall:eventTheme'
+const defaultSkins: Record<EventTheme, Skin> = { dotnetconf: 'aurora', copilotday: 'copilotday' }
+const dotnetconfSkins: { value: Skin; label: string }[] = [
   { value: 'classic', label: 'Classic' },
   { value: 'aurora', label: 'Aurora' },
   { value: 'aurora-pink', label: 'Aurora pink' },
 ]
+const copilotdaySkins: { value: Skin; label: string }[] = [
+  { value: 'copilotday', label: 'GitHub Copilot' },
+]
+export const skinOptions = dotnetconfSkins
+
+export function currentEventTheme(): EventTheme {
+  const value = document.documentElement.dataset.eventTheme
+  return value === 'copilotday' ? 'copilotday' : 'dotnetconf'
+}
+
+export function skinOptionsForTheme(theme: EventTheme = currentEventTheme()) {
+  return theme === 'copilotday' ? copilotdaySkins : dotnetconfSkins
+}
+
+function storageKeyForTheme(theme: EventTheme) {
+  return theme === 'dotnetconf' ? skinStorageKey : `${skinStorageKey}:${theme}`
+}
 
 const listeners = new Set<() => void>()
 
-function isSkin(value: string | null): value is Skin {
-  return skinOptions.some(option => option.value === value)
+function isSkin(value: string | null, theme = currentEventTheme()): value is Skin {
+  return skinOptionsForTheme(theme).some(option => option.value === value)
 }
 
 export function readSkin(): Skin {
   try {
-    const saved = localStorage.getItem(skinStorageKey)
-    return isSkin(saved) ? saved : defaultSkin
+    const saved = localStorage.getItem(storageKeyForTheme(currentEventTheme()))
+    return isSkin(saved) ? saved : defaultSkins[currentEventTheme()]
   } catch (error) {
     console.warn('Could not read the saved wall style.', error)
-    return defaultSkin
+    return defaultSkins[currentEventTheme()]
   }
 }
 
 function applySkin(skin: Skin) {
-  if (skin === 'classic') delete document.documentElement.dataset.skin
-  else document.documentElement.dataset.skin = skin
+  if (currentEventTheme() === 'copilotday') {
+    delete document.documentElement.dataset.skin
+    document.documentElement.dataset.copilotSkin = skin
+  } else {
+    delete document.documentElement.dataset.copilotSkin
+    if (skin === 'classic') delete document.documentElement.dataset.skin
+    else document.documentElement.dataset.skin = skin
+  }
 }
 
 export function currentSkin(): Skin {
-  const value = document.documentElement.dataset.skin ?? null
+  const theme = currentEventTheme()
+  const value = theme === 'copilotday'
+    ? document.documentElement.dataset.copilotSkin ?? null
+    : document.documentElement.dataset.skin ?? null
   // Classic is represented by the absence of data-skin after initialization.
-  return isSkin(value) ? value : 'classic'
+  return isSkin(value, theme) ? value : theme === 'copilotday' ? defaultSkins.copilotday : 'classic'
 }
 
 export function initializeSkin() {
+  let theme: EventTheme = document.documentElement.dataset.eventTheme === 'copilotday' ? 'copilotday' : 'dotnetconf'
+  try {
+    const savedTheme = localStorage.getItem(eventThemeStorageKey)
+    if (!document.documentElement.dataset.eventTheme && (savedTheme === 'copilotday' || savedTheme === 'dotnetconf')) theme = savedTheme
+  } catch (error) {
+    console.warn('Could not read the saved event theme.', error)
+  }
+  document.documentElement.dataset.eventTheme = theme
   applySkin(readSkin())
+}
+
+export function setEventTheme(theme: string | undefined) {
+  const validTheme: EventTheme = theme === 'copilotday' ? 'copilotday' : 'dotnetconf'
+  document.documentElement.dataset.eventTheme = validTheme
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', validTheme === 'copilotday' ? '#101411' : '#101116')
+  applySkin(readSkin())
+  listeners.forEach(listener => listener())
+  try {
+    localStorage.setItem(eventThemeStorageKey, validTheme)
+  } catch (error) {
+    console.warn('Could not save the event theme.', error)
+  }
 }
 
 /** Applies the skin immediately and returns false when the preference could not be saved. */
 export function setSkin(skin: Skin): boolean {
+  if (!isSkin(skin)) return false
   applySkin(skin)
   listeners.forEach(listener => listener())
   try {
-    localStorage.setItem(skinStorageKey, skin)
+    localStorage.setItem(storageKeyForTheme(currentEventTheme()), skin)
     return true
   } catch (error) {
     console.warn('Could not save the wall style.', error)

@@ -126,9 +126,15 @@ public static partial class MastodonStatus
     {
         if (!status.TryGetProperty("media_attachments", out var media) || media.ValueKind != JsonValueKind.Array) return [];
         return media.EnumerateArray()
-            .Where(item => item.ValueKind == JsonValueKind.Object && ReadString(item, "type") == "image" &&
-                !string.IsNullOrWhiteSpace(ReadString(item, "url")))
-            .Select(item => new PostImage(ReadString(item, "url")!, ReadString(item, "description")))
+            .Where(item => item.ValueKind == JsonValueKind.Object && !string.IsNullOrWhiteSpace(ReadString(item, "url")))
+            .Select(item => ReadString(item, "type") switch
+            {
+                "image" => new PostImage(ReadString(item, "url")!, ReadString(item, "description")),
+                "video" or "gifv" when ReadString(item, "preview_url") is { } poster =>
+                    new PostImage(poster, ReadString(item, "description"), ReadString(item, "url"), PostImage.Mp4),
+                _ => null
+            })
+            .OfType<PostImage>()
             .Take(4)
             .ToList();
     }

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useSkin } from './skin'
+import { isNetBotSkin, useSkin } from './skin'
 
 export const firstFlybyDelayMs = 20_000
 export const minFlybyGapMs = 60_000
@@ -19,7 +19,7 @@ export function useNetBotFlight() {
   const active = useRef(false)
   const landing = useRef<number | undefined>(undefined)
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
-  const enabled = skin !== 'classic' && !reducedMotion
+  const enabled = isNetBotSkin(skin) && !reducedMotion
   const launch = useCallback(() => {
     if (!enabled || active.current || document.visibilityState === 'hidden') return
     active.current = true

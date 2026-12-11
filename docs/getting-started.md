@@ -83,20 +83,23 @@ preserved. Demo posts are fictional, and no provider API calls are made.
 
 ### Audience Q&A design
 
-The Submission site uses the split-form audience Q&A design. The React wall and
-staff console are unchanged. Submission defaults to light while retaining a saved
-dark preference. The Ducky divider respects reduced motion and includes a
-keyboard-operable pause control; its motion pauses offscreen and in hidden tabs.
+With `Event__Theme=copilotday`, the Submission site uses the split-form
+Q&A design and defaults to light unless the visitor saved a dark preference.
+The Ducky divider respects reduced motion and includes a keyboard-operable
+pause control. Its motion pauses offscreen and in hidden tabs. The default
+`dotnetconf` experience, React wall and staff console are unchanged.
 
 Set `Event__QuestionTopic` and `Event__PageUrl` on the **Submission** deployment
 alongside the existing `Event__Name` and `Event__QuestionHashtag` settings.
-The topic falls back to the event name. The optional **Visit event page** link
-is omitted unless an absolute HTTPS URL without embedded credentials is configured.
-These settings do not enable collection or change moderation.
+The topic falls back to the event name. The optional **Visit event page** header
+link requires an absolute HTTPS URL without credentials or control characters.
+`Event__RegistrationUrl` separately controls the **Register** / **Watch live** link
+in the introduction. These settings do not enable collection or change moderation.
 
 To match the supplied Copilot Day prototype, configure:
 
 ```text
+Event__Theme=copilotday
 Event__Name=GitHub Copilot Day
 Event__QuestionTopic=GitHub Copilot
 Event__QuestionHashtag=#GitHubCopilotDay
