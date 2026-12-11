@@ -85,7 +85,7 @@ describe('event wall', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /questions, answered live/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /the room is/i })).toBeTruthy()
     expect(await screen.findByText('Approved questions and moments from Community Event.')).toBeTruthy()
     expect(screen.getByText('Room for a great question.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Staff' })).toBeNull()
@@ -384,7 +384,7 @@ describe('event wall', () => {
         ? mockResponse({ slug: 'communityevent', name: 'Community Event', submissionsOpen: true })
         : mockResponse({ revision: 0, newCount: 0, items: [] })))
     render(<App />)
-    expect(await screen.findByRole('heading', { name: /questions, answered live/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /the room is/i })).toBeTruthy()
     expect(screen.queryByLabelText('Shared staff passcode')).toBeNull()
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('/api/admin'))).toBe(false)
   })
@@ -435,7 +435,7 @@ describe('event wall', () => {
     const { fetchMock } = setupWall({ submissionSiteUrl: undefined })
     render(<App />)
     await screen.findByRole('alert')
-    expect(screen.queryByRole('heading', { name: /questions, answered live/i })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /the room is/i })).toBeNull()
     expect(fetchMock.mock.calls.every(([url]) => String(url).endsWith('/api/public/event'))).toBe(true)
   })
 
@@ -716,7 +716,7 @@ describe('event wall', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Immerse mode' }))
     await waitFor(() => expect(document.fullscreenElement).toBe(screen.getByRole('main')))
     expect(screen.getByRole('main').classList.contains('immersive-wall')).toBe(true)
-    expect(screen.queryByRole('heading', { name: /questions, answered live/i })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /the room is/i })).toBeNull()
     expect(screen.getByRole('region', { name: 'Immersive wall controls' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Exit immersive mode' }))
     await waitFor(() => expect(screen.getByRole('main').classList.contains('immersive-wall')).toBe(false))
@@ -828,7 +828,7 @@ describe('event wall', () => {
   it('keeps the host wall and external participation link available when intake is paused', async () => {
     setupWall({ submissionsOpen: false })
     render(<App />)
-    expect(await screen.findByRole('heading', { name: /questions, answered live/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /the room is/i })).toBeTruthy()
     expect((await screen.findAllByRole('link', { name: /submit a question/i }))[0].getAttribute('href')).toBe('https://questions.example.test/')
     expect(screen.queryByRole('button', { name: /send to the team/i })).toBeNull()
   })

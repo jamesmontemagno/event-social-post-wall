@@ -14,7 +14,6 @@ public sealed class EventConfiguration
     public string Slug { get; }
     public string Name { get; }
     public string QuestionHashtag { get; }
-    public string QuestionTopic { get; }
     public string Hashtag => QuestionHashtag[1..];
     public string XQuery => $"({QuestionHashtag} OR \"{Name.Replace("\\", "\\\\").Replace("\"", "\\\"")}\") -is:retweet -is:reply -is:quote";
 
@@ -29,23 +28,11 @@ public sealed class EventConfiguration
             QuestionHashtag.Skip(1).Any(character => !char.IsLetterOrDigit(character) && character != '_'))
             throw new InvalidOperationException("Event:QuestionHashtag must be # followed by 1-80 letters, digits, or underscores.");
 
-        QuestionTopic = configuration?["Event:QuestionTopic"]?.Trim() is { Length: > 0 } topic ? topic : Name;
-
         var namePattern = string.Join(@"\s+", Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape));
         _eventTerm = new Regex(
             $@"(?<![\p{{L}}\p{{M}}\p{{N}}_])(?:{Regex.Escape(QuestionHashtag)}|{namePattern})(?![\p{{L}}\p{{M}}\p{{N}}_])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
-    }
-
-    public static string? ParsePageUrl(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return null;
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) ||
-            url.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(url.UserInfo) ||
-            value.Any(char.IsControl))
-            throw new InvalidOperationException("Event:PageUrl must be an absolute HTTPS URL without credentials or control characters.");
-        return url.AbsoluteUri;
     }
 
     public bool Matches(string? text) => !string.IsNullOrWhiteSpace(text) && _eventTerm.IsMatch(text);

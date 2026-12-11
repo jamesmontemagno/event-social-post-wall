@@ -3,10 +3,10 @@ export const themeStorageKey = 'eventwall:theme'
 
 export function readTheme(): Theme {
   try {
-    return localStorage.getItem(themeStorageKey) === 'dark' ? 'dark' : 'light'
+    return localStorage.getItem(themeStorageKey) === 'light' ? 'light' : 'dark'
   } catch (error) {
     console.warn('Could not read the saved color theme.', error)
-    return 'light'
+    return 'dark'
   }
 }
 

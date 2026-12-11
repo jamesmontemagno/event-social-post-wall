@@ -83,18 +83,14 @@ preserved. Demo posts are fictional, and no provider API calls are made.
 
 ### Audience Q&A design
 
-All three sites use the GitHub Copilot Day design: GitHub navigation and footer,
-Mona Sans, green accents and hairline-framed layouts. Submission uses the
-split-form audience Q&A page; the wall shows a centered **Live Q&A** hero, a
-six-segment divider and a framed card grid; the staff console has a centered
-sign-in card, a **Submitted questions** header, a filter sidebar, sorting and
-pagination. All sites default to light while retaining a saved dark preference.
-The Aurora wall styles remain available from the wall's style picker. The Ducky divider respects reduced motion and includes a
+The Submission site uses the split-form audience Q&A design. The React wall and
+staff console are unchanged. Submission defaults to light while retaining a saved
+dark preference. The Ducky divider respects reduced motion and includes a
 keyboard-operable pause control; its motion pauses offscreen and in hidden tabs.
 
-Set `Event__QuestionTopic` and `Event__PageUrl` on the **Public**, **Submission**
-and **Admin** deployments alongside the existing `Event__Name` and `Event__QuestionHashtag` settings.
-The topic falls back to the event name and is used in the wall heading. The optional **Visit event page** link
+Set `Event__QuestionTopic` and `Event__PageUrl` on the **Submission** deployment
+alongside the existing `Event__Name` and `Event__QuestionHashtag` settings.
+The topic falls back to the event name. The optional **Visit event page** link
 is omitted unless an absolute HTTPS URL without embedded credentials is configured.
 These settings do not enable collection or change moderation.
 
@@ -110,8 +106,8 @@ Event__PageUrl=https://gh.io/githubcopilotday
 The displayed verification is the real configured Turnstile challenge, not the
 prototype's simulated success badge. The honeypot, length limits, draft recovery,
 idempotency, token renewal, cooldown and server moderation remain in place.
-Font and design asset notices are linked from each site footer. No database
-migration is needed.
+Font and design asset notices are linked from the page footer. No database
+migration or changes to the other two deployments are needed.
 
 With the Submission site running, `node tools/demo/verify-question-design.mjs`
 checks the real Blazor design, responsive layout, focus, contrast and motion.

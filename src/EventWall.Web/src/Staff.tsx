@@ -13,8 +13,6 @@ import Promos from './Promos'
 import StaffPresence from './StaffPresence'
 import EventReport from './EventReport'
 
-const queuePageSize = 12
-
 type StaffSession = { authenticated: boolean; username: string | null; isAdministrator: boolean }
 
 function isConnected(source: SourceInfo) {
@@ -49,9 +47,9 @@ function StaffLogin({ onLogin }: { onLogin: () => Promise<void> }) {
   }
 
   return (
-    <div className="staff-login-shell">
     <div className="staff-login">
-      <h1>Sign into the live wall</h1>
+      <span className="eyebrow">STAFF ACCESS</span>
+      <h1>Behind the<br /><em>conversation.</em></h1>
       <p>Sign in with your team username and access code. Admin uses the existing server passcode.</p>
       {!configured && <div className="notice notice-warning">Staff access is not configured. Set a strong STAFF_PASSCODE in the server’s protected app settings, then restart the app.</div>}
       <form onSubmit={login}>
@@ -60,9 +58,8 @@ function StaffLogin({ onLogin }: { onLogin: () => Promise<void> }) {
         <label htmlFor="staff-passcode">Access code</label>
         <input id="staff-passcode" type="password" autoComplete="current-password" value={passcode} onChange={event => setPasscode(event.target.value)} minLength={12} required />
         {error && <div className="notice notice-error">{error}</div>}
-        <button className="button button-primary button-wide" disabled={busy || !configured}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button className="button button-primary button-wide" disabled={busy || !configured}>{busy ? 'Signing in…' : 'Open staff console'} <span>↗</span></button>
       </form>
-    </div>
     </div>
   )
 }
@@ -85,8 +82,6 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
   const [status, setStatus] = useState<Status | 'All'>('Pending')
   const [sourceFilter, setSourceFilter] = useState<Source | 'All'>('All')
   const [search, setSearch] = useState('')
-  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
-  const [pageState, setPageState] = useState({ key: '', page: 0 })
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busyId, setBusyId] = useState('')
@@ -268,16 +263,10 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
     }
   }
 
-  const sortedPosts = sortOrder === 'newest' ? posts : [...posts].reverse()
-  const pageCount = Math.max(1, Math.ceil(sortedPosts.length / queuePageSize))
-  const currentPage = Math.min(pageState.key === queueKey ? pageState.page : 0, pageCount - 1)
-  const setPage = (next: number) => setPageState({ key: queueKey, page: next })
-  const pagePosts = sortedPosts.slice(currentPage * queuePageSize, (currentPage + 1) * queuePageSize)
-
   return (
     <main className="staff-page">
       <div className="staff-heading">
-        <div><div className="staff-heading-title"><span className="staff-heading-icon" aria-hidden="true">?</span><h1>Submitted questions</h1></div><p>Review every submission before it reaches the live wall.</p><p className="staff-identity">Signed in as <strong>{session.username}</strong> · {isAdministrator ? 'Administrator' : 'Moderator'}</p>
+        <div><span className="eyebrow">EVENT CONTROL ROOM</span><h1>Keep the signal <em>good.</em></h1><p>Review every post before it reaches the live wall.</p><p className="staff-identity">Signed in as <strong>{session.username}</strong> · {isAdministrator ? 'Administrator' : 'Moderator'}</p>
           <StaffPresence csrf={csrf} onLogout={onLogout} />
         </div>
         <button className="button button-muted" disabled={!csrf || teamBusy} onClick={() => void logout()}>Sign out</button>
@@ -309,42 +298,32 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
               <button className="button button-muted" onClick={() => void loadQueue().catch(cause => setError(cause instanceof Error ? cause.message : 'Could not refresh posts.'))}>Refresh posts</button>
             </div>
           </div>
-          <div className="queue-layout">
-          <aside className="queue-sidebar queue-filters" aria-label="Queue filters">
-            <input type="search" aria-label="Search queue" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search messages or names…" />
-            {tab === 'queue' && <fieldset aria-label="Filter by status"><legend>Status</legend>
-              {([['Pending', 'Pending'], ['Live', 'Approved'], ['Rejected', 'Rejected'], ['Withdrawn', 'Withdrawn'], ['All', 'All statuses']] as const).map(([value, label]) =>
-                <label key={value}><input type="radio" name="queue-status" value={value} checked={status === value} onChange={() => setStatus(value)} />{label}</label>)}
-            </fieldset>}
-            <fieldset aria-label="Filter by source"><legend>Source</legend>
-              {([['All', 'All sources'], ...Object.entries(sourceNames)] as [Source | 'All', string][]).map(([value, label]) =>
-                <label key={value}><input type="radio" name="queue-source" value={value} checked={sourceFilter === value} onChange={() => setSourceFilter(value)} />{label}</label>)}
-            </fieldset>
-            <button type="button" className="button button-muted" onClick={() => { setSearch(''); setStatus('Pending'); setSourceFilter('All') }}>Clear all</button>
-          </aside>
-          <div className="queue-main">
-            {manualOpen && <form className="manual-form" onSubmit={event => void addManual(event)}>
-              <strong>Add an unverified post</strong>
-              <textarea name="manualText" aria-label="Post text" required maxLength={2000} rows={3} placeholder="Paste the text exactly as provided" />
-              <input name="manualAuthor" aria-label="Author attribution (optional)" maxLength={80} placeholder="Author attribution (optional)" />
-              <input name="manualUrl" aria-label="HTTPS source link (optional)" type="url" placeholder="HTTPS source link (optional)" />
-              <div className="form-actions"><span>Manual entries are filtered and still need staff approval.</span><button className="button button-primary">Add post</button></div>
-            </form>}
-            <div className="queue-tools">
-              <label className="queue-sort">Sort<select aria-label="Sort posts" value={sortOrder} onChange={event => setSortOrder(event.target.value as 'newest' | 'oldest')}>
-                <option value="newest">Newest</option><option value="oldest">Oldest</option>
-              </select></label>
-              <div className="layout-switch" role="group" aria-label="Post layout">
-                <button className="button button-muted" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>List</button>
-                <button className="button button-muted" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>Grid</button>
-              </div>
+          {manualOpen && <form className="manual-form" onSubmit={event => void addManual(event)}>
+            <strong>Add an unverified post</strong>
+            <textarea name="manualText" aria-label="Post text" required maxLength={2000} rows={3} placeholder="Paste the text exactly as provided" />
+            <input name="manualAuthor" aria-label="Author attribution (optional)" maxLength={80} placeholder="Author attribution (optional)" />
+            <input name="manualUrl" aria-label="HTTPS source link (optional)" type="url" placeholder="HTTPS source link (optional)" />
+            <div className="form-actions"><span>Manual entries are filtered and still need staff approval.</span><button className="button button-primary">Add post</button></div>
+          </form>}
+          <div className="queue-filters">
+            <input aria-label="Search queue" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search messages or names…" />
+            {tab === 'queue' && <select aria-label="Filter by status" value={status} onChange={event => setStatus(event.target.value as Status | 'All')}>
+              <option value="Pending">Pending</option><option value="Live">Live</option><option value="Rejected">Rejected</option><option value="Withdrawn">Withdrawn</option><option value="All">All statuses</option>
+            </select>}
+            <select aria-label="Filter by source" value={sourceFilter} onChange={event => setSourceFilter(event.target.value as Source | 'All')}>
+              <option value="All">All sources</option>{Object.entries(sourceNames).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+            </select>
+            <div className="layout-switch" role="group" aria-label="Post layout">
+              <button className="button button-muted" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>List</button>
+              <button className="button button-muted" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>Grid</button>
             </div>
+          </div>
           {loadedQueueKey === queueKey && waitingCount > 0 && <div className="queue-waiting" role="status">
             <span><span className="live-dot" /> {waitingCount} new {waitingCount === 1 ? 'post' : 'posts'} waiting for review</span>
             <button className="button button-new" onClick={showWaiting}>Show</button>
           </div>}
           {loadedQueueKey !== queueKey ? <div className="empty-queue" role="status">Loading posts...</div> : posts.length === 0 ? <div className="empty-queue"><span>✳</span><h3>Nothing waiting in this view.</h3><p>When a new post arrives, it’ll be ready here for review.</p></div> :
-            <><div className={`queue-list ${layout === 'grid' ? 'queue-grid' : ''}`}>{pagePosts.map(post => (
+            <div className={`queue-list ${layout === 'grid' ? 'queue-grid' : ''}`}>{posts.map(post => (
               <article className="queue-item" key={post.id}>
                 <div className="queue-item-main">
                   <div className="queue-item-meta"><PostIdentity post={post} /><span>{sourceNames[post.source]}</span><span>·</span><time dateTime={post.sourceCreatedAtUtc ?? post.receivedAtUtc}>{post.sourceCreatedAtUtc ? 'Posted' : 'Received'} {new Date(post.sourceCreatedAtUtc ?? post.receivedAtUtc).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'long' })}</time><span className={`state-badge state-${post.status?.toLowerCase()}`}>{post.status === 'Live' ? 'Approved' : post.status}</span>{post.authorBlocked && <span className="state-badge state-rejected">Account blocked</span>}</div>
@@ -358,22 +337,15 @@ function StaffConsole({ onLogout, session }: { onLogout: () => void; session: St
                   {post.moderatedBy && <div className="queue-reviewer">Last moderated by {post.moderatedBy}</div>}
                 </div>
                 <div className="queue-item-actions">
-                  {post.status !== 'Live' && <button className="button button-primary" disabled={!!busyId || !csrf} onClick={() => void act(post, 'approve')}>{busyId === post.id ? 'Saving…' : 'Approve & send live'}</button>}
+                  {post.status !== 'Live' && <button className="button button-primary" disabled={!!busyId || !csrf} onClick={() => void act(post, 'approve')}>{busyId === post.id ? 'Saving…' : '✓ Approve & send live'}</button>}
                   {post.status === 'Live' && <button className="button button-warning" disabled={!!busyId || !csrf} onClick={() => void act(post, 'withdraw')}>Withdraw</button>}
-                  {post.status === 'Pending' && <button className="button button-muted" disabled={!!busyId || !csrf} onClick={() => void act(post, 'reject')}>Reject</button>}
+                  {post.status === 'Pending' && <button className="text-button" disabled={!!busyId || !csrf} onClick={() => void act(post, 'reject')}>Reject</button>}
                   <button className="text-button" disabled={!!busyId || !csrf || !post.canBlockAuthor || post.authorBlocked}
                     title={!post.canBlockAuthor ? 'A stable social account ID is required; anonymous/manual names cannot be blocked.' : undefined}
                     onClick={() => setConfirmation({ kind: 'block', post })}>{post.authorBlocked ? 'User blocked' : 'Block user'}</button>
                 </div>
               </article>
-            ))}</div>
-            {pageCount > 1 && <nav className="queue-pagination" aria-label="Queue pages">
-              <button className="button button-muted" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
-              {Array.from({ length: pageCount }, (_, index) => <button key={index} className="button button-muted" aria-current={index === currentPage ? 'page' : undefined} aria-label={`Page ${index + 1}`} onClick={() => setPage(index)}>{index + 1}</button>)}
-              <button className="button button-muted" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>Next</button>
-            </nav>}</>}
-          </div>
-          </div>
+            ))}</div>}
         </section>
       )}
 

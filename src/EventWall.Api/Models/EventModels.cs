@@ -181,9 +181,7 @@ public sealed class ConnectorCheckpoint
 
 public sealed record PublicEventDto(string Slug, string Name, bool SubmissionsOpen, bool DemoMode = false,
     string QuestionHashtag = "#communityevent", string? SubmissionSiteUrl = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? WallSiteUrl = null,
-    string? QuestionTopic = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EventPageUrl = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? WallSiteUrl = null);
 
 public sealed record SubmissionConfigDto(string Slug, string Name, bool DemoMode, string SubmissionToken, string? TurnstileSiteKey = null);
 

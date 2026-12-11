@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Skin = 'classic' | 'aurora' | 'aurora-pink'
 export const skinStorageKey = 'eventwall:skin'
-const defaultSkin: Skin = 'classic'
+const defaultSkin: Skin = 'aurora'
 export const skinOptions: { value: Skin; label: string }[] = [
   { value: 'classic', label: 'Classic' },
   { value: 'aurora', label: 'Aurora' },

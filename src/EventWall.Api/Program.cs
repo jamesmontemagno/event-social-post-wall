@@ -352,13 +352,12 @@ app.MapGet("/robots.txt", () => Results.Text("User-agent: *\nDisallow: /\n", "te
 
 if (!isSubmissionDeployment)
 {
-    var eventPageUrl = EventConfiguration.ParsePageUrl(builder.Configuration["Event:PageUrl"]);
     app.MapGet("/api/public/event", async (IDbContextFactory<EventWallDbContext> factory, CancellationToken cancellationToken) =>
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var settings = await EventSeeder.GetEventAsync(database, cancellationToken);
         return Results.Ok(new PublicEventDto(settings.Slug, settings.Name, settings.SubmissionsOpen,
-            demoMode, questionHashtag, submissionSiteUrl, wallSiteUrl, eventConfiguration.QuestionTopic, eventPageUrl));
+            demoMode, questionHashtag, submissionSiteUrl, wallSiteUrl));
     });
 }
 

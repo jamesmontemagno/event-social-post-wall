@@ -182,31 +182,6 @@ public sealed class SubmissionApiTests
     }
 
     [Fact]
-    public async Task Event_exposes_configured_design_topic_and_page_link_to_the_wall_and_admin()
-    {
-        await using var fixture = new Fixture();
-        var settings = new Dictionary<string, string>
-        {
-            ["Event:QuestionTopic"] = "Developer tools",
-            ["Event:PageUrl"] = "https://events.example.test/watch"
-        };
-        foreach (var role in new[] { "Public", "Admin" })
-        {
-            using var factory = new Factory(role, fixture.ConnectionString, fixture.Directory, settings: settings);
-            using var client = factory.CreateClient();
-            var info = await client.GetFromJsonAsync<JsonElement>("/api/public/event");
-            Assert.Equal("Developer tools", info.GetProperty("questionTopic").GetString());
-            Assert.Equal("https://events.example.test/watch", info.GetProperty("eventPageUrl").GetString());
-        }
-
-        using var defaultFactory = new Factory("Public", fixture.ConnectionString, fixture.Directory);
-        using var defaultClient = defaultFactory.CreateClient();
-        var fallback = await defaultClient.GetFromJsonAsync<JsonElement>("/api/public/event");
-        Assert.Equal(fallback.GetProperty("name").GetString(), fallback.GetProperty("questionTopic").GetString());
-        Assert.False(fallback.TryGetProperty("eventPageUrl", out _));
-    }
-
-    [Fact]
     public async Task Invalid_or_missing_admin_destinations_are_disabled()
     {
         await using var fixture = new Fixture();
