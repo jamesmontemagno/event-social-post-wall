@@ -118,7 +118,11 @@ describe('event wall', () => {
       expect(screen.getByRole('link', { name: 'Submit a question at questions.example.test (opens in a new tab)' }).getAttribute('href')).toBe('https://questions.example.test/')
       expect(screen.getByRole('heading', { level: 2, name: 'Ask live using #GitHubCopilotDay' })).toBeTruthy()
       const platforms = screen.getByRole('list', { name: 'Social platforms for live questions' })
-      for (const name of ['YouTube', 'X', 'Bluesky', 'Mastodon', 'Twitch']) expect(within(platforms).getByRole('img', { name })).toBeTruthy()
+      expect(within(platforms).getAllByRole('img').map(icon => icon.getAttribute('aria-label'))).toEqual(['X', 'Bluesky', 'Mastodon'])
+      expect(screen.getByRole('heading', { level: 2, name: 'Ask with #question' })).toBeTruthy()
+      const chat = screen.getByRole('list', { name: 'Live chat platforms for #question' })
+      expect(within(chat).getAllByRole('img').map(icon => icon.getAttribute('aria-label'))).toEqual(['YouTube'])
+      expect(screen.queryByRole('img', { name: 'Twitch' })).toBeNull()
       expect(screen.getByTestId('wall-divider')).toBeTruthy()
       expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
       expect(screen.queryByRole('button', { name: /pin post|immerse mode|sort/i })).toBeNull()
@@ -150,6 +154,16 @@ describe('event wall', () => {
       expect(within(dialog).getByRole('img', { name: 'Event portal' })).toBeTruthy()
       fireEvent.click(within(dialog).getByRole('button', { name: 'Close question' }))
       expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('labels posts older than a day with the month name and the time underneath', async () => {
+      const earlier: Post = { ...post, id: 'earlier', text: 'Earlier social question', sourceCreatedAtUtc: '2026-12-10T12:00:00Z' }
+      setupWall({ theme: 'copilotday' }, [earlier])
+      render(<App />)
+      const grid = await screen.findByRole('region', { name: 'Live questions' })
+      const stamp = await within(grid).findByLabelText(/^Posted Dec 10 at \d{1,2}:\d{2}\s(AM|PM)$/)
+      expect([...stamp.children].map(line => line.textContent)).toEqual(['Dec 10', expect.stringMatching(/^\d{1,2}:\d{2}\s(AM|PM)$/)])
+      expect(within(grid).queryByText('10/12/2026')).toBeNull()
     })
 
     it('counts queued posts and reveals only them on refresh while replaying the divider', async () => {

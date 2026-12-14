@@ -12,12 +12,11 @@ choose light/dark mode. Preferences are per browser. The generic rocket decorati
 respects reduced motion; expanded cards and immersive controls remain keyboard
 accessible. The Space Grotesk font is self-hosted.
 
-The runtime `Event__Theme` setting selects the event brand independently of the
-visitor's light/dark preference. It defaults to `dotnetconf`, preserving the
+The runtime `Event__Theme` setting selects the event brand. It defaults to `dotnetconf`, preserving the
 existing theme and styles. `copilotday` uses Primer Brand, Mona Sans, and a single
 GitHub Copilot style. The [Copilot Day Q&A page](getting-started.md#audience-q-a-design)
-uses a split form and a pausable Ducky divider. Existing user style preferences
-remain separate per event theme.
+uses a light-only split form and a pausable Ducky divider. Where theme controls
+are available, existing user style preferences remain separate per event theme.
 
 For GitHub Copilot Day, configure every role with the same event settings:
 
@@ -54,7 +53,7 @@ length posts rather than converting it into a marketing card grid.
 
 The wall has no decorative characters, pixel backdrops, or motion controls.
 The information footer remains available in normal and immersive views.
-Copilot Day has light/dark controls but no style dropdown. Icons use
+Copilot Day Wall and Admin have light/dark controls but no style dropdown. Icons use
 `@primer/octicons-react`; the Blazor questions site renders the matching SVG paths.
 
 The server renders each page title from `Event__Name`; Copilot Day uses titles such

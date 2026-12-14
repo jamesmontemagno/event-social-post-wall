@@ -47,15 +47,6 @@ test('imports without fetching or polling and bootstraps only on request', async
   assert.equal(calls[0].options.credentials, 'same-origin')
 })
 
-test('keeps the Primer color mode aligned with the Copilot Day theme', async t => {
-  const { client } = await fixture(t)
-  document.documentElement.dataset.eventTheme = 'copilotday'
-  client.toggleTheme()
-  assert.equal(document.documentElement.dataset.colorMode, 'light')
-  client.toggleTheme()
-  assert.equal(document.documentElement.dataset.colorMode, 'dark')
-})
-
 test('loads explicit open and paused status and rejects unknown availability', async t => {
   const { client } = await fixture(t)
   let requests = 0
@@ -213,23 +204,20 @@ test('uses the shared theme key and reports blocked preference storage', async t
   assert.equal(client.isLightTheme(), false)
 })
 
-test('submission defaults to light only for Copilot Day and honors saved preferences', async () => {
+test('.NET Conf submission defaults to dark and honors saved preferences', async () => {
   const script = await readFile(new URL('../../src/EventWall.Api/wwwroot/questions/theme-init.js', import.meta.url), 'utf8')
-  for (const [eventTheme, fallback] of [['copilotday', 'light'], ['dotnetconf', 'dark']]) {
-    for (const [saved, expected] of [[null, fallback], ['dark', 'dark'], ['light', 'light'], ['invalid', fallback]]) {
-      const dataset = { eventTheme }
-      runInNewContext(script, { document: { documentElement: { dataset } }, localStorage: { getItem: () => saved } })
-      assert.equal(dataset.theme, expected)
-      assert.equal(dataset.colorMode, eventTheme === 'copilotday' ? expected : undefined)
-    }
+  for (const [saved, expected] of [[null, 'dark'], ['dark', 'dark'], ['light', 'light'], ['invalid', 'dark']]) {
+    const dataset = {}
+    runInNewContext(script, { document: { documentElement: { dataset } }, localStorage: { getItem: () => saved } })
+    assert.equal(dataset.theme, expected)
   }
-  const document = { documentElement: { dataset: { eventTheme: 'copilotday' } } }
+  const document = { documentElement: { dataset: {} } }
   const warnings = []
   runInNewContext(script, {
     document, DOMException,
     localStorage: { getItem: () => { throw new DOMException('Blocked', 'SecurityError') } },
     console: { warn: (...args) => warnings.push(args) },
   })
-  assert.equal(document.documentElement.dataset.theme, 'light')
+  assert.equal(document.documentElement.dataset.theme, 'dark')
   assert.equal(warnings.length, 1)
 })

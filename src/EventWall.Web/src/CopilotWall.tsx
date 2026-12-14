@@ -12,7 +12,12 @@ import './CopilotWall.css'
 
 type QuestionAccent = 'green' | 'purple' | 'blue' | 'pink' | 'orange'
 const questionAccents: readonly QuestionAccent[] = ['green', 'purple', 'blue', 'pink', 'orange']
-const liveSources: readonly Source[] = ['YouTube', 'X', 'Bluesky', 'Mastodon', 'Twitch']
+const hashtagSources: readonly Source[] = ['X', 'Bluesky', 'Mastodon']
+const chatSources: readonly Source[] = ['YouTube']
+// Month names keep dates unambiguous; numeric day/month order reads differently by region.
+const postDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+const postTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
+const postDateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short' })
 
 function createQuestionAccents(count: number) {
   const accents: QuestionAccent[] = []
@@ -32,7 +37,7 @@ function postedAt(post: Post) {
 function timeAgo(posted: string, now: number) {
   const minutes = Math.max(0, Math.floor((now - new Date(posted).getTime()) / 60_000))
   if (minutes === 0) return 'Just now'
-  if (minutes >= 1440) return new Date(posted).toLocaleDateString('en-GB')
+  if (minutes >= 1440) return null
   const unit = minutes < 60 ? 'minute' : 'hour'
   const amount = unit === 'minute' ? minutes : Math.floor(minutes / 60)
   return new Intl.RelativeTimeFormat('en', { numeric: 'always', style: 'narrow' }).format(-amount, unit)
@@ -40,16 +45,19 @@ function timeAgo(posted: string, now: number) {
 
 function QuestionMetadata({ post, now }: { post: Post; now?: number }) {
   const posted = postedAt(post)
-  const timeText = now === undefined ? new Date(posted).toLocaleDateString('en-GB') : timeAgo(posted, now)
+  const postedDate = new Date(posted)
+  const relative = now === undefined ? null : timeAgo(posted, now)
+  const date = postDate.format(postedDate)
+  const time = postTime.format(postedDate)
   const local = post.source === 'Portal' || post.source === 'Manual'
   return <div className="cdw-question-meta">
     <div className="cdw-question-byline">
       <span className="cdw-question-identity"><PostIdentity post={post} /></span>
       <Text as="p" variant="muted" size="100" className="cdw-question-author">{post.authorName}</Text>
     </div>
-    <time className="cdw-question-date" dateTime={posted} aria-label={`${local ? 'Submitted' : 'Posted'} ${timeText}`}
-      title={new Date(posted).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}>
-      {timeText}
+    <time className="cdw-question-date" dateTime={posted}
+      aria-label={`${local ? 'Submitted' : 'Posted'} ${relative ?? `${date} at ${time}`}`} title={postDateTime.format(postedDate)}>
+      {relative ?? <><span>{date}</span><span>{time}</span></>}
     </time>
   </div>
 }
@@ -230,14 +238,24 @@ function LiveWallHero({ event, refreshKey }: { event: EventInfo | null; refreshK
         </Hero>
       </Grid.Column>
       <Grid.Column span={{ xsmall: 12, large: 6 }} className="cdw-hero-social-column">
-        <section className="cdw-live-prompt" aria-labelledby="cdw-ask-live-heading">
-          <Heading as="h2" size="6" id="cdw-ask-live-heading" className="cdw-live-prompt-heading">
-            Ask live using <span className="cdw-hashtag">{event?.questionHashtag ?? '#communityevent'}</span>
-          </Heading>
-          <ul className="cdw-live-prompt-socials" aria-label="Social platforms for live questions">
-            {liveSources.map(source => <li key={source} className="cdw-live-prompt-icon"><SourceIcon source={source} /></li>)}
-          </ul>
-        </section>
+        <div className="cdw-live-prompts">
+          <section className="cdw-live-prompt" aria-labelledby="cdw-ask-live-heading">
+            <Heading as="h2" size="6" id="cdw-ask-live-heading" className="cdw-live-prompt-heading">
+              Ask live using <span className="cdw-hashtag">{event?.questionHashtag ?? '#communityevent'}</span>
+            </Heading>
+            <ul className="cdw-live-prompt-socials" aria-label="Social platforms for live questions">
+              {hashtagSources.map(source => <li key={source} className="cdw-live-prompt-icon"><SourceIcon source={source} /></li>)}
+            </ul>
+          </section>
+          <section className="cdw-live-prompt" aria-labelledby="cdw-ask-chat-heading">
+            <Heading as="h2" size="6" id="cdw-ask-chat-heading" className="cdw-live-prompt-heading">
+              Ask with <span className="cdw-hashtag">#question</span>
+            </Heading>
+            <ul className="cdw-live-prompt-socials" aria-label="Live chat platforms for #question">
+              {chatSources.map(source => <li key={source} className="cdw-live-prompt-icon"><SourceIcon source={source} /></li>)}
+            </ul>
+          </section>
+        </div>
       </Grid.Column>
     </Grid>
     <div key={refreshKey} className="cdw-color-divider" data-testid="wall-divider" aria-hidden="true">

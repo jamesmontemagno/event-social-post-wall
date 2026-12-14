@@ -96,7 +96,8 @@ try {
   await page.goto(`${PUBLIC}/?view=submit`)
   await page.getByLabel('Your question', { exact: true }).waitFor()
   assert.equal(new URL(page.url()).origin, new URL(SUBMISSION).origin)
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark', 'Questions use an independent origin preference')
+  const copilotDay = await page.locator('html').getAttribute('data-event-theme') === 'copilotday'
+  assert.equal(await page.locator('html').getAttribute('data-theme'), copilotDay ? 'light' : 'dark')
   await page.getByRole('link', { name: 'Third-party licenses and notices' }).waitFor()
   const text = `Azure rehearsal ${randomUUID()} <script>alert('never execute')</script>`
   assert.equal((await publicRequest.post(`${PUBLIC}/api/public/submissions`, { data: { text } })).status(), 404)

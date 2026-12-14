@@ -176,10 +176,12 @@ public sealed class SubmissionApiTests
         Assert.Equal(isCopilotDay, html.Contains("src=\"questions/questions-design", StringComparison.Ordinal));
         Assert.Equal(!isCopilotDay, html.Contains("question-netbot", StringComparison.Ordinal));
         Assert.Contains($"questions/questions-{theme}", html);
-        Assert.Contains("Light theme", html);
+        Assert.Equal(!isCopilotDay, html.Contains("aria-label=\"Light theme\"", StringComparison.Ordinal));
+        Assert.Equal(!isCopilotDay, html.Contains("src=\"questions/theme-init", StringComparison.Ordinal));
+        Assert.Equal(isCopilotDay, html.Contains("data-theme=\"light\" data-color-mode=\"light\"", StringComparison.Ordinal));
         Assert.DoesNotContain("copilot-day-2026-12.webp", html);
         Assert.Equal(isCopilotDay ? "Ask a question · Community Event" : "Community Event Questions", SiteShellTests.Title(html));
-        Assert.Equal(isCopilotDay ? "#000000" : "#0d0628", SiteShellTests.Meta(html, "name", "theme-color"));
+        Assert.Equal(isCopilotDay ? "#ffffff" : "#0d0628", SiteShellTests.Meta(html, "name", "theme-color"));
         Assert.Equal("http://localhost/", SiteShellTests.Meta(html, "property", "og:url"));
         Assert.Equal(isCopilotDay ? "summary_large_image" : "summary", SiteShellTests.Meta(html, "name", "twitter:card"));
         var image = SiteShellTests.Meta(html, "property", "og:image");
@@ -194,31 +196,40 @@ public sealed class SubmissionApiTests
     }
 
     [Theory]
-    [InlineData(-2, 2, "Watch live")]
-    [InlineData(2, 4, "Register for Community Event")]
-    [InlineData(-4, -2, null)]
-    public async Task Question_page_advertises_its_custom_domain_and_phase_aware_event_link(int startHours, int endHours, string? label)
+    [InlineData("copilotday", 15, -2, "Join GitHub Copilot Day<br>live on December 15th")]
+    [InlineData("copilotday", 21, -2, "Join GitHub Copilot Day<br>live on December 21st")]
+    [InlineData("copilotday", 11, -2, "Join GitHub Copilot Day<br>live on December 11th")]
+    [InlineData("copilotday", 15, 2, "Watch live")]
+    [InlineData("copilotday", 15, 6, null)]
+    [InlineData("copilotday", null, -2, "Register for GitHub Copilot Day")]
+    [InlineData("dotnetconf", 15, -2, "Register for GitHub Copilot Day")]
+    public async Task Question_page_advertises_its_custom_domain_and_phase_aware_event_link(
+        string theme, int? startDay, int hoursFromStart, string? label)
     {
         await using var fixture = new Fixture(initialize: false);
-        var now = DateTime.UtcNow;
+        var start = new DateTimeOffset(2026, 12, startDay ?? 15, 16, 0, 0, TimeSpan.Zero);
         using var factory = new Factory("Submission", fixture.ConnectionString, fixture.Directory,
             submissionSiteUrl: "https://questions.example/",
             settings: new Dictionary<string, string>
             {
-                ["Event:Theme"] = "copilotday",
-                ["Event:StartsAtUtc"] = now.AddHours(startHours).ToString("O"),
-                ["Event:EndsAtUtc"] = now.AddHours(endHours).ToString("O"),
+                ["Event:Theme"] = theme,
+                ["Event:Name"] = "GitHub Copilot Day",
+                ["Event:StartsAtUtc"] = startDay is null ? "" : start.ToString("O"),
+                ["Event:EndsAtUtc"] = start.AddHours(4).ToString("O"),
                 ["Event:RegistrationUrl"] = "https://register.example/event",
             });
-        using var client = factory.CreateClient();
+        using var timedFactory = factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddSingleton<TimeProvider>(new FixedTimeProvider(start.AddHours(hoursFromStart)))));
+        using var client = timedFactory.CreateClient();
 
         var html = await client.GetStringAsync("/");
 
         Assert.Equal("https://questions.example/", SiteShellTests.Meta(html, "property", "og:url"));
         Assert.Contains("<link rel=\"canonical\" href=\"https://questions.example/\">", html);
-        Assert.StartsWith("https://questions.example/copilotday/social-card", SiteShellTests.Meta(html, "property", "og:image"));
+        if (theme == "copilotday")
+            Assert.StartsWith("https://questions.example/copilotday/social-card", SiteShellTests.Meta(html, "property", "og:image"));
         Assert.Equal(label is not null, html.Contains("href=\"https://register.example/event\"", StringComparison.Ordinal));
-        if (label is not null) Assert.Contains(label, html);
+        if (label is not null) Assert.Contains($"<span>{label}</span>", html);
         Assert.Equal(label == "Watch live", html.Contains("question-live-dot", StringComparison.Ordinal));
     }
 
@@ -631,6 +642,11 @@ public sealed class SubmissionApiTests
             if (separateClientIps) builder.ConfigureServices(services =>
                 services.AddSingleton<IStartupFilter, SeparateClientIps>());
         }
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 
     private sealed class FakeTurnstile(Func<IReadOnlyDictionary<string, string>, object> respond) : HttpMessageHandler

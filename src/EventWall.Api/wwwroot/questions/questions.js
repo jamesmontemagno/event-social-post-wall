@@ -58,9 +58,6 @@ export function isLightTheme() {
 export function toggleTheme() {
   const light = !isLightTheme()
   document.documentElement.dataset.theme = light ? 'light' : 'dark'
-  if (document.documentElement.dataset.eventTheme === 'copilotday') {
-    document.documentElement.dataset.colorMode = document.documentElement.dataset.theme
-  }
   try {
     localStorage.setItem('eventwall:theme', light ? 'light' : 'dark')
     return { light, error: null }

@@ -1,6 +1,5 @@
 const root = document.documentElement
-const copilotDay = root.dataset.eventTheme === 'copilotday'
-let theme = copilotDay ? 'light' : 'dark'
+let theme = 'dark'
 try {
   const saved = localStorage.getItem('eventwall:theme')
   if (saved === 'dark' || saved === 'light') theme = saved
@@ -9,4 +8,3 @@ try {
   console.warn('Could not read the saved color theme.', error.name)
 }
 root.dataset.theme = theme
-if (copilotDay) root.dataset.colorMode = theme

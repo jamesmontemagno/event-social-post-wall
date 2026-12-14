@@ -7,7 +7,9 @@
 <!DOCTYPE html>
 <html lang="en" data-event-theme="@EventSettings.Theme"
       data-skin="@(EventSettings.Theme == "dotnetconf" ? "aurora" : null)"
-      data-copilot-skin="@(EventSettings.Theme == "copilotday" ? "copilotday" : null)">
+      data-copilot-skin="@(IsCopilotDay ? "copilotday" : null)"
+      data-theme="@(IsCopilotDay ? "light" : null)"
+      data-color-mode="@(IsCopilotDay ? "light" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,13 +23,13 @@
         @((MarkupString)SiteShell.HeadTags(Metadata, SiteShell.Origin(HttpContext.Request, Environment.IsDevelopment(), Site.CanonicalOrigin), path => Assets[path]))
     }
     <ResourcePreloader />
-    @if (EventSettings.Theme == "copilotday")
+    @if (IsCopilotDay)
     {
         <link rel="stylesheet" href="@Assets["copilotday/primer.css"]" />
     }
     <link rel="stylesheet" href="@Assets["questions/theme.css"]" />
     <link rel="stylesheet" href="@Assets["questions/questions.css"]" />
-    @if (EventSettings.Theme == "copilotday")
+    @if (IsCopilotDay)
     {
         <link rel="stylesheet" href="@Assets["questions/questions-copilotday.css"]" />
     }
@@ -36,8 +38,8 @@
         <link rel="stylesheet" href="@Assets["questions/skin.css"]" />
         <link rel="stylesheet" href="@Assets["questions/questions-dotnetconf.css"]" />
         <link rel="stylesheet" href="@Assets["questions/footer.css"]" />
+        <script src="@Assets["questions/theme-init.js"]"></script>
     }
-    <script src="@Assets["questions/theme-init.js"]"></script>
     <ImportMap />
     <HeadOutlet />
 </head>
@@ -51,7 +53,7 @@
     </div>
     <noscript><p class="question-browser-warning">Enable JavaScript to connect to the question page.</p></noscript>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
-    @if (EventSettings.Theme == "copilotday")
+    @if (IsCopilotDay)
     {
         <script type="module" src="@Assets["questions/questions-design.js"]"></script>
     }
@@ -60,5 +62,6 @@
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private bool IsCopilotDay => EventSettings.Theme == "copilotday";
     private SiteMetadata Metadata => SiteShell.Describe(SiteRole.Submission, EventSettings);
 }

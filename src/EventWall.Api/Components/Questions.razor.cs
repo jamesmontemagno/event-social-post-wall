@@ -1,3 +1,4 @@
+using System.Globalization;
 using EventWall.Api.Models;
 using EventWall.Api.Services;
 using Microsoft.AspNetCore.Components;
@@ -43,6 +44,18 @@ public partial class Questions : IAsyncDisposable
     private string? EventPageUrl;
     private EventPhase phase;
     private bool ShowEventLink => EventSettings.RegistrationUrl is not null && phase != EventPhase.Ended;
+
+    private static string FormatEventDate(DateTime date)
+    {
+        var suffix = date.Day is >= 11 and <= 13 ? "th" : (date.Day % 10) switch
+        {
+            1 => "st",
+            2 => "nd",
+            3 => "rd",
+            _ => "th",
+        };
+        return date.ToString("MMMM d", CultureInfo.InvariantCulture) + suffix;
+    }
 
     protected override void OnInitialized()
     {
@@ -117,7 +130,8 @@ public partial class Questions : IAsyncDisposable
         try
         {
             browser ??= await JavaScript.InvokeAsync<IJSObjectReference>("import", "/" + Assets["questions/questions.js"]);
-            lightTheme = await browser.InvokeAsync<bool>("isLightTheme");
+            if (!IsCopilotDay)
+                lightTheme = await browser.InvokeAsync<bool>("isLightTheme");
             var draft = await browser.InvokeAsync<BrowserDraft?>("restoreDraft");
             if (draft is not null)
             {

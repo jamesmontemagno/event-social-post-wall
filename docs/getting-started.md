@@ -84,7 +84,7 @@ preserved. Demo posts are fictional, and no provider API calls are made.
 ### Audience Q&A design
 
 With `Event__Theme=copilotday`, the Submission site uses the split-form
-Q&A design and defaults to light unless the visitor saved a dark preference.
+Q&A design in light mode only, regardless of the visitor's saved theme.
 The Ducky divider respects reduced motion and includes a keyboard-operable
 pause control. Its motion pauses offscreen and in hidden tabs. The default
 `dotnetconf` experience, React wall and staff console are unchanged.
@@ -93,8 +93,12 @@ Set `Event__QuestionTopic` and `Event__PageUrl` on the **Submission** deployment
 alongside the existing `Event__Name` and `Event__QuestionHashtag` settings.
 The topic falls back to the event name. The optional **Visit event page** header
 link requires an absolute HTTPS URL without credentials or control characters.
-`Event__RegistrationUrl` separately controls the **Register** / **Watch live** link
-in the introduction. These settings do not enable collection or change moderation.
+`Event__RegistrationUrl` separately controls the event link in the introduction.
+Before the start, Copilot Day displays **Join {event name}** and **live on {date}**
+on two lines using the date from `Event__StartsAtUtc`. Without a start date, or
+with the .NET Conf theme, it says **Register for {event name}**. The link switches
+to **Watch live** at the start and is hidden at the end. These settings do not
+enable collection or change moderation.
 
 To match the supplied Copilot Day prototype, configure:
 

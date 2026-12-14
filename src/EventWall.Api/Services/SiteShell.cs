@@ -35,7 +35,7 @@ public static partial class SiteShell
             SiteRole.Submission => new(configuration.Theme,
                 copilot ? $"Ask a question · {name}" : $"{name} Questions",
                 "Ask the event team a question. Every question is reviewed before publication.",
-                themeColor, icon, NoIndex: false, socialImage, socialAlt),
+                copilot ? "#ffffff" : themeColor, icon, NoIndex: false, socialImage, socialAlt),
             _ => new(configuration.Theme,
                 copilot ? $"Live wall · {name}" : $"{name} | COMMUNITY WALL",
                 $"Approved questions and moments from {name}.", themeColor, icon, NoIndex: false, socialImage, socialAlt),

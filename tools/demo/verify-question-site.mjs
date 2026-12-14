@@ -165,8 +165,12 @@ try {
   assert.ok(await page.getByRole('link', { name: 'Third-party licenses and notices' }).isVisible())
   const output = process.env.DEMO_OUTPUT
   if (output) await fs.mkdir(output, { recursive: true })
-  for (const theme of ['dark', 'light']) {
-    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.getByRole('button', { name: 'Light theme' }).click()
+  const copilotDay = await page.locator('html').getAttribute('data-event-theme') === 'copilotday'
+  const toggle = page.getByRole('button', { name: 'Light theme' })
+  assert.equal(await toggle.count(), copilotDay ? 0 : 1)
+  for (const theme of copilotDay ? ['light'] : ['dark', 'light']) {
+    if (!copilotDay && await page.locator('html').getAttribute('data-theme') !== theme) await toggle.click()
+    await page.waitForSelector(`html[data-theme="${theme}"]`)
     for (const width of [1440, 390, 340]) {
       await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `No question overflow at ${width}px`)

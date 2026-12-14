@@ -6,7 +6,8 @@ import { chromium } from 'playwright-core'
 const origin = process.env.EVENTWALL_SUBMISSION_URL ?? 'http://127.0.0.1:5082'
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'msedge', headless: true })
 try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark' })
+  await context.addInitScript(() => localStorage.setItem('eventwall:theme', 'dark'))
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -20,12 +21,10 @@ try {
   await page.getByLabel('Your question', { exact: true }).waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.locator('html').getAttribute('data-event-theme'), 'copilotday', 'Set Event__Theme=copilotday on Submission')
-  const toggle = page.getByRole('button', { name: 'Light theme' })
-  assert.equal(await toggle.getAttribute('aria-pressed'), 'true')
-  await toggle.click()
-  await page.waitForSelector('html[data-theme="dark"][data-color-mode="dark"]')
-  await toggle.click()
-  await page.waitForSelector('html[data-theme="light"][data-color-mode="light"]')
+  assert.equal(await page.locator('html[data-theme="light"][data-color-mode="light"]').count(), 1)
+  assert.equal(await page.getByRole('button', { name: 'Light theme' }).count(), 0)
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'light only')
+  assert.equal(await page.evaluate(() => localStorage.getItem('eventwall:theme')), 'dark')
   const divider = page.locator('question-divider')
   await page.waitForFunction(() => document.querySelector('question-divider')?.dataset.motionActive === 'true')
   await page.waitForFunction(() => document.querySelector('question-divider')?.style.getPropertyValue('--reveal-front') === '2000')

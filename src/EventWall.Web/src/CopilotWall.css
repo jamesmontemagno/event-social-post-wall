@@ -227,6 +227,14 @@
 
 .cdw-hero-social-column { border-block-start: var(--wall-hero-rule); }
 
+.cdw-live-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-24) var(--base-size-48);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
 .cdw-live-prompt {
   display: grid;
   justify-items: start;
@@ -500,6 +508,8 @@
 .cdw-question-card .cdw-question-byline { flex-basis: 0; }
 
 .cdw-question-date {
+  display: grid;
+  justify-items: end;
   color: var(--brand-color-text-muted);
   font-family: var(--brand-fontStack-monospace);
   font-size: 12px;
@@ -917,6 +927,6 @@
     row-gap: 0;
   }
 
-  .cdw-dialog-header .cdw-question-date { margin-inline-start: calc(44px + var(--base-size-12)); }
+  .cdw-dialog-header .cdw-question-date { justify-items: start; margin-inline-start: calc(44px + var(--base-size-12)); }
   .cdw-question-grid { grid-template-columns: minmax(0, 1fr); }
 }
