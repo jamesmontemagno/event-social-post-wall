@@ -26,7 +26,7 @@ public static partial class SiteShell
         // The question site only ships the Copilot Day brand assets; the React builds ship favicon.svg.
         var icon = copilot ? "copilotday/favicon.svg" : role == SiteRole.Submission ? null : "favicon.svg";
         var socialImage = copilot ? "copilotday/social-card.png" : null;
-        var socialAlt = copilot ? "GitHub logo with the words Turn ideas into reality." : null;
+        var socialAlt = copilot ? "GitHub Copilot Day logo above the Copilot duck on a staircase of green tiles." : null;
         return role switch
         {
             SiteRole.Admin => new(configuration.Theme,

@@ -59,7 +59,8 @@ Copilot Day Wall and Admin have light/dark controls but no style dropdown. Icons
 The server renders each page title from `Event__Name`; Copilot Day uses titles such
 as "Live wall · GitHub Copilot Day" and "Ask a question · GitHub Copilot Day".
 Public and Submission emit Open Graph/Twitter tags. Copilot Day adds a GitHub
-favicon and a generic social card that does not name the event. Admin omits
+favicon and the GitHub Copilot Day social card from the event page (no date, so
+it works for any edition). Admin omits
 sharing tags and always sends `noindex`.
 
 Use the [public Primer Brand documentation](https://primer.style/brand/) for
