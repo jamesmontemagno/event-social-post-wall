@@ -351,10 +351,11 @@ function Wall({ event, copilotWall = false }: { event: EventInfo | null; copilot
     void loadWall('sort', next, revision, items, highlighted)
   }
 
-  const copilotItems = useMemo(() => [...items].sort((a, b) => compareWallPosts(a, b, 'post')), [items])
+  const copilotItems = useMemo(() => items.filter(item => !pins.includes(item.id))
+    .sort((a, b) => compareWallPosts(a, b, 'post')), [items, pins])
   if (copilotWall) {
-    return <CopilotWall event={event} items={copilotItems} promos={promos} newCount={newCount} offline={offline}
-      error={error} loading={loading} onRefresh={() => loadWall('refresh', sortBy, revision, items, highlighted)} />
+    return <CopilotWall event={event} items={copilotItems} pinnedItems={pinnedItems} promos={promos} newCount={newCount} offline={offline}
+      error={error} loading={loading} onTogglePin={togglePin} onRefresh={() => loadWall('refresh', sortBy, revision, items, highlighted)} />
   }
 
   const renderCard = (post: Post, pinned: boolean) => {

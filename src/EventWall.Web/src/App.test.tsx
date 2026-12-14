@@ -125,7 +125,7 @@ describe('event wall', () => {
       expect(screen.queryByRole('img', { name: 'Twitch' })).toBeNull()
       expect(screen.getByTestId('wall-divider')).toBeTruthy()
       expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
-      expect(screen.queryByRole('button', { name: /pin post|immerse mode|sort/i })).toBeNull()
+      expect(screen.queryByRole('button', { name: /immerse mode|sort/i })).toBeNull()
       expect(screen.queryByTestId('netbot-flyby')).toBeNull()
       expect(document.title).toBe('Live wall · Community Event')
     })
@@ -142,7 +142,7 @@ describe('event wall', () => {
       expect(within(grid).getByLabelText('Submitted 5m ago')).toBeTruthy()
       expect(within(grid).getByLabelText('Posted 1h ago')).toBeTruthy()
       expect(within(grid).queryByText(/^new$/i)).toBeNull()
-      expect(within(grid).queryByRole('button', { name: /like|pin/i })).toBeNull()
+      expect(within(grid).queryByRole('button', { name: /like/i })).toBeNull()
       const card = within(grid).getByText('Newest portal question').closest('article')!
       expect(card.getAttribute('data-accent')).toMatch(/^(green|purple|blue|pink|orange)$/)
       expect(within(card).getByRole('img', { name: 'GitHub Copilot Day question icon' })).toBeTruthy()
@@ -212,6 +212,49 @@ describe('event wall', () => {
       cleanup()
       render(<App />)
       expect((await screen.findByRole('button', { name: 'Toggle promos' })).getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('pins questions into the promo lane as promo-style cards ahead of promos', async () => {
+      const second: Post = { ...post, id: 'two', text: 'Second question', receivedAtUtc: minutesAgo(10) }
+      const { state } = setupWall({ theme: 'copilotday' }, [post, second])
+      state.promos = [promo('survey', 'Developer survey')]
+      render(<App />)
+      const card = (await screen.findByText('How can I get started with .NET?')).closest('article')!
+      fireEvent.click(within(card).getByRole('button', { name: 'Pin post' }))
+      const pinned = await screen.findByRole('region', { name: 'Pinned posts' })
+      const pinnedCard = within(pinned).getByRole('article', { name: 'How can I get started with .NET?' })
+      expect(pinnedCard.classList.contains('cdw-promo-card')).toBe(true)
+      expect(within(pinnedCard).getByRole('button', { name: 'Unpin post' }).getAttribute('aria-pressed')).toBe('true')
+      expect(document.activeElement).toBe(within(pinnedCard).getByRole('button', { name: 'How can I get started with .NET?' }))
+      expect(cardTitles()).toEqual(['Second question'])
+      expect(pinned.compareDocumentPosition(screen.getByRole('region', { name: 'Promotional blurbs' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(JSON.parse(localStorage.getItem('eventwall:pins:communityevent') ?? '[]')).toEqual(['one'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle promos' }))
+      expect(screen.queryByRole('region', { name: 'Promotional blurbs' })).toBeNull()
+      expect(screen.getByRole('region', { name: 'Pinned posts' })).toBeTruthy()
+
+      fireEvent.click(within(pinnedCard).getByRole('button', { name: 'Unpin post' }))
+      expect(screen.queryByRole('region', { name: 'Pinned posts' })).toBeNull()
+      expect(cardTitles()).toEqual(['How can I get started with .NET?', 'Second question'])
+    })
+
+    it('pins and unpins from the question dialog', async () => {
+      setupWall({ theme: 'copilotday' })
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: 'How can I get started with .NET?' }))
+      const dialog = screen.getByRole('dialog', { name: 'Question from Community member' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Pin post' }))
+      expect(within(dialog).getByRole('button', { name: 'Unpin post' }).getAttribute('aria-pressed')).toBe('true')
+      expect(await screen.findByRole('region', { name: 'Pinned posts' })).toBeTruthy()
+      expect(screen.queryByText('Room for a great question. Approved questions will appear here.')).toBeNull()
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close question' }))
+      const pinned = screen.getByRole('region', { name: 'Pinned posts' })
+      expect(document.activeElement).toBe(within(pinned).getByRole('button', { name: 'How can I get started with .NET?' }))
+      fireEvent.click(document.activeElement!)
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpin post' }))
+      expect(screen.queryByRole('region', { name: 'Pinned posts' })).toBeNull()
+      expect(cardTitles()).toEqual(['How can I get started with .NET?'])
     })
 
     it('enters native fullscreen from the immersive control and follows browser exits', async () => {

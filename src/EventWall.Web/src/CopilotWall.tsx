@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { MouseEvent, SyntheticEvent } from 'react'
-import { GiftIcon, LinkExternalIcon, ScreenFullIcon, ScreenNormalIcon, XIcon } from '@primer/octicons-react'
+import type { MouseEvent, ReactNode, SyntheticEvent } from 'react'
+import { GiftIcon, LinkExternalIcon, PinFillIcon, PinIcon, ScreenFullIcon, ScreenNormalIcon, XIcon } from '@primer/octicons-react'
 import { Button, Grid, Heading, Hero, SubdomainNavBar, Text, ThemeProvider } from '@primer/react-brand/esm'
 import { QRCodeSVG } from 'qrcode.react'
 import type { EventInfo, Post, Promo, Source } from './shared'
@@ -43,23 +43,37 @@ function timeAgo(posted: string, now: number) {
   return new Intl.RelativeTimeFormat('en', { numeric: 'always', style: 'narrow' }).format(-amount, unit)
 }
 
-function QuestionMetadata({ post, now }: { post: Post; now?: number }) {
+function QuestionMetadata({ post, now, action }: { post: Post; now?: number; action?: ReactNode }) {
   const posted = postedAt(post)
   const postedDate = new Date(posted)
   const relative = now === undefined ? null : timeAgo(posted, now)
   const date = postDate.format(postedDate)
   const time = postTime.format(postedDate)
   const local = post.source === 'Portal' || post.source === 'Manual'
+  const stamp = <time className="cdw-question-date" dateTime={posted}
+    aria-label={`${local ? 'Submitted' : 'Posted'} ${relative ?? `${date} at ${time}`}`} title={postDateTime.format(postedDate)}>
+    {relative ?? <><span>{date}</span><span>{time}</span></>}
+  </time>
   return <div className="cdw-question-meta">
     <div className="cdw-question-byline">
       <span className="cdw-question-identity"><PostIdentity post={post} /></span>
       <Text as="p" variant="muted" size="100" className="cdw-question-author">{post.authorName}</Text>
     </div>
-    <time className="cdw-question-date" dateTime={posted}
-      aria-label={`${local ? 'Submitted' : 'Posted'} ${relative ?? `${date} at ${time}`}`} title={postDateTime.format(postedDate)}>
-      {relative ?? <><span>{date}</span><span>{time}</span></>}
-    </time>
+    {action ? <div className="cdw-question-corner">{stamp}{action}</div> : stamp}
   </div>
+}
+
+function PinToggle({ pinned, onToggle }: { pinned: boolean; onToggle: () => void }) {
+  const Icon = pinned ? PinFillIcon : PinIcon
+  return <button type="button" className="cdw-pin-button" aria-pressed={pinned} aria-label={pinned ? 'Unpin post' : 'Pin post'}
+    title={pinned ? 'Unpin from the top of the wall' : 'Pin to the top of the wall'} onClick={onToggle}>
+    <Icon size={16} aria-hidden="true" />
+  </button>
+}
+
+function focusPostOpen(root: HTMLElement | null, id: string) {
+  const target = [...(root?.querySelectorAll<HTMLButtonElement>('[data-post-open]') ?? [])].find(button => button.dataset.postOpen === id)
+  target?.focus({ preventScroll: true })
 }
 
 function useModal(onClose: () => void) {
@@ -76,7 +90,13 @@ function useModal(onClose: () => void) {
   }
 }
 
-function QuestionDialog({ post, accent, onClose }: { post: Post; accent: QuestionAccent; onClose: () => void }) {
+function QuestionDialog({ post, accent, pinned, onTogglePin, onClose }: {
+  post: Post
+  accent: QuestionAccent
+  pinned: boolean
+  onTogglePin: () => void
+  onClose: () => void
+}) {
   const modal = useModal(onClose)
   const text = formatWallPostText(post.text)
   return <dialog {...modal} className="cdw-dialog" data-accent={accent} aria-label={`Question from ${post.authorName}`}
@@ -90,13 +110,17 @@ function QuestionDialog({ post, accent, onClose }: { post: Post; accent: Questio
     <div className="cdw-dialog-body">
       {text && <p id="cdw-expanded-question-text" className="cdw-question-full-text">{text}</p>}
       <div className="cdw-dialog-media"><PostImages post={post} expanded /></div>
-      {post.sourceUrl && <div className="cdw-dialog-actions">
-        <a className="cdw-question-source-link" href={post.sourceUrl} target="_blank" rel="noreferrer">
+      <div className="cdw-dialog-actions">
+        {post.sourceUrl && <a className="cdw-question-source-link" href={post.sourceUrl} target="_blank" rel="noreferrer">
           Open original post
           <LinkExternalIcon size={16} aria-hidden="true" />
           <span className="visually-hidden"> (opens in a new tab)</span>
-        </a>
-      </div>}
+        </a>}
+        <Button type="button" variant="secondary" size="small" className="cdw-dialog-pin" aria-pressed={pinned}
+          leadingVisual={pinned ? <PinFillIcon size={16} /> : <PinIcon size={16} />} onClick={onTogglePin}>
+          {pinned ? 'Unpin post' : 'Pin post'}
+        </Button>
+      </div>
     </div>
   </dialog>
 }
@@ -148,6 +172,35 @@ function WallPromoCards({ promos }: { promos: Promo[] }) {
       setSelectedId(null)
       trigger.current?.focus()
     }} />}
+  </section>
+}
+
+function WallPinnedCards({ posts, onOpen, onUnpin }: {
+  posts: Post[]
+  onOpen: (post: Post, trigger: HTMLButtonElement) => void
+  onUnpin: (id: string) => void
+}) {
+  return <section className="cdw-pinned" aria-label="Pinned posts">
+    <div className="cdw-promo-cards" data-count={Math.min(posts.length, 2)}>
+      {posts.map(post => {
+        const text = formatWallPostText(post.text)
+        return <article key={post.id} className="cdw-question-card cdw-promo-card cdw-pinned-card" aria-labelledby={`wall-pinned-${post.id}`}>
+          <div className="cdw-question-face cdw-promo-face">
+            <span className="cdw-question-identity"><PostIdentity post={post} /></span>
+            <div className="cdw-pinned-copy">
+              <Text as="p" variant="muted" size="100" className="cdw-question-author">{post.authorName}</Text>
+              <Heading as="h3" size="6" id={`wall-pinned-${post.id}`} className="cdw-promo-title">
+                <button type="button" className="cdw-question-open" data-post-open={post.id} aria-haspopup="dialog"
+                  aria-label={text ? undefined : `Open post by ${post.authorName}`} onClick={event => onOpen(post, event.currentTarget)}>
+                  <span className="cdw-pinned-excerpt">{text}</span>
+                </button>
+              </Heading>
+            </div>
+            <PinToggle pinned onToggle={() => onUnpin(post.id)} />
+          </div>
+        </article>
+      })}
+    </div>
   </section>
 }
 
@@ -272,15 +325,17 @@ function readPromoPreference(key: string) {
   }
 }
 
-export default function CopilotWall({ event, items, promos, newCount, offline, error, loading, onRefresh }: {
+export default function CopilotWall({ event, items, pinnedItems, promos, newCount, offline, error, loading, onRefresh, onTogglePin }: {
   event: EventInfo | null
   items: Post[]
+  pinnedItems: Post[]
   promos: Promo[]
   newCount: number
   offline: boolean
   error: string
   loading: boolean
   onRefresh: () => Promise<void> | void
+  onTogglePin: (id: string) => void
 }) {
   const promoKey = `eventwall:promos:${event?.slug ?? 'communityevent'}`
   const [promosVisible, setPromosVisible] = useState(() => readPromoPreference(promoKey))
@@ -288,15 +343,29 @@ export default function CopilotWall({ event, items, promos, newCount, offline, e
   const [entered, setEntered] = useState(() => !('IntersectionObserver' in window))
   const [expanded, setExpanded] = useState<{ id: string; accent: QuestionAccent } | null>(null)
   const [now, setNow] = useState(() => Date.now())
+  const page = useRef<HTMLDivElement>(null)
   const grid = useRef<HTMLDivElement>(null)
   const expandedTrigger = useRef<HTMLButtonElement | null>(null)
+  const pendingFocus = useRef<string | null>(null)
   const accents = useMemo(() => createQuestionAccents(items.length), [items.length])
-  const expandedPost = expanded ? items.find(post => post.id === expanded.id) : undefined
+  const expandedPost = expanded
+    ? pinnedItems.find(post => post.id === expanded.id) ?? items.find(post => post.id === expanded.id)
+    : undefined
+  const promosShown = promosVisible && promos.length > 0
+  const laneVisible = promosShown || pinnedItems.length > 0
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000)
     return () => window.clearInterval(timer)
   }, [])
+
+  // Keep keyboard focus on a post as pinning moves it between the lane and the grid.
+  useEffect(() => {
+    const id = pendingFocus.current
+    if (!id) return
+    pendingFocus.current = null
+    focusPostOpen(page.current, id)
+  }, [items, pinnedItems])
 
   useEffect(() => {
     const element = grid.current
@@ -323,29 +392,40 @@ export default function CopilotWall({ event, items, promos, newCount, offline, e
     setRefreshKey(current => current + 1)
   }
 
-  return <div className="cdw-page">
+  function togglePinFromCard(id: string) {
+    pendingFocus.current = id
+    onTogglePin(id)
+  }
+
+  return <div className="cdw-page" ref={page}>
     <WallControls newCount={newCount} offline={offline} error={error} onRefresh={() => void showNewPosts()}
       promosVisible={promosVisible} onTogglePromos={togglePromos} />
     {event?.demoMode && <aside className="copilot-demo" aria-label="Demo mode">Demo mode · simulated posts</aside>}
     <main id="wall-content" tabIndex={-1}>
       <LiveWallHero event={event} refreshKey={refreshKey} />
-      <section className="cdw-voting" aria-label="Live questions" data-promos-visible={promosVisible && promos.length > 0}>
-        <div id="wall-promos" hidden={!promosVisible || promos.length === 0}>
-          {promosVisible && promos.length > 0 && <WallPromoCards promos={promos} />}
+      <section className="cdw-voting" aria-label="Live questions" data-lane-visible={laneVisible}>
+        <div className="cdw-lane" hidden={!laneVisible}>
+          {pinnedItems.length > 0 && <WallPinnedCards posts={pinnedItems} onUnpin={togglePinFromCard} onOpen={(post, trigger) => {
+            expandedTrigger.current = trigger
+            setExpanded({ id: post.id, accent: 'green' })
+          }} />}
+          <div id="wall-promos" hidden={!promosShown}>
+            {promosShown && <WallPromoCards promos={promos} />}
+          </div>
         </div>
         {loading
           ? <p className="cdw-empty" role="status">Loading the conversation…</p>
           : items.length === 0
-            ? <p className="cdw-empty">Room for a great question. Approved questions will appear here.</p>
+            ? pinnedItems.length === 0 && <p className="cdw-empty">Room for a great question. Approved questions will appear here.</p>
             : <div key={refreshKey} ref={grid} id="wall-questions" className="cdw-question-grid"
               data-entered={entered || refreshKey > 0} tabIndex={-1}>
               {items.map((post, index) => {
                 const text = formatWallPostText(post.text)
                 return <article key={post.id} className="cdw-question-card" aria-labelledby={`wall-question-${post.id}`} data-accent={accents[index]}>
                   <div className="cdw-question-face">
-                    <QuestionMetadata post={post} now={now} />
+                    <QuestionMetadata post={post} now={now} action={<PinToggle pinned={false} onToggle={() => togglePinFromCard(post.id)} />} />
                     <Heading as="h2" size="6" id={`wall-question-${post.id}`} className="cdw-question-title" data-has-media={Boolean(post.images?.length)}>
-                      <button type="button" className="cdw-question-open" aria-haspopup="dialog"
+                      <button type="button" className="cdw-question-open" data-post-open={post.id} aria-haspopup="dialog"
                         aria-label={text ? undefined : `Open post by ${post.authorName}`}
                         onClick={event => {
                           expandedTrigger.current = event.currentTarget
@@ -363,9 +443,12 @@ export default function CopilotWall({ event, items, promos, newCount, offline, e
             </div>}
       </section>
     </main>
-    {expanded && expandedPost && <QuestionDialog post={expandedPost} accent={expanded.accent} onClose={() => {
-      setExpanded(null)
-      if (expandedTrigger.current?.isConnected) expandedTrigger.current.focus()
-    }} />}
+    {expanded && expandedPost && <QuestionDialog post={expandedPost} accent={expanded.accent}
+      pinned={pinnedItems.some(post => post.id === expandedPost.id)} onTogglePin={() => onTogglePin(expandedPost.id)} onClose={() => {
+        const id = expanded.id
+        setExpanded(null)
+        if (expandedTrigger.current?.isConnected) expandedTrigger.current.focus()
+        else focusPostOpen(page.current, id)
+      }} />}
   </div>
 }

@@ -174,7 +174,7 @@
 }
 
 .cdw-hero-frame .cdw-hero-grid,
-.cdw-promos,
+.cdw-lane,
 .cdw-question-grid,
 .cdw-empty {
   inline-size: calc(100% - var(--page-gutter) * 2);
@@ -391,7 +391,7 @@
 }
 
 .cdw-question-grid:focus { outline: none; }
-.cdw-voting[data-promos-visible="false"] .cdw-question-grid { margin-block-start: var(--base-size-32); }
+.cdw-voting[data-lane-visible="false"] .cdw-question-grid { margin-block-start: var(--base-size-32); }
 
 .cdw-question-grid::before {
   position: absolute;
@@ -642,8 +642,70 @@
 
 .cdw-question-excerpt { display: block; white-space: pre-line; }
 
-/* Promos */
-.cdw-promos { margin-block: var(--base-size-32); }
+/* Pin toggles: revealed in place of the timestamp so the projected wall stays clean. */
+.cdw-pin-button {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--base-size-40);
+  block-size: var(--base-size-40);
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-borderRadius-medium);
+  color: var(--brand-color-text-muted);
+  background-color: var(--brand-color-canvas-default);
+  box-shadow: inset 0 0 0 var(--brand-borderWidth-thin) var(--brand-color-border-default);
+  cursor: pointer;
+}
+
+.cdw-pin-button:hover {
+  color: var(--brand-color-text-default);
+  background-color: var(--brand-color-canvas-subtle);
+}
+
+.cdw-pin-button svg { display: block; }
+
+.cdw-page .cdw-pin-button:focus-visible {
+  outline: var(--brand-borderWidth-thick) solid var(--brand-color-focus);
+  outline-offset: var(--base-size-2, 2px);
+}
+
+.cdw-question-corner {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+}
+
+.cdw-question-corner .cdw-question-date { transition: opacity 120ms ease-out; }
+
+.cdw-question-corner .cdw-pin-button {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease-out;
+}
+
+.cdw-question-card:is(:hover, :has(:focus-visible)) .cdw-question-corner .cdw-question-date { opacity: 0; }
+
+.cdw-question-card:is(:hover, :has(:focus-visible)) .cdw-question-corner .cdw-pin-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Promo lane: pinned posts, then promos, in one card style. */
+.cdw-lane {
+  display: grid;
+  gap: var(--base-size-24);
+  margin-block: var(--base-size-32);
+}
+
+.cdw-lane[hidden] { display: none; }
 
 .cdw-promo-cards {
   display: grid;
@@ -652,6 +714,7 @@
 }
 
 .cdw-promo-cards[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cdw-promo-cards[data-count="2"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .cdw-question-card.cdw-promo-card {
   --question-accent: #08872b;
@@ -692,6 +755,31 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+.cdw-pinned-card .cdw-question-identity { flex-basis: 48px; justify-content: center; }
+
+.cdw-pinned-copy {
+  display: grid;
+  flex: 1;
+  gap: var(--base-size-4);
+  min-inline-size: 0;
+}
+
+.cdw-pinned-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.cdw-pin-button[aria-pressed="true"],
+.cdw-dialog-pin[aria-pressed="true"] {
+  color: var(--brand-color-accent-primary);
+  box-shadow: inset 0 0 0 var(--brand-borderWidth-thin) var(--brand-color-accent-primary);
+}
+
+.cdw-dialog-pin[aria-pressed="true"] svg { color: var(--brand-color-accent-primary); }
 
 /* Dialogs */
 .cdw-dialog {
@@ -795,6 +883,8 @@
   font-size: 14px;
   text-decoration: underline;
 }
+
+.cdw-dialog .cdw-dialog-pin { margin-inline-start: auto; }
 
 .cdw-dialog .cdw-promo-dialog-label {
   flex: 1;

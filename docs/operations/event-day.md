@@ -80,6 +80,10 @@ Anonymous questions cannot be reliably grouped into a person by a supplied name.
 - Refresh/Show new posts is manual so the stage view stays predictable.
 - Sort by post time or approval time. Pin locally and expand a post for reading.
 - Pins, style, theme, and promo visibility are per-browser/per-event preferences.
+- On the GitHub Copilot Day theme, hover or keyboard-focus a question to swap its
+  timestamp for a pin control (touch hosts pin from the opened post). Pinned
+  questions move into the promo lane as promo-style cards ahead of promos and stay
+  visible when promos are hidden.
 - Immersive mode hides navigation; controls appear on hover/focus and stay usable
   on touch. Escape exits fullscreen. A denied fullscreen request still permits a
   browser-filling wall.
